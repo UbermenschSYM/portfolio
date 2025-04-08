@@ -12,7 +12,7 @@ import { abi } from '../abi';
 
 import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
 import { LiquidityPoolInfos } from '../types';
-import { chain } from '../../eigenlayer/constants';
+import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 
 /**
  * Returns the farming positions for a given owner
@@ -20,23 +20,27 @@ import { chain } from '../../eigenlayer/constants';
  * @param cache - The cache instance
  * @returns The farming positions
  */
-export const getFarmingPositions = async (owner: Address, cache: Cache) => {
-  const client = getEvmClient(chain);
+export const getFarmingPositions = async (
+  owner: Address,
+  cache: Cache,
+  networkId: EvmNetworkIdType
+) => {
+  const client = getEvmClient(networkId);
 
   const liquidityPoolInfos = await cache.getItem<LiquidityPoolInfos[]>(
     cacheKey.liquidityPools,
     {
       prefix: platformId,
-      networkId: chain,
+      networkId,
     }
   );
 
   if (!liquidityPoolInfos || !liquidityPoolInfos.length) return [];
 
-  const [userBalancesOfsRes, userPendingsRewardsRes, rewardTokensRes] =
-    await Promise.all([
-      client.multicall({
-        contracts: liquidityPoolInfos.map(
+  const [userBalancesAndRewardsOfsRes, rewardTokensRes] = await Promise.all([
+    client.multicall({
+      contracts: [
+        ...liquidityPoolInfos.map(
           (pool) =>
             ({
               address: acceleratingDistributorAddress,
@@ -45,9 +49,7 @@ export const getFarmingPositions = async (owner: Address, cache: Cache) => {
               args: [pool.pool, owner],
             } as const)
         ),
-      }),
-      client.multicall({
-        contracts: liquidityPoolInfos.map(
+        ...liquidityPoolInfos.map(
           (pool) =>
             ({
               address: acceleratingDistributorAddress,
@@ -56,15 +58,26 @@ export const getFarmingPositions = async (owner: Address, cache: Cache) => {
               args: [pool.pool, owner],
             } as const)
         ),
-      }),
-      client.readContract({
-        address: acceleratingDistributorAddress,
-        abi: [abi.rewardToken],
-        functionName: abi.rewardToken.name,
-      }),
-    ]);
+      ],
+    }),
 
-  const elementRegistry = new ElementRegistry(chain, platformId);
+    client.readContract({
+      address: acceleratingDistributorAddress,
+      abi: [abi.rewardToken],
+      functionName: abi.rewardToken.name,
+    }),
+  ]);
+
+  const userBalancesOfsRes = userBalancesAndRewardsOfsRes.slice(
+    0,
+    liquidityPoolInfos.length
+  );
+  const userPendingsRewardsRes = userBalancesAndRewardsOfsRes.slice(
+    liquidityPoolInfos.length,
+    userBalancesAndRewardsOfsRes.length
+  );
+
+  const elementRegistry = new ElementRegistry(networkId, platformId);
 
   for (let i = 0; i < liquidityPoolInfos.length; i++) {
     if (

@@ -40,7 +40,7 @@ const executor: JobExecutor = async (cache: Cache) => {
   const pooledTokensResult = await client.multicall({
     contracts: pools.map<ContractFunctionConfig<typeof pooledTokensAbi>>(
       (pool) => ({
-        address: getAddress(acrossHubPoolV2),
+        address: acrossHubPoolV2,
         abi: pooledTokensAbi,
         functionName: abi.pooledTokens.name,
         args: [getAddress(pool.inputToken.id)],
@@ -61,7 +61,7 @@ const executor: JobExecutor = async (cache: Cache) => {
 };
 
 const job: Job = {
-  id: `${platformId}-liquidity-pools`,
+  id: `${platformId}-${networkId}-liquidity-pools`,
   executor,
   labels: ['normal'],
 };

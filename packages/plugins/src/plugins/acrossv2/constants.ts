@@ -5,7 +5,7 @@ import { Address } from 'viem';
 export const platformId = 'acrocc_v2';
 export const platform = {
   id: platformId,
-  name: 'acrocc_v2',
+  name: 'AcrossV2',
 };
 
 export const networkId = NetworkId.ethereum;

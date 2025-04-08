@@ -1,14 +1,14 @@
 import { Address } from 'viem';
 
-import { getEvmClient } from '../../../utils/clients';
 import { Cache } from '../../../Cache';
 
 import { cacheKey, platformId } from '../constants';
-import { abi } from '../abi';
 
 import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
 import { LiquidityPoolInfos } from '../types';
-import { chain } from '../../eigenlayer/constants';
+
+import { getBalances } from '../../../utils/evm/getBalances';
+import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 
 /**
  * Returns the liquidity positions for a given owner
@@ -16,32 +16,31 @@ import { chain } from '../../eigenlayer/constants';
  * @param cache - The cache instance
  * @returns The liquidity positions
  */
-export const getLiquidityPositions = async (owner: Address, cache: Cache) => {
-  const client = getEvmClient(chain);
-
+export const getLiquidityPositions = async (
+  owner: Address,
+  cache: Cache,
+  networkId: EvmNetworkIdType
+) => {
   const liquidityPoolInfos = await cache.getItem<LiquidityPoolInfos[]>(
     cacheKey.liquidityPools,
     {
       prefix: platformId,
-      networkId: chain,
+      networkId,
     }
   );
 
   if (!liquidityPoolInfos || !liquidityPoolInfos.length) return [];
 
-  const balances = await client.multicall({
-    contracts: liquidityPoolInfos.map((pool) => ({
-      address: pool.pool,
-      abi: [abi.balanceOf],
-      functionName: abi.balanceOf.name,
-      args: [owner],
-    })),
-  });
+  const balances = await getBalances(
+    owner,
+    liquidityPoolInfos.map((pool) => pool.pool),
+    networkId
+  );
 
-  const elementRegistry = new ElementRegistry(chain, platformId);
+  const elementRegistry = new ElementRegistry(networkId, platformId);
 
   for (let i = 0; i < liquidityPoolInfos.length; i++) {
-    if (!balances[i].result || Number(balances[i].result) === 0) continue;
+    if (!balances[i] || balances[i] === 0n) continue;
 
     const liquidityPoolInfo = liquidityPoolInfos[i];
     const element = elementRegistry.addElementLiquidity({
@@ -53,7 +52,7 @@ export const getLiquidityPositions = async (owner: Address, cache: Cache) => {
 
     liquidity.addAsset({
       address: liquidityPoolInfo.token,
-      amount: Number(balances[i].result),
+      amount: Number(balances[i]),
     });
   }
 

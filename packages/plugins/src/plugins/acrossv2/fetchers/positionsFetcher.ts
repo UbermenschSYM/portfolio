@@ -3,7 +3,7 @@ import { NetworkId, PortfolioElement } from '@sonarwatch/portfolio-core';
 import { getAddress } from 'viem';
 import { Cache } from '../../../Cache';
 import { Fetcher, FetcherExecutor } from '../../../Fetcher';
-import { platformId } from '../constants';
+import { networkId, platformId } from '../constants';
 
 import { getLiquidityPositions } from './liquidity';
 import { getFarmingPositions } from './farming';
@@ -13,15 +13,15 @@ const executor: FetcherExecutor = async (
   cache: Cache
 ): Promise<PortfolioElement[]> => {
   const [liquidityPositions, farmingPositions] = await Promise.all([
-    getLiquidityPositions(getAddress(owner), cache),
-    getFarmingPositions(getAddress(owner), cache),
+    getLiquidityPositions(getAddress(owner), cache, networkId),
+    getFarmingPositions(getAddress(owner), cache, networkId),
   ]);
 
   return [...liquidityPositions, ...farmingPositions];
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-positions`,
+  id: `${platformId}-${networkId}-positions`,
   networkId: NetworkId.ethereum,
   executor,
 };
