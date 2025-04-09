@@ -21,12 +21,12 @@ export const renzoNetworkConfigs: RenzoNetworkConfig[] = [
       {
         address: '0x77B1183E730275f6A8024CE53d54BCC12B368f60',
         assetName: 'ezREZ',
-        token: '0x3B50805453023a91a8Bf641e279401a0b23fA6f9',
+        token: '0x77B1183E730275f6A8024CE53d54BCC12B368f60',
       },
     ],
     activeStakeContract: {
       address: '0x1736011D3E075351b319DbC1dA28Dac68ea830A6',
-      assetName: 'ezREZ',
+      assetName: 'REZ',
       token: '0x3B50805453023a91a8Bf641e279401a0b23fA6f9',
     },
     depositContract: {
