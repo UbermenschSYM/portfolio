@@ -3,19 +3,15 @@ import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { AnkrNetworkConfig } from './types';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { platformId } from './constants';
-import {
-  fetchAnkrStakedBalance,
-  fetchStakedBalances,
-  fetchV2StakedBalances,
-} from './helpers';
+import { fetchBalancesAndRewards, fetchBalances } from './helpers';
 import { Cache } from '../../Cache';
 import { zeroBigInt } from '../../utils/misc/constants';
 
 export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
   const {
     networkId,
-    ethV2StakedContracts,
-    ethStakedContracts,
+    v2StakedContracts,
+    ethStakedContract,
     ankrStakedContract,
   } = config;
 
@@ -25,12 +21,15 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
 
     const [
       contractsWithBalances,
-      claimableAETHRewardOf,
-      [delegationResult, rewardsResult],
+      [delegationResult, rewardsResult, claimableResult],
     ] = await Promise.all([
-      fetchV2StakedBalances(ethV2StakedContracts, ownerAddress, networkId),
-      fetchStakedBalances(ethStakedContracts, ownerAddress, networkId),
-      fetchAnkrStakedBalance(ankrStakedContract, ownerAddress, networkId),
+      fetchBalances(v2StakedContracts, ownerAddress, networkId),
+      fetchBalancesAndRewards(
+        ankrStakedContract,
+        ethStakedContract,
+        ownerAddress,
+        networkId
+      ),
     ]);
 
     for (const { contract, balance } of contractsWithBalances) {
@@ -47,54 +46,53 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
         });
     }
 
-    if (claimableAETHRewardOf !== zeroBigInt) {
+    if (
+      claimableResult.status === 'success' &&
+      claimableResult.result !== zeroBigInt
+    ) {
       registry
         .addElementMultiple({
           label: 'Staked',
-          name: ethStakedContracts.tokenName,
+          name: ethStakedContract.tokenName,
           tags: ['Staked'],
         })
         .addAsset({
-          address: ethStakedContracts.token,
-          amount: claimableAETHRewardOf.toString(),
+          address: ethStakedContract.token,
+          amount: claimableResult.result.toString(),
         });
     }
 
     if (
-      delegationResult.status === 'failure' ||
-      delegationResult.result[0] === zeroBigInt
+      delegationResult.status === 'success' &&
+      delegationResult.result[0] !== zeroBigInt
     ) {
-      return registry.getElements(cache);
+      registry
+        .addElementMultiple({
+          label: 'Staked',
+          name: ankrStakedContract.tokenName,
+          tags: ['Staked'],
+        })
+        .addAsset({
+          address: ankrStakedContract.token,
+          amount: delegationResult.result[0].toString(),
+        });
     }
-
-    registry
-      .addElementMultiple({
-        label: 'Staked',
-        name: ankrStakedContract.tokenName,
-        tags: ['Staked'],
-      })
-      .addAsset({
-        address: ankrStakedContract.token,
-        amount: delegationResult.result[0].toString(),
-      });
 
     if (
-      rewardsResult.status === 'failure' ||
-      rewardsResult.result === zeroBigInt
+      rewardsResult.status === 'success' &&
+      rewardsResult.result !== zeroBigInt
     ) {
-      return registry.getElements(cache);
+      registry
+        .addElementMultiple({
+          label: 'Rewards',
+          name: ankrStakedContract.tokenName,
+          tags: ['Rewards', 'Staked'],
+        })
+        .addAsset({
+          address: ankrStakedContract.token,
+          amount: rewardsResult.result.toString(),
+        });
     }
-
-    registry
-      .addElementMultiple({
-        label: 'Rewards',
-        name: ankrStakedContract.tokenName,
-        tags: ['Rewards', 'Staked'],
-      })
-      .addAsset({
-        address: ankrStakedContract.token,
-        amount: rewardsResult.result.toString(),
-      });
 
     return registry.getElements(cache);
   };

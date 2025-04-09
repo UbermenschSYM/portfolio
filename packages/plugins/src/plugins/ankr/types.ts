@@ -6,12 +6,14 @@ export type AnkrStakedContractConfig = {
   tokenName: string;
   token: Address;
 };
+
 export type AnkrANKRStakedContractConfig = AnkrStakedContractConfig & {
   validator: Address;
 };
+
 export type AnkrNetworkConfig = {
   networkId: EvmNetworkIdType;
-  ethV2StakedContracts: AnkrStakedContractConfig[];
-  ethStakedContracts: AnkrStakedContractConfig;
+  v2StakedContracts: AnkrStakedContractConfig[];
+  ethStakedContract: AnkrStakedContractConfig;
   ankrStakedContract: AnkrANKRStakedContractConfig;
 };

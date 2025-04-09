@@ -23,8 +23,13 @@ type StakingRewardsIO = MulticallIO<
   'getStakingRewards'
 >;
 
-export async function fetchV2StakedBalances(
-  stakedContracts: AnkrStakedContractConfig[],
+type ClaimableAETHRewardOfIO = MulticallIO<
+  typeof claimableAETHRewardOfAbi,
+  'claimableAETHRewardOf'
+>;
+
+export async function fetchBalances(
+  v2StakedContracts: AnkrStakedContractConfig[],
   owner: Address,
   networkId: EvmNetworkIdType
 ): Promise<
@@ -33,18 +38,27 @@ export async function fetchV2StakedBalances(
     balance: bigint | null;
   }[]
 > {
-  const contractAddresses = stakedContracts.map((contract) => contract.address);
+  const contractAddresses = v2StakedContracts.map(
+    (contract) => contract.address
+  );
   const balances = await getBalances(owner, contractAddresses, networkId);
-  return stakedContracts
+  return v2StakedContracts
     .map((contract, index) => ({ contract, balance: balances[index] }))
     .filter((item) => item.balance && item.balance !== zeroBigInt);
 }
 
-export async function fetchAnkrStakedBalance(
+export async function fetchBalancesAndRewards(
   ankrStakedContract: AnkrANKRStakedContractConfig,
+  ethStakedContract: AnkrStakedContractConfig,
   owner: Address,
   networkId: EvmNetworkIdType
-): Promise<[ValidatorDelegationIO['output'], StakingRewardsIO['output']]> {
+): Promise<
+  [
+    ValidatorDelegationIO['output'],
+    StakingRewardsIO['output'],
+    ClaimableAETHRewardOfIO['output']
+  ]
+> {
   const client = getEvmClient(networkId);
 
   const validatorDelegationInput: ValidatorDelegationIO['input'] = {
@@ -61,26 +75,20 @@ export async function fetchAnkrStakedBalance(
     args: [ankrStakedContract.validator, owner],
   };
 
-  const multicallResults = await client.multicall({
-    contracts: [validatorDelegationInput, stakingRewardsInput],
-  });
-
-  return [multicallResults[0], multicallResults[1]];
-}
-
-export async function fetchStakedBalances(
-  ethV2StakedContracts: AnkrStakedContractConfig,
-  owner: Address,
-  networkId: EvmNetworkIdType
-) {
-  const client = getEvmClient(networkId);
-
-  const claimableAETHRewardOf = await client.readContract({
-    address: ethV2StakedContracts.address,
+  const claimableAETHRewardOfInput: ClaimableAETHRewardOfIO['input'] = {
+    address: ethStakedContract.address,
     abi: claimableAETHRewardOfAbi,
     functionName: 'claimableAETHRewardOf',
     args: [owner],
+  };
+
+  const multicallResults = await client.multicall({
+    contracts: [
+      validatorDelegationInput,
+      stakingRewardsInput,
+      claimableAETHRewardOfInput,
+    ],
   });
 
-  return claimableAETHRewardOf;
+  return [multicallResults[0], multicallResults[1], multicallResults[2]];
 }
