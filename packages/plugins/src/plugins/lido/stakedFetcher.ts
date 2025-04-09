@@ -16,7 +16,7 @@ import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   const client = getEvmClient(networkId);
-  const elementRegistry = new ElementRegistry(networkId, platformId);
+  let elementRegistry = new ElementRegistry(networkId, platformId);
   const balancesResults = await getBalances(owner, stakedAddresses, networkId);
 
   await Promise.all(
@@ -27,12 +27,20 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       if (amount.isZero()) return;
 
       if (stakedAddresses[index] === wstETHAddress) {
-        getWstETHAsset(balance, client, elementRegistry);
+        elementRegistry = await getWstETHAsset(
+          balance,
+          client,
+          elementRegistry
+        );
         return;
       }
 
       if (stakedAddresses[index] === stMATICAddress) {
-        getStMATICAsset(balance, client, elementRegistry);
+        elementRegistry = await getStMATICAsset(
+          balance,
+          client,
+          elementRegistry
+        );
         return;
       }
 
