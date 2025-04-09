@@ -1,2 +1,2 @@
-export const theGraphUrl =
-  'https://api.thegraph.com/subgraphs/name/ianlapham/uniswap-v2-dev';
+export const theGraphUrl = `https://gateway.thegraph.com/api/${process.env['SUBGRAPH_API_KEY']}/subgraphs/id/EYCKATKGBKLWvSfwvBjzfCBmGwYNdVkduYXVivCsLRFu`;
+export const cacheKey = 'uniswap-v2-pairs';

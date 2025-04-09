@@ -8,10 +8,11 @@ import {
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
-import { getPairKey, getPairsV2FromTheGraph } from './helpers';
+import { getPairsDetails, getPairsV2FromTheGraph } from './helpers';
 import { getEvmClient } from '../../utils/clients';
 import { abi } from './abis';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
+import { cacheKey } from './constants';
 
 const maxPairsToFetch = 100;
 
@@ -62,7 +63,9 @@ export default function getPoolsJob(
       if (forcedPools) contracts.push(...forcedPools);
 
       pairs = await getPairsDetails(contracts, networkId);
-    } else if (contractOrTheGraphUrl.startsWith('https://api.thegraph.com/')) {
+    } else if (
+      contractOrTheGraphUrl.startsWith('https://gateway.thegraph.com/')
+    ) {
       pairs = await getPairsV2FromTheGraph(contractOrTheGraphUrl);
     } else {
       return;
@@ -122,7 +125,7 @@ export default function getPoolsJob(
       pairAddresses.push(lpAddress);
     }
 
-    await cache.setItem(getPairKey(version), pairAddresses, {
+    await cache.setItem(cacheKey, pairAddresses, {
       prefix: platformId,
       networkId,
     });
@@ -133,99 +136,4 @@ export default function getPoolsJob(
     id: `${platformId}-${networkId}-pools-${version.toLowerCase()}`,
     labels: ['normal'],
   };
-}
-
-async function getPairsDetails(
-  contracts: `0x${string}`[],
-  networkId: EvmNetworkIdType
-): Promise<UniV2Pair[]> {
-  const client = getEvmClient(networkId);
-
-  const contractToken0Base = {
-    abi: [abi.token0],
-    functionName: abi.token0.name,
-  } as const;
-  const contractToken1Base = {
-    abi: [abi.token1],
-    functionName: abi.token1.name,
-  } as const;
-  const contractReserveBase = {
-    abi: [abi.reserves],
-    functionName: abi.reserves.name,
-  } as const;
-  const totalSupplyBase = {
-    abi: [abi.totalSupply],
-    functionName: abi.totalSupply.name,
-  } as const;
-  const decimalsBase = {
-    abi: [abi.decimals],
-    functionName: abi.decimals.name,
-  } as const;
-
-  const token0Contracts = [];
-  const token1Contracts = [];
-  const reservesContracts = [];
-  const totalSuppliesContracts = [];
-  const decimalsContracts = [];
-  for (const contract of contracts) {
-    token0Contracts.push({ ...contractToken0Base, address: contract } as const);
-    token1Contracts.push({ ...contractToken1Base, address: contract } as const);
-    reservesContracts.push({
-      ...contractReserveBase,
-      address: contract,
-    } as const);
-    totalSuppliesContracts.push({
-      ...totalSupplyBase,
-      address: contract,
-    } as const);
-    decimalsContracts.push({
-      ...decimalsBase,
-      address: contract,
-    } as const);
-  }
-
-  const [token0Res, token1Res, reservesRes, totalSuppliesRes, decimalsRes] =
-    await Promise.all([
-      client.multicall({ contracts: token0Contracts }),
-      client.multicall({ contracts: token1Contracts }),
-      client.multicall({ contracts: reservesContracts }),
-      client.multicall({ contracts: totalSuppliesContracts }),
-      client.multicall({ contracts: decimalsContracts }),
-    ]);
-
-  const pairs: UniV2Pair[] = [];
-  for (let i = 0; i < contracts.length; i++) {
-    const token0 = token0Res[i];
-    const token1 = token1Res[i];
-    const reserves = reservesRes[i];
-    const totalSupply = totalSuppliesRes[i];
-    const decimals = decimalsRes[i];
-    if (
-      token0.status === 'success' &&
-      token1.status === 'success' &&
-      totalSupply.status === 'success' &&
-      decimals.status === 'success' &&
-      reserves.status === 'success'
-    ) {
-      pairs.push({
-        id: contracts[i].toString(),
-        reserve0: new BigNumber(reserves.result[0].toString())
-          .dividedBy(10 ** 18)
-          .toString(),
-        reserve1: new BigNumber(reserves.result[1].toString())
-          .dividedBy(10 ** 18)
-          .toString(),
-        totalSupply: new BigNumber(totalSupply.result.toString())
-          .dividedBy(10 ** decimals.result)
-          .toString(),
-        token0: {
-          id: token0.result,
-        },
-        token1: {
-          id: token1.result,
-        },
-      });
-    }
-  }
-  return pairs;
 }
