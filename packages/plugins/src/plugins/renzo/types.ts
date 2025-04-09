@@ -6,13 +6,17 @@ export type RenzoContractConfig = {
   assetName: string;
 };
 
-export type RenzoStakedContractConfig = RenzoContractConfig & {
+export type RenzoActiveStakedContractConfig = RenzoContractConfig & {
   token: Address;
+};
+
+export type RenzoStakedContractConfig = RenzoActiveStakedContractConfig & {
+  hasExchangeRate: boolean;
 };
 
 export type RenzoNetworkConfig = {
   networkId: EvmNetworkIdType;
   stakedContracts: RenzoStakedContractConfig[];
-  activeStakeContract: RenzoStakedContractConfig;
+  activeStakeContract: RenzoActiveStakedContractConfig;
   depositContract: RenzoContractConfig;
 };

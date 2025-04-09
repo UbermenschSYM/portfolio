@@ -4,6 +4,7 @@ import { getEvmClient } from '../../utils/clients';
 import {
   activeStakeAbi,
   getOutstandingWithdrawRequestsAbi,
+  getRateAbi,
   withdrawRequestAbi,
 } from './abis';
 import { Address } from 'viem';
@@ -11,27 +12,72 @@ import { getBalances } from '../../utils/evm/getBalances';
 import { MulticallIO } from '../../utils/octav/types/multicallIO';
 import { zeroBigInt } from '../../utils/misc/constants';
 
-export type ActiveStakeIO = MulticallIO<typeof activeStakeAbi, 'activeStake'>;
-export type OutstandingWithdrawRequestsIO = MulticallIO<
+type ActiveStakeIO = MulticallIO<typeof activeStakeAbi, 'activeStake'>;
+type OutstandingWithdrawRequestsIO = MulticallIO<
   typeof getOutstandingWithdrawRequestsAbi,
   'getOutstandingWithdrawRequests'
 >;
+type GetRateIO = MulticallIO<typeof getRateAbi, 'getRate'>;
+
+interface BalanceRate {
+  contract: RenzoStakedContractConfig;
+  balance: bigint | null;
+  rate: bigint | undefined;
+}
 
 export async function fetchStakedBalances(
   stakedContracts: RenzoStakedContractConfig[],
   owner: Address,
   networkId: EvmNetworkIdType
-): Promise<
-  {
-    contract: RenzoStakedContractConfig;
-    balance: bigint | null;
-  }[]
-> {
+): Promise<BalanceRate[]> {
+  const client = getEvmClient(networkId);
+
   const contractAddresses = stakedContracts.map((contract) => contract.address);
-  const balances = await getBalances(owner, contractAddresses, networkId);
+  const contractsWithRates = stakedContracts
+    .filter((contract) => contract.hasExchangeRate)
+    .map((contract) => contract.address);
+
+  const rateInputs: GetRateIO['input'][] = contractsWithRates.map(
+    (address) => ({
+      address,
+      abi: getRateAbi,
+      functionName: 'getRate',
+    })
+  );
+
+  const [balances, rateResults] = await Promise.all([
+    getBalances(owner, contractAddresses, networkId),
+    client.multicall({ contracts: rateInputs }),
+  ]);
+
+  const addressToRate: Record<string, bigint> = {};
+
+  for (let i = 0; i < rateResults.length; i++) {
+    const result = rateResults[i];
+    if (
+      result.status === 'failure' ||
+      !result.result ||
+      result.result === zeroBigInt
+    )
+      continue;
+    const address = contractsWithRates[i];
+    addressToRate[address] = result.result;
+  }
 
   return stakedContracts
-    .map((contract, index) => ({ contract, balance: balances[index] }))
+    .map((contract, index) => {
+      const item: BalanceRate = {
+        contract,
+        balance: balances[index],
+        rate: undefined,
+      };
+
+      if (contract.hasExchangeRate) {
+        item.rate = addressToRate[contract.address] || undefined;
+      }
+
+      return item;
+    })
     .filter((item) => item.balance && item.balance !== zeroBigInt);
 }
 

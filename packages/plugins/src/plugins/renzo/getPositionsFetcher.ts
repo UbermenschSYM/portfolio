@@ -32,8 +32,9 @@ export function getPositionsFetcher(config: RenzoNetworkConfig): Fetcher {
         ),
       ]);
 
-    for (const { contract, balance } of contractsWithBalances) {
+    for (const { contract, balance, rate } of contractsWithBalances) {
       if (balance === null) continue;
+
       registry
         .addElementMultiple({
           label: 'Staked',
@@ -42,7 +43,9 @@ export function getPositionsFetcher(config: RenzoNetworkConfig): Fetcher {
         })
         .addAsset({
           address: contract.token,
-          amount: balance.toString(),
+          amount: rate
+            ? ((balance * rate) / 10n ** 18n).toString()
+            : balance.toString(),
         });
     }
 
