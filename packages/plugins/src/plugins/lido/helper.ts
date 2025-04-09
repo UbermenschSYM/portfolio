@@ -3,7 +3,6 @@ import { ethereumNetwork } from '@sonarwatch/portfolio-core';
 import { EvmClient } from '../../utils/clients/types';
 import { wstETHAddress, stMATICAddress, maticTokenAddress } from './constants';
 import { maticAbi, wstETHAbi } from './abis';
-import { ethFactor } from '../../utils/evm/constants';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 
 export const getWstETHAsset = async (
@@ -25,8 +24,9 @@ export const getWstETHAsset = async (
   });
   element.addAsset({
     address: ethereumNetwork.native.address,
-    amount: stETHAmount.div(ethFactor).toNumber(),
+    amount: stETHAmount.toString(),
   });
+  return elementRegistry;
 };
 
 export const getStMATICAsset = async (
@@ -50,6 +50,7 @@ export const getStMATICAsset = async (
   });
   element.addAsset({
     address: maticTokenAddress,
-    amount: maticAmount,
+    amount: maticAmount.toString(),
   });
+  return elementRegistry;
 };
