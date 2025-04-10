@@ -41,7 +41,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       } as const)
   );
   const nodeAddressResults = await client.multicall({ contracts });
-  console.log(nodeAddressResults, 'nodeAddressResults');
+
   const getFinalisedContracts = nodeAddressResults
     .map((nodeAddressResult) => {
       if (nodeAddressResult.status === 'failure') return [];
