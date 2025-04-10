@@ -26,7 +26,6 @@ export const getWstETHAsset = async (
     address: ethereumNetwork.native.address,
     amount: stETHAmount.toString(),
   });
-  return elementRegistry;
 };
 
 export const getStMATICAsset = async (
@@ -52,5 +51,4 @@ export const getStMATICAsset = async (
     address: maticTokenAddress,
     amount: maticAmount.toString(),
   });
-  return elementRegistry;
 };
