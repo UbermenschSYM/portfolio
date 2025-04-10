@@ -32,7 +32,7 @@ export const getStakingPositions = async (
 
   for (let i = 0; i < rocketPoolStakingAddresses.length; i++) {
     const balance = balances[i];
-    if (balance === zeroBigInt) continue;
+    if (!balance || balance === zeroBigInt) continue;
 
     const { token } = rocketPoolStakingAddresses[i];
     const element = elementRegistry.addElementLiquidity({
