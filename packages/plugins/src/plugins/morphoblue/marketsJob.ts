@@ -1,21 +1,24 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { getVaults } from './utils/api';
+import { getMarkets } from './api';
 import { Job, JobExecutor } from '../../Job';
-import { morphoVaultsCachePrefix, platformId } from './constants';
 import { Cache } from '../../Cache';
 import { tokenListInfoPrefix } from '../tokens/constants';
-import { buildTokenMetaDataItems, buildTokenPriceSources } from './helpers';
-import { SEVEN_DAYS } from '../../utils/octav/time';
 
-export function vaultsJob(networkId: EvmNetworkIdType): Job {
+import { SEVEN_DAYS } from '../../utils/octav/time';
+import { buildTokenMetaDataItems, buildTokenPriceSources } from './helpers';
+import { morphoMarketsCachePrefix, platformId } from './constants';
+
+export function marketsJob(networkId: EvmNetworkIdType): Job {
   const executor: JobExecutor = async (cache: Cache) => {
-    const vaults = await getVaults(networkId);
-    if (vaults.length === 0) {
+    const markets = await getMarkets(networkId);
+    if (markets.length === 0) {
       return;
     }
 
-    const tokens = vaults.map(({ asset }) => asset);
-
+    const tokens = markets.flatMap(({ loanAsset, collateralAsset }) => [
+      loanAsset,
+      collateralAsset,
+    ]);
     const uniqueTokens = Object.values(
       tokens.reduce((acc, token) => {
         acc[token.address] = token;
@@ -24,11 +27,12 @@ export function vaultsJob(networkId: EvmNetworkIdType): Job {
     );
 
     const sources = buildTokenPriceSources(uniqueTokens, networkId);
+
     const tokenMetaDataItems = buildTokenMetaDataItems(uniqueTokens, networkId);
 
     await Promise.all([
-      cache.setItem(morphoVaultsCachePrefix, vaults, {
-        prefix: morphoVaultsCachePrefix,
+      cache.setItem(morphoMarketsCachePrefix, markets, {
+        prefix: morphoMarketsCachePrefix,
         networkId,
       }),
       cache.setTokenPriceSources(sources),
@@ -40,7 +44,7 @@ export function vaultsJob(networkId: EvmNetworkIdType): Job {
     ]);
   };
   return {
-    id: `${platformId}-${networkId}-vaults`,
+    id: `${platformId}-${networkId}-markets`,
     executor,
     labels: ['normal'],
   };

@@ -1,6 +1,5 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { Address, getAddress } from 'viem';
-import { logger } from '@nx/devkit';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
 import {
@@ -24,7 +23,7 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
     );
 
     if (!rewardVaultAddresses || rewardVaultAddresses.length === 0) {
-      logger.error(`No reward vault addresses found for ${networkId}`);
+      console.error(`No reward vault addresses found for ${networkId}`);
       return [];
     }
 

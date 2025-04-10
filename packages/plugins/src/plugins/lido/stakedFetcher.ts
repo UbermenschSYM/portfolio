@@ -27,12 +27,12 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       if (amount.isZero()) return;
 
       if (stakedAddresses[index] === wstETHAddress) {
-        getWstETHAsset(balance, client, elementRegistry);
+        await getWstETHAsset(balance, client, elementRegistry);
         return;
       }
 
       if (stakedAddresses[index] === stMATICAddress) {
-        getStMATICAsset(balance, client, elementRegistry);
+        await getStMATICAsset(balance, client, elementRegistry);
         return;
       }
 

@@ -34,6 +34,12 @@ export type OwnerPoolApiResponse = {
 };
 
 export type PoolTokenApiResponse = {
+  address: string;
+  decimals: number;
+  dynamicData: {
+    totalShares: string;
+    totalLiquidity: string;
+  };
   poolTokens: {
     address: string;
     symbol: string;
