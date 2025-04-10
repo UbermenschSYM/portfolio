@@ -22,6 +22,7 @@ import { LendingConfig, StakingConfig, YieldConfig } from './types';
 // export const platformId = 'aave'; // reserved for v1
 export const aave2PlatformId = 'aave2';
 export const aave3PlatformId = 'aave3';
+export const aaveAmmPlatformId = 'aave_amm';
 
 export const lendingPoolsPrefix = 'aave-lendingPools';
 export const yieldPoolsPrefix = 'aave-yieldPools';
@@ -129,6 +130,25 @@ export const v2lendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> = new Map(
   ]
 );
 
+export const ammlendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> =
+  new Map([
+    [
+      ETHEREUM_NETWORK_ID,
+      [
+        {
+          chainId: ETHEREUM_NETWORK.chainId,
+          networkId: ETHEREUM_NETWORK_ID,
+          elementName: 'Aave V2 AMM',
+          lendingPoolAddressProvider: AaveV2EthereumAMM.POOL_ADDRESSES_PROVIDER,
+          uiIncentiveDataProviderAddress:
+            AaveV2EthereumAMM.UI_INCENTIVE_DATA_PROVIDER,
+          uiPoolDataProviderAddress: AaveV2EthereumAMM.UI_POOL_DATA_PROVIDER,
+          version: 2,
+        },
+      ],
+    ],
+  ]);
+
 export const v3lendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> = new Map(
   [
     [
@@ -201,31 +221,6 @@ export const v3lendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> = new Map(
     ],
   ]
 );
-
-export const combinedLendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> =
-  new Map([
-    [
-      AVALANCE_NETWORK_ID,
-      [
-        ...(v2lendingConfigs.get(AVALANCE_NETWORK_ID) || []),
-        ...(v3lendingConfigs.get(AVALANCE_NETWORK_ID) || []),
-      ],
-    ],
-    [
-      POLYGON_NETWORK_ID,
-      [
-        ...(v2lendingConfigs.get(POLYGON_NETWORK_ID) || []),
-        ...(v3lendingConfigs.get(POLYGON_NETWORK_ID) || []),
-      ],
-    ],
-    [
-      ETHEREUM_NETWORK_ID,
-      [
-        ...(v2lendingConfigs.get(ETHEREUM_NETWORK_ID) || []),
-        ...(v3lendingConfigs.get(ETHEREUM_NETWORK_ID) || []),
-      ],
-    ],
-  ]);
 
 export const yieldConfigs: Map<EvmNetworkIdType, YieldConfig[]> = new Map([
   [
