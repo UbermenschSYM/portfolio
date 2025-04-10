@@ -11,7 +11,7 @@ import {
   claimableAETHRewardOfAbi,
   getStakingRewardsAbi,
   getValidatorDelegationAbi,
-} from './abi';
+} from './abis';
 import { MulticallIO } from '../../utils/octav/types/multicallIO';
 
 type ValidatorDelegationIO = MulticallIO<
@@ -22,29 +22,31 @@ type StakingRewardsIO = MulticallIO<
   typeof getStakingRewardsAbi,
   'getStakingRewards'
 >;
-
 type ClaimableAETHRewardOfIO = MulticallIO<
   typeof claimableAETHRewardOfAbi,
   'claimableAETHRewardOf'
 >;
+interface ContractBalance {
+  contract: AnkrStakedContractConfig;
+  balance: bigint;
+}
 
 export async function fetchBalances(
   v2StakedContracts: AnkrStakedContractConfig[],
   owner: Address,
   networkId: EvmNetworkIdType
-): Promise<
-  {
-    contract: AnkrStakedContractConfig;
-    balance: bigint | null;
-  }[]
-> {
+): Promise<ContractBalance[]> {
   const contractAddresses = v2StakedContracts.map(
     (contract) => contract.address
   );
   const balances = await getBalances(owner, contractAddresses, networkId);
+
   return v2StakedContracts
     .map((contract, index) => ({ contract, balance: balances[index] }))
-    .filter((item) => item.balance && item.balance !== zeroBigInt);
+    .filter(
+      (item): item is ContractBalance =>
+        item.balance !== null && item.balance !== zeroBigInt
+    );
 }
 
 export async function fetchBalancesAndRewards(

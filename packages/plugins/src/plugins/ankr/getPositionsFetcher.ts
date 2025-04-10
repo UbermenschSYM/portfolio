@@ -32,8 +32,8 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
       ),
     ]);
 
+    // Add elements for v2StakedContracts
     for (const { contract, balance } of contractsWithBalances) {
-      if (!balance) continue;
       registry
         .addElementMultiple({
           label: 'Staked',
@@ -46,6 +46,7 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
         });
     }
 
+    // Add elements for ethStakedContracts
     if (
       claimableResult.status === 'success' &&
       claimableResult.result !== zeroBigInt
@@ -62,6 +63,8 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
         });
     }
 
+    // Add elements for ankrStakedContracts, using index 0 to get delegatedAmount
+    // Index 1 with 'atEpoch' is not needed
     if (
       delegationResult.status === 'success' &&
       delegationResult.result[0] !== zeroBigInt
@@ -78,6 +81,7 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
         });
     }
 
+    // Adding rewards elements
     if (
       rewardsResult.status === 'success' &&
       rewardsResult.result !== zeroBigInt
