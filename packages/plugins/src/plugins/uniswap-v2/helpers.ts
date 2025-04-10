@@ -72,6 +72,8 @@ export async function getPairsDetails(
   const reservesContracts = [];
   const totalSuppliesContracts = [];
   const decimalsContracts = [];
+  const tokens0DecimalsContracts = [];
+  const tokens1DecimalsContracts = [];
   for (const contract of contracts) {
     token0Contracts.push({ ...contractToken0Base, address: contract } as const);
     token1Contracts.push({ ...contractToken1Base, address: contract } as const);
@@ -87,16 +89,34 @@ export async function getPairsDetails(
       ...decimalsBase,
       address: contract,
     } as const);
+    tokens0DecimalsContracts.push({
+      ...decimalsBase,
+      address: contract,
+    } as const);
+    tokens1DecimalsContracts.push({
+      ...decimalsBase,
+
+      address: contract,
+    } as const);
   }
 
-  const [token0Res, token1Res, reservesRes, totalSuppliesRes, decimalsRes] =
-    await Promise.all([
-      client.multicall({ contracts: token0Contracts }),
-      client.multicall({ contracts: token1Contracts }),
-      client.multicall({ contracts: reservesContracts }),
-      client.multicall({ contracts: totalSuppliesContracts }),
-      client.multicall({ contracts: decimalsContracts }),
-    ]);
+  const [
+    token0Res,
+    token1Res,
+    reservesRes,
+    totalSuppliesRes,
+    decimalsRes,
+    tokens0DecimalsRes,
+    tokens1DecimalsRes,
+  ] = await Promise.all([
+    client.multicall({ contracts: token0Contracts }),
+    client.multicall({ contracts: token1Contracts }),
+    client.multicall({ contracts: reservesContracts }),
+    client.multicall({ contracts: totalSuppliesContracts }),
+    client.multicall({ contracts: decimalsContracts }),
+    client.multicall({ contracts: tokens0DecimalsContracts }),
+    client.multicall({ contracts: tokens1DecimalsContracts }),
+  ]);
 
   const pairs: UniV2Pair[] = [];
   for (let i = 0; i < contracts.length; i++) {
@@ -105,20 +125,40 @@ export async function getPairsDetails(
     const reserves = reservesRes[i];
     const totalSupply = totalSuppliesRes[i];
     const decimals = decimalsRes[i];
+    const tokens0Decimals = tokens0DecimalsRes[i];
+    const tokens1Decimals = tokens1DecimalsRes[i];
     if (
       token0.status === 'success' &&
       token1.status === 'success' &&
       totalSupply.status === 'success' &&
       decimals.status === 'success' &&
-      reserves.status === 'success'
+      reserves.status === 'success' &&
+      tokens0Decimals.status === 'success' &&
+      tokens1Decimals.status === 'success'
     ) {
+      const tokensDecimalsRes = await client.multicall({
+        contracts: [
+          {
+            ...decimalsBase,
+            address: token0.result,
+          },
+          {
+            ...decimalsBase,
+            address: token1.result,
+          },
+        ],
+      });
+
+      const token0Decimals = tokensDecimalsRes[0].result;
+      const token1Decimals = tokensDecimalsRes[1].result;
+
       pairs.push({
         id: contracts[i].toString(),
         reserve0: new BigNumber(reserves.result[0].toString())
-          .dividedBy(10 ** 18)
+          .dividedBy(10 ** (token0Decimals || 18))
           .toString(),
         reserve1: new BigNumber(reserves.result[1].toString())
-          .dividedBy(10 ** 18)
+          .dividedBy(10 ** (token1Decimals || 18))
           .toString(),
         totalSupply: new BigNumber(totalSupply.result.toString())
           .dividedBy(10 ** decimals.result)
