@@ -10,7 +10,7 @@ const executor: JobExecutor = async (cache: Cache) => {
 
   // do some stuff
   const pairsV3 = await getV3PairsAddresses(theGraphV3, 150);
-  const pairsV2 = await getPairsV2FromTheGraph(ethereumTheGraphV2, 200);
+  const pairsV2 = await getPairsV2FromTheGraph(ethereumTheGraphV2);
   const pairs = [...pairsV2, ...pairsV3];
 
   const tokenAddresses = [
