@@ -11,6 +11,7 @@ import {
 } from './helpers';
 import { getAddress } from 'viem';
 import { zeroBigInt } from '../../utils/misc/constants';
+import { ethFactorBigInt } from '../../utils/evm/constants';
 
 export function getPositionsFetcher(config: RenzoNetworkConfig): Fetcher {
   const { networkId, stakedContracts, activeStakeContract, depositContract } =
@@ -23,7 +24,7 @@ export function getPositionsFetcher(config: RenzoNetworkConfig): Fetcher {
 
     const [contractsWithBalances, [activeStake, numOfWithdrawRequests]] =
       await Promise.all([
-        fetchStakedBalances(stakedContracts, ownerAddress, networkId),
+        fetchStakedBalances(stakedContracts, ownerAddress, networkId, cache),
         fetchActiveStakeAndOutstandingWithdrawRequests(
           activeStakeContract.address,
           depositContract.address,
@@ -44,7 +45,7 @@ export function getPositionsFetcher(config: RenzoNetworkConfig): Fetcher {
         .addAsset({
           address: contract.token,
           amount: rate
-            ? ((balance * rate) / 10n ** 18n).toString()
+            ? ((balance * rate) / ethFactorBigInt).toString()
             : balance.toString(),
         });
     }
