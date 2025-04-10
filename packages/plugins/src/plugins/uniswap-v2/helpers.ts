@@ -10,34 +10,57 @@ export function getPairKey(version: string) {
   return `pools-${version.toLowerCase()}`;
 }
 
-export async function getPairsV2FromTheGraph(url: string, length = 1000) {
-  const query = gql`
-    {
-      pairs(
-        orderBy: reserveUSD
-        first: ${length}
-        orderDirection: desc
-        where: { trackedReserveETH_not: "0" }
-      ) {
-        id
-        reserve0
-        reserve1
-        totalSupply
-        token0 {
+/**
+ * Get pairs from the graph
+ * Uniswap v2 has more than 57 000 pairs, we don't want to fetch all of them
+ * The 10 000 pair liquidity is around 2500$ and only 1-2-3 users, so we consider the other pairs as not liquid
+ * @param url - The graph url
+ * @returns The pairs
+ */
+export async function getPairsV2FromTheGraph(url: string) {
+  const BATCH_SIZE = 1000;
+  const MAX_PAIRS = 10000;
+  let allPairs: TheGraphUniV2Pair[] = [];
+  let skip = 0;
+
+  while (allPairs.length < MAX_PAIRS) {
+    const query = gql`
+      {
+        pairs(
+          orderBy: reserveUSD
+          first: ${BATCH_SIZE}
+          skip: ${skip}
+          orderDirection: desc
+          where: { trackedReserveETH_not: "0" }
+        ) {
           id
-          decimals
-        }
-        token1 {
-          id
-          decimals
+          reserve0
+          reserve1
+          totalSupply
+          token0 {
+            id
+            decimals
+          }
+          token1 {
+            id
+            decimals
+          }
         }
       }
+    `;
+
+    const res = await request<{ pairs: TheGraphUniV2Pair[] }>(url, query);
+    const { pairs } = res;
+
+    if (!pairs || pairs.length === 0) {
+      break; // No more pairs to fetch
     }
-  `;
-  const res = await request<{ pairs: TheGraphUniV2Pair[] }>(url, query);
-  const pairs = res.pairs as TheGraphUniV2Pair[];
-  if (!pairs || !pairs.length) return [];
-  return pairs;
+
+    allPairs = [...allPairs, ...pairs];
+    skip += BATCH_SIZE;
+  }
+
+  return allPairs.slice(0, MAX_PAIRS); // Ensure we don't exceed 10,000
 }
 
 export async function getPairsDetails(
