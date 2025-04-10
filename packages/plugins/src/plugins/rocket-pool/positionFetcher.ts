@@ -1,15 +1,16 @@
 import {
-  NetworkId,
   PortfolioAssetToken,
   PortfolioAssetType,
   PortfolioElementType,
-  ethereumNetwork,
+  ethereumNativeAddress,
   getUsdValueSum,
 } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
+import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
 import {
   minipoolManagerAddress,
+  networkId,
   nodeStakingAddress,
   platformId,
   rplAddress,
@@ -21,12 +22,13 @@ import { minipoolAbi, minipoolManagerAbi, nodeStakingAbi } from './abis';
 import { ethFactor } from '../../utils/evm/constants';
 
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
-  const client = getEvmClient(NetworkId.ethereum);
+  const ownerAddress = getAddress(owner);
+  const client = getEvmClient(networkId);
   const r = await client.readContract({
     abi: minipoolManagerAbi,
     address: minipoolManagerAddress,
     functionName: 'getNodeMinipoolCount',
-    args: [owner as `0x${string}`],
+    args: [ownerAddress],
   });
   const minipoolCount = Number(r);
   if (!minipoolCount) return [];
@@ -37,7 +39,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
         abi: minipoolManagerAbi,
         address: minipoolManagerAddress,
         functionName: 'getNodeMinipoolAt',
-        args: [owner as `0x${string}`, i],
+        args: [ownerAddress, i],
       } as const)
   );
   const nodeAddressResults = await client.multicall({ contracts });
@@ -70,7 +72,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     abi: nodeStakingAbi,
     address: nodeStakingAddress,
     functionName: 'getNodeRPLStake',
-    args: [owner as `0x${string}`],
+    args: [ownerAddress],
   });
   const getFinalisedPromise = client.multicall({
     contracts: getFinalisedContracts,
@@ -105,8 +107,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   if (ethAmountRaw.isZero()) return [];
 
   const ethTokenPrice = await cache.getTokenPrice(
-    ethereumNetwork.native.address,
-    NetworkId.ethereum
+    ethereumNativeAddress,
+    networkId
   );
   const ethPrice = ethTokenPrice?.price || null;
   const ethAmount = ethAmountRaw.div(ethFactor).toNumber();
@@ -114,11 +116,11 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 
   const assets: PortfolioAssetToken[] = [
     {
-      networkId: NetworkId.ethereum,
+      networkId,
       type: PortfolioAssetType.token,
       attributes: {},
       data: {
-        address: ethereumNetwork.native.address,
+        address: ethereumNativeAddress,
         amount: ethAmount,
         price: ethPrice,
       },
@@ -128,16 +130,13 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 
   const rplAmountRaw = new BigNumber(getNodeRPLStakeResult.toString());
   if (!rplAmountRaw.isZero()) {
-    const rplTokenPrice = await cache.getTokenPrice(
-      rplAddress,
-      NetworkId.ethereum
-    );
+    const rplTokenPrice = await cache.getTokenPrice(rplAddress, networkId);
     const rplPrice = rplTokenPrice?.price || null;
     const rplAmount = rplAmountRaw.div(rplFactor).toNumber();
     const rplValue = rplPrice ? rplAmount * rplPrice : null;
 
     assets.push({
-      networkId: NetworkId.ethereum,
+      networkId,
       type: PortfolioAssetType.token,
       attributes: {},
       data: {
@@ -152,7 +151,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   return [
     {
       type: PortfolioElementType.multiple,
-      networkId: NetworkId.ethereum,
+      networkId,
       platformId,
       label: 'Staked',
       value: getUsdValueSum(assets.map((a) => a.value)),
@@ -164,8 +163,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-minipools`,
-  networkId: NetworkId.ethereum,
+  id: `${platformId}-${networkId}-minipools`,
+  networkId,
   executor,
 };
 
