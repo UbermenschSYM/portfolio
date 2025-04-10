@@ -1,5 +1,6 @@
 import BigNumber from 'bignumber.js';
-import { Address } from 'viem';
+import { Address, ReadContractReturnType } from 'viem';
+import { poolAbi } from './abis';
 
 export type SiloPool = {
   address: Address;
@@ -32,3 +33,8 @@ export type SiloVaultsResponse = {
     id: string;
   }[];
 };
+
+export type AssetsWithStateResult = ReadContractReturnType<
+  typeof poolAbi,
+  'getAssetsWithState'
+>;
