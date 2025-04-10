@@ -7,12 +7,11 @@ import {
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getTokenAssets } from '../../utils/evm/getTokenAssets';
-import { cacheKey } from './constants';
+import { cacheKey, version } from './constants';
 
 export default function getPositionsV2Fetcher(
   networkId: EvmNetworkIdType,
-  platformId: string,
-  version: string
+  platformId: string
 ): Fetcher {
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     const pairsV2 = await cache.getItem<string[]>(cacheKey, {
@@ -53,7 +52,7 @@ export default function getPositionsV2Fetcher(
 
   return {
     executor,
-    id: `${platformId}-${networkId}-positions-${version.toLowerCase()}`,
+    id: `${platformId}-${networkId}-positions`,
     networkId,
   };
 }

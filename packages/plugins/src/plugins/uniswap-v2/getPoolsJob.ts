@@ -12,14 +12,13 @@ import { getPairsDetails, getPairsV2FromTheGraph } from './helpers';
 import { getEvmClient } from '../../utils/clients';
 import { abi } from './abis';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
-import { cacheKey } from './constants';
+import { cacheKey, version } from './constants';
 
 const maxPairsToFetch = 100;
 
 export default function getPoolsJob(
   networkId: EvmNetworkIdType,
   platformId: string,
-  version: string,
   contractOrTheGraphUrl: string,
   forcedPools?: `0x${string}`[]
 ): Job {
@@ -133,7 +132,7 @@ export default function getPoolsJob(
 
   return {
     executor,
-    id: `${platformId}-${networkId}-pools-${version.toLowerCase()}`,
+    id: `${platformId}-${networkId}-pools`,
     labels: ['normal'],
   };
 }
