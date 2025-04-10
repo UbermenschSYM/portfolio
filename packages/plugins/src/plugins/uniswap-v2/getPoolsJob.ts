@@ -12,7 +12,7 @@ import { getPairsDetails, getPairsV2FromTheGraph } from './helpers';
 import { getEvmClient } from '../../utils/clients';
 import { abi } from './abis';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
-import { cacheKey, version } from './constants';
+import { cacheKey } from './constants';
 
 const maxPairsToFetch = 100;
 
@@ -20,6 +20,7 @@ export default function getPoolsJob(
   networkId: EvmNetworkIdType,
   platformId: string,
   contractOrTheGraphUrl: string,
+  version?: string,
   forcedPools?: `0x${string}`[]
 ): Job {
   const client = getEvmClient(networkId);
