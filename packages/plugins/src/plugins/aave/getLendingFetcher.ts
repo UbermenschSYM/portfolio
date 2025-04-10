@@ -6,12 +6,12 @@ import { Fetcher } from '../../Fetcher';
 import { getDSA } from '../../utils/evm/getDSA';
 import { fetchLendingForAddressV3 } from './helpersV3';
 import { LendingConfig } from './types';
-import { combinedLendingConfigs } from './constants';
 
 export default function getLendingFetcher(
   networkId: EvmNetworkIdType,
   platformId: string,
-  version: LendingConfig['version']
+  version: LendingConfig['version'],
+  configsMap: Map<EvmNetworkIdType, LendingConfig[]>
 ): Fetcher {
   const executor = async (owner: string, cache: Cache) => {
     const instadappDSA = getDSA(networkId);
@@ -21,10 +21,9 @@ export default function getLendingFetcher(
     const accountsAddresses = accounts.map((acc) => getAddress(acc.address));
     addresses.push(...accountsAddresses);
 
-    const configs = combinedLendingConfigs
-      .get(networkId)
-      ?.filter((c) => c.version === version);
-    if (!configs) return [];
+    const configs = configsMap.get(networkId);
+
+    if (!configs || !configs.length) return [];
 
     const promises = addresses.map((address, i) => {
       let proxyInfo: ProxyInfo | undefined;

@@ -10,7 +10,6 @@ import {
 } from './constants';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
-import { ethFactor } from '../../utils/evm/constants';
 import { getBalances } from '../../utils/evm/getBalances';
 import { getWstETHAsset, getStMATICAsset } from './helper';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
@@ -28,12 +27,12 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       if (amount.isZero()) return;
 
       if (stakedAddresses[index] === wstETHAddress) {
-        getWstETHAsset(balance, client, elementRegistry);
+        await getWstETHAsset(balance, client, elementRegistry);
         return;
       }
 
       if (stakedAddresses[index] === stMATICAddress) {
-        getStMATICAsset(balance, client, elementRegistry);
+        await getStMATICAsset(balance, client, elementRegistry);
         return;
       }
 
@@ -42,7 +41,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       });
       element.addAsset({
         address: ethereumNetwork.native.address,
-        amount: amount.div(ethFactor).toNumber(),
+        amount: amount.toString(),
       });
     })
   );
