@@ -115,16 +115,6 @@ export const v2lendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> = new Map(
           uiPoolDataProviderAddress: AaveV2Ethereum.UI_POOL_DATA_PROVIDER,
           version: 2,
         },
-        {
-          chainId: ETHEREUM_NETWORK.chainId,
-          networkId: ETHEREUM_NETWORK_ID,
-          elementName: 'Aave V2 AMM',
-          lendingPoolAddressProvider: AaveV2EthereumAMM.POOL_ADDRESSES_PROVIDER,
-          uiIncentiveDataProviderAddress:
-            AaveV2EthereumAMM.UI_INCENTIVE_DATA_PROVIDER,
-          uiPoolDataProviderAddress: AaveV2EthereumAMM.UI_POOL_DATA_PROVIDER,
-          version: 2,
-        },
       ],
     ],
   ]
