@@ -3,8 +3,8 @@ import { PortfolioElement } from '@sonarwatch/portfolio-core';
 import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
-import { networkId, platformId } from '../rocketpool/constants';
-import { getStakingPositions } from '../rocketpool/fetchers/staking';
+import { networkId, platformId } from './constants';
+import { getStakingPositions } from './staking';
 
 const executor: FetcherExecutor = async (
   owner: string,
