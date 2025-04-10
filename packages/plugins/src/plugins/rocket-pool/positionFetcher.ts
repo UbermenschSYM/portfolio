@@ -6,6 +6,7 @@ import {
   getUsdValueSum,
 } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
+import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
 import {
   minipoolManagerAddress,
@@ -21,12 +22,13 @@ import { minipoolAbi, minipoolManagerAbi, nodeStakingAbi } from './abis';
 import { ethFactor } from '../../utils/evm/constants';
 
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
+  const ownerAddress = getAddress(owner);
   const client = getEvmClient(networkId);
   const r = await client.readContract({
     abi: minipoolManagerAbi,
     address: minipoolManagerAddress,
     functionName: 'getNodeMinipoolCount',
-    args: [owner as `0x${string}`],
+    args: [ownerAddress],
   });
   const minipoolCount = Number(r);
   if (!minipoolCount) return [];
@@ -37,7 +39,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
         abi: minipoolManagerAbi,
         address: minipoolManagerAddress,
         functionName: 'getNodeMinipoolAt',
-        args: [owner as `0x${string}`, i],
+        args: [ownerAddress, i],
       } as const)
   );
   const nodeAddressResults = await client.multicall({ contracts });
@@ -70,7 +72,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     abi: nodeStakingAbi,
     address: nodeStakingAddress,
     functionName: 'getNodeRPLStake',
-    args: [owner as `0x${string}`],
+    args: [ownerAddress],
   });
   const getFinalisedPromise = client.multicall({
     contracts: getFinalisedContracts,

@@ -5,6 +5,7 @@ import { getBalances } from '../../utils/evm/getBalances';
 import { platformId, rocketPoolStakingAddresses } from './constants';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { Cache } from '../../Cache';
+import { zeroBigInt } from '../../utils/misc/constants';
 
 /**
  * Returns the staking positions for a given owner
@@ -23,22 +24,21 @@ export const getStakingPositions = async (
     networkId
   );
 
-  const hasPositions = balances.some((balance) => balance !== 0n);
+  const hasPositions = balances.some((balance) => balance !== zeroBigInt);
 
   if (!hasPositions) return [];
 
   const elementRegistry = new ElementRegistry(networkId, platformId);
 
   for (let i = 0; i < rocketPoolStakingAddresses.length; i++) {
-    if (balances[i] === 0n) continue;
+    const balance = balances[i];
+    if (balance === zeroBigInt) continue;
 
     const { token } = rocketPoolStakingAddresses[i];
     const element = elementRegistry.addElementLiquidity({
       label: 'Staked',
       tags: ['Staking'],
     });
-
-    const balance = balances[i];
 
     const farming = element.addLiquidity();
 
