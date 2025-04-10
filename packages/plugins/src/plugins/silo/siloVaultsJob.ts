@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { EvmNetworkIdType, formatEvmAddress } from '@sonarwatch/portfolio-core';
 import { Address } from 'viem';
-import { logger } from '@nx/devkit';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import {
@@ -81,7 +80,7 @@ async function fetchVaults(endpoint: string) {
       rewardVaults,
     };
   } catch (error) {
-    logger.error(`Error fetching from ${endpoint}: ${error}`);
+    console.error(`Error fetching from ${endpoint}: ${error}`);
     return {
       vaults: [],
       rewardVaults: [],

@@ -8,6 +8,7 @@ import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import {
   aave2PlatformId,
+  ammlendingConfigs,
   lendingPoolsPrefix,
   v2lendingConfigs,
 } from './constants';
@@ -21,7 +22,10 @@ import { LendingData } from './types';
 const PLATFORM_ID = aave2PlatformId;
 
 const executor: JobExecutor = async (cache: Cache) => {
-  const lendingConfigsArray = Array.from(v2lendingConfigs.values()).flat();
+  const lendingConfigsArray = [
+    ...Array.from(v2lendingConfigs.values()),
+    ...Array.from(ammlendingConfigs.values()),
+  ].flat();
 
   const currentTimestamp = Math.round(Date.now() / 1000);
   for (let i = 0; i < lendingConfigsArray.length; i++) {

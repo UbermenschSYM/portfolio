@@ -22,28 +22,24 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     const stakeBalanceIndex = index * 2;
     const rewardBalanceIndex = stakeBalanceIndex + 1;
 
-    registry
+    const element = registry
       // overrides platformId for different aave platforms
-      .addElementMultiple({
+      .addElementLiquidity({
         label: 'Staked',
         name: config.name,
         platformId: config.platformId,
       })
-      .addAsset({
-        address: config.stakedAssetAddress,
-        amount: balances.at(stakeBalanceIndex)?.toString() ?? '0',
-      });
+      .addLiquidity();
 
-    registry
-      .addElementMultiple({
-        label: 'Rewards',
-        name: config.name,
-        platformId: config.platformId,
-      })
-      .addAsset({
-        address: config.rewardAssetAddress,
-        amount: balances.at(rewardBalanceIndex)?.toString() ?? '0',
-      });
+    element.addAsset({
+      address: config.stakedAssetAddress,
+      amount: balances.at(stakeBalanceIndex)?.toString() ?? '0',
+    });
+
+    element.addRewardAsset({
+      address: config.rewardAssetAddress,
+      amount: balances.at(rewardBalanceIndex)?.toString() ?? '0',
+    });
   });
 
   return registry.getElements(cache);
