@@ -1,18 +1,22 @@
-import { NetworkId, ethereumNetwork } from '@sonarwatch/portfolio-core';
+import { NetworkId } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
-import { platformId, withdrawlQueueAddress } from './constants';
+import {
+  PLATFORM_ID,
+  ST_ETH_ADDRESS,
+  WITHDRAWAL_QUEUE_ADDRESS,
+} from './constants';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
 import { withdrawlQueueAbi } from './abis';
-import tokenPriceToAssetToken from '../../utils/misc/tokenPriceToAssetToken';
-import { ethFactor } from '../../utils/evm/constants';
+import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   const client = getEvmClient(NetworkId.ethereum);
+  const elementRegistry = new ElementRegistry(NetworkId.ethereum, PLATFORM_ID);
   const withdrawalRequests = await client.readContract({
     abi: withdrawlQueueAbi,
-    address: withdrawlQueueAddress,
+    address: WITHDRAWAL_QUEUE_ADDRESS,
     functionName: 'getWithdrawalRequests',
     args: [owner as `0x${string}`],
   });
@@ -20,7 +24,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 
   const withdrawalStatus = await client.readContract({
     abi: withdrawlQueueAbi,
-    address: withdrawlQueueAddress,
+    address: WITHDRAWAL_QUEUE_ADDRESS,
     functionName: 'getWithdrawalStatus',
     args: [withdrawalRequests],
   });
@@ -29,36 +33,21 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     if (cStatus.isClaimed) return;
     amount = amount.plus(cStatus.amountOfStETH.toString());
   });
-  if (amount.isZero()) return [];
 
-  const ethTokenPrice = await cache.getTokenPrice(
-    ethereumNetwork.native.address,
-    NetworkId.ethereum
-  );
-
-  const asset = tokenPriceToAssetToken(
-    ethereumNetwork.native.address,
-    amount.div(ethFactor).toNumber(),
-    NetworkId.ethereum,
-    ethTokenPrice
-  );
-
-  return [
-    {
-      type: 'multiple',
+  elementRegistry
+    .addElementMultiple({
       label: 'Deposit',
-      networkId: NetworkId.ethereum,
-      platformId,
-      value: asset.value,
-      data: {
-        assets: [asset],
-      },
-    },
-  ];
+    })
+    .addAsset({
+      address: ST_ETH_ADDRESS,
+      amount: amount.toString(),
+    });
+
+  return elementRegistry.getElements(cache);
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-withdrawls`,
+  id: `${PLATFORM_ID}-withdrawls`,
   networkId: NetworkId.ethereum,
   executor,
 };

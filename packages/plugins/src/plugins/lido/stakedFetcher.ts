@@ -2,11 +2,11 @@ import { ethereumNetwork } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
 import {
-  platformId,
-  stakedAddresses,
-  wstETHAddress,
-  stMATICAddress,
-  networkId,
+  PLATFORM_ID,
+  STAKED_ADDRESSES,
+  WST_ETH_ADDRESS,
+  ST_MATIC_ADDRESS,
+  NETWORK_ID,
 } from './constants';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
@@ -15,9 +15,13 @@ import { getWstETHAsset, getStMATICAsset } from './helper';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
-  const client = getEvmClient(networkId);
-  const elementRegistry = new ElementRegistry(networkId, platformId);
-  const balancesResults = await getBalances(owner, stakedAddresses, networkId);
+  const client = getEvmClient(NETWORK_ID);
+  const elementRegistry = new ElementRegistry(NETWORK_ID, PLATFORM_ID);
+  const balancesResults = await getBalances(
+    owner,
+    STAKED_ADDRESSES,
+    NETWORK_ID
+  );
 
   await Promise.all(
     balancesResults.map(async (balance, index) => {
@@ -26,12 +30,12 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       const amount = new BigNumber(balance.toString());
       if (amount.isZero()) return;
 
-      if (stakedAddresses[index] === wstETHAddress) {
+      if (STAKED_ADDRESSES[index] === WST_ETH_ADDRESS) {
         await getWstETHAsset(balance, client, elementRegistry);
         return;
       }
 
-      if (stakedAddresses[index] === stMATICAddress) {
+      if (STAKED_ADDRESSES[index] === ST_MATIC_ADDRESS) {
         await getStMATICAsset(balance, client, elementRegistry);
         return;
       }
@@ -50,8 +54,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-staked`,
-  networkId,
+  id: `${PLATFORM_ID}-staked`,
+  networkId: NETWORK_ID,
   executor,
 };
 
