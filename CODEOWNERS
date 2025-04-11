@@ -1,0 +1,4 @@
+# This is a CODEOWNERS file that defines who is responsible for code in this repository
+# The @Octav-Labs/octav team is responsible for all files in this repository
+
+* @Octav-Labs/octav
