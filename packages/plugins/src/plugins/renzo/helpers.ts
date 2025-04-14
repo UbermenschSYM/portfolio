@@ -58,7 +58,7 @@ export async function fetchStakedBalances(
       balance: balances[index],
       rate: rateMap[contract.address],
     }))
-    .filter((item) => item.balance && item.balance !== zeroBigInt);
+    .filter((item) => item.balance !== null);
 
   return balanceRates;
 }

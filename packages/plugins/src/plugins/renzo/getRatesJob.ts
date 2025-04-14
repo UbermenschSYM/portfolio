@@ -6,13 +6,12 @@ import { getRateAbi } from './abis';
 import { RenzoNetworkConfig } from './types';
 import { Cache } from '../../Cache';
 import { platformId } from './constants';
-import { networkId } from '../lido/constants';
 
 type GetRateIO = MulticallIO<typeof getRateAbi, 'getRate'>;
 
 export function getRatesJob(config: RenzoNetworkConfig): Job {
+  const { networkId, stakedContracts } = config;
   const executor: JobExecutor = async (cache: Cache) => {
-    const { networkId, stakedContracts } = config;
     const client = getEvmClient(networkId);
 
     const contractsWithRates = stakedContracts
