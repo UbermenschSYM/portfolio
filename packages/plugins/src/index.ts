@@ -42,6 +42,7 @@ import * as compound from './plugins/compound';
 import * as stargate from './plugins/stargate';
 import * as stader from './plugins/stader';
 import * as uniswap from './plugins/uniswap';
+import * as uniswapV2 from './plugins/uniswap-v2';
 import * as balancer from './plugins/balancer';
 import * as paraswap from './plugins/paraswap';
 import * as hawksight from './plugins/hawksight';
@@ -346,6 +347,7 @@ const modules = [
   renzo,
   silo,
   ankr,
+  uniswapV2,
   morphoblue,
 ];
 

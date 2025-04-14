@@ -2,10 +2,10 @@ import { PortfolioElement, ethereumNetwork } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
 import {
-  platformId,
-  nftAddress,
-  lidoCSMOperatorsKey,
-  networkId,
+  PLATFORM_ID,
+  NFT_ADDRESS,
+  LIDO_CSM_OPERATORS_KEY,
+  NETWORK_ID,
 } from './constants';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
@@ -19,10 +19,10 @@ const executor: FetcherExecutor = async (
 ): Promise<PortfolioElement[]> => {
   // Get operators mapping from CSM job
   const operatorsMapping = await cache.getItem<{ [address: string]: number }>(
-    lidoCSMOperatorsKey,
+    LIDO_CSM_OPERATORS_KEY,
     {
-      prefix: platformId,
-      networkId,
+      prefix: PLATFORM_ID,
+      networkId: NETWORK_ID,
     }
   );
   if (!operatorsMapping) return [];
@@ -31,11 +31,11 @@ const executor: FetcherExecutor = async (
   const operatorId = operatorsMapping[owner];
   if (operatorId === undefined) return [];
 
-  const client = getEvmClient(networkId);
+  const client = getEvmClient(NETWORK_ID);
 
   // Get bond amount for the operator
   const bondResult = await client.readContract({
-    address: nftAddress,
+    address: NFT_ADDRESS,
     abi: nftStakedAbi,
     functionName: 'getBond',
     args: [BigInt(operatorId)],
@@ -48,13 +48,13 @@ const executor: FetcherExecutor = async (
   // Get ETH price for value calculation
   const ethTokenPrice = await cache.getTokenPrice(
     ethereumNetwork.native.address,
-    networkId
+    NETWORK_ID
   );
 
   const asset = tokenPriceToAssetToken(
     ethereumNetwork.native.address,
     amount.div(ethFactor).toNumber(),
-    networkId,
+    NETWORK_ID,
     ethTokenPrice
   );
 
@@ -64,8 +64,8 @@ const executor: FetcherExecutor = async (
     {
       type: 'multiple',
       label: 'Staked',
-      networkId,
-      platformId,
+      networkId: NETWORK_ID,
+      platformId: PLATFORM_ID,
       value: asset.value || 0,
       data: {
         assets: [asset],
@@ -75,8 +75,8 @@ const executor: FetcherExecutor = async (
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-nft-staked`,
-  networkId,
+  id: `${PLATFORM_ID}-nft-staked`,
+  networkId: NETWORK_ID,
   executor,
 };
 

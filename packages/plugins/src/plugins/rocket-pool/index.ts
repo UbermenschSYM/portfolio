@@ -1,6 +1,7 @@
 import { Fetcher } from '../../Fetcher';
 import { Job } from '../../Job';
 import positionFetcher from './positionFetcher';
+import stakingFetcher from './stakingFetcher';
 
 export const jobs: Job[] = [];
-export const fetchers: Fetcher[] = [positionFetcher];
+export const fetchers: Fetcher[] = [positionFetcher, stakingFetcher];
