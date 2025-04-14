@@ -83,24 +83,30 @@ export async function getBalancerPoolTokens(
   const balancerApiNetwork = balancerApiNetworkByNetworkId[networkId];
   const query = gql`
     query {
-      poolGetPools(
-        where: {
-          chainIn: [${balancerApiNetwork}],
-        },
-        orderBy: totalLiquidity,
-        first: 10000
-      ) {
-        poolTokens {
-          address
-          symbol
-          name
-          logoURI
-          decimals
-          coingeckoId
-          balance
-          balanceUSD
+        poolGetPools(
+            where: {
+                chainIn: [${balancerApiNetwork}],
+            },
+            orderBy: totalLiquidity,
+            first: 10000
+        ) {
+            address
+            decimals
+            poolTokens {
+                address
+                symbol
+                name
+                logoURI
+                decimals
+                coingeckoId
+                balance
+                balanceUSD
+            }
+            dynamicData {
+                totalShares
+                totalLiquidity
+            }
         }
-      }
     }
   `;
 

@@ -1,4 +1,8 @@
-import { formatTokenAddress, networks } from '@sonarwatch/portfolio-core';
+import {
+  formatTokenAddress,
+  networks,
+  TokenPriceSource,
+} from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Job, JobExecutor } from '../../Job';
 import { BalancerSupportedEvmNetworkIdType, platformId } from './constants';
@@ -25,7 +29,30 @@ export function getPoolTokensJob(
       }, {} as Record<string, (typeof balancerTokens)[number]>)
     );
 
-    const priceSources = uniqueTokens
+    const timestamp = Date.now();
+    const poolPriceSources: TokenPriceSource[] = poolTokensRes.map((pool) => ({
+      address: formatTokenAddress(pool.address, networkId),
+      decimals: pool.decimals,
+      id: platformId,
+      networkId,
+      platformId,
+      price: BigNumber(pool.dynamicData.totalLiquidity)
+        .dividedBy(pool.dynamicData.totalShares)
+        .toNumber(),
+      underlyings: pool.poolTokens.map((token) => ({
+        networkId,
+        address: formatTokenAddress(token.address, networkId),
+        decimals: token.decimals,
+        price: BigNumber(token.balanceUSD).dividedBy(token.balance).toNumber(),
+        amountPerLp: BigNumber(token.balance)
+          .dividedBy(pool.dynamicData.totalShares)
+          .toNumber(),
+      })),
+      timestamp,
+      weight: 0.5,
+    }));
+
+    const underlyingPriceSources = uniqueTokens
       .filter((token) => {
         const balanceUSD = new BigNumber(token.balanceUSD);
         const balance = new BigNumber(token.balance);
@@ -46,7 +73,7 @@ export function getPoolTokensJob(
           networkId,
           platformId,
           price,
-          timestamp: Date.now(),
+          timestamp,
           weight: 0.5,
         };
       });
@@ -68,7 +95,10 @@ export function getPoolTokensJob(
     });
 
     await Promise.all([
-      cache.setTokenPriceSources(priceSources),
+      cache.setTokenPriceSources([
+        ...underlyingPriceSources,
+        ...poolPriceSources,
+      ]),
       cache.setItems(tokenMetaDataItems, {
         prefix: tokenListInfoPrefix,
         networkId,

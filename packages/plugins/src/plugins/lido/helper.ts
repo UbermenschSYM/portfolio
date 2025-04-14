@@ -1,9 +1,12 @@
 import BigNumber from 'bignumber.js';
 import { ethereumNetwork } from '@sonarwatch/portfolio-core';
 import { EvmClient } from '../../utils/clients/types';
-import { wstETHAddress, stMATICAddress, maticTokenAddress } from './constants';
+import {
+  WST_ETH_ADDRESS,
+  ST_MATIC_ADDRESS,
+  MATIC_TOKEN_ADDRESS,
+} from './constants';
 import { maticAbi, wstETHAbi } from './abis';
-import { ethFactor } from '../../utils/evm/constants';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 
 export const getWstETHAsset = async (
@@ -12,7 +15,7 @@ export const getWstETHAsset = async (
   elementRegistry: ElementRegistry
 ) => {
   const conversionResult = await client.readContract({
-    address: wstETHAddress,
+    address: WST_ETH_ADDRESS,
     abi: wstETHAbi,
     functionName: 'getStETHByWstETH',
     args: [balance],
@@ -25,7 +28,7 @@ export const getWstETHAsset = async (
   });
   element.addAsset({
     address: ethereumNetwork.native.address,
-    amount: stETHAmount.div(ethFactor).toNumber(),
+    amount: stETHAmount.toString(),
   });
 };
 
@@ -35,7 +38,7 @@ export const getStMATICAsset = async (
   elementRegistry: ElementRegistry
 ) => {
   const conversionResult = await client.readContract({
-    address: stMATICAddress,
+    address: ST_MATIC_ADDRESS,
     abi: maticAbi,
     functionName: 'convertStMaticToMatic',
     args: [balance],
@@ -49,7 +52,7 @@ export const getStMATICAsset = async (
     label: 'Staked',
   });
   element.addAsset({
-    address: maticTokenAddress,
-    amount: maticAmount,
+    address: MATIC_TOKEN_ADDRESS,
+    amount: maticAmount.toString(),
   });
 };

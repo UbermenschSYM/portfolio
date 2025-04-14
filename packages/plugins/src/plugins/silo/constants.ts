@@ -4,7 +4,6 @@ import { Address } from 'viem';
 export const PLATFORM_ID = 'silo';
 export const NETWORK_ID = NetworkId.ethereum;
 export const SILOS_POOLS_KEY = 'silo-pools';
-export const SILOS_VAULTS_KEY = 'silo-vaults';
 export const SILOS_REWARD_VAULTS_KEY = 'silo-reward-vaults';
 // Base URL for The Graph API
 export const SUBGRAPH_URL = 'https://gateway.thegraph.com/api/subgraphs/id/';

@@ -3,10 +3,10 @@ import { Job, JobExecutor } from '../../Job';
 import { getEvmClient } from '../../utils/clients';
 import { CSMAbi } from './abis';
 import {
-  nftCSMAddress,
-  lidoCSMOperatorsKey,
-  platformId,
-  networkId,
+  NFT_CSM_ADDRESS,
+  LIDO_CSM_OPERATORS_KEY,
+  PLATFORM_ID,
+  NETWORK_ID,
 } from './constants';
 
 type NodeOperator = {
@@ -15,13 +15,13 @@ type NodeOperator = {
 };
 
 export default function getCSMJob(): Job {
-  const client = getEvmClient(networkId);
+  const client = getEvmClient(NETWORK_ID);
 
   const executor: JobExecutor = async (cache: Cache) => {
     // Get total number of operators
     const operatorsCountRes = await client.readContract({
       abi: CSMAbi,
-      address: nftCSMAddress,
+      address: NFT_CSM_ADDRESS,
       functionName: 'getNodeOperatorsCount',
     });
 
@@ -37,7 +37,7 @@ export default function getCSMJob(): Job {
         (index) =>
           ({
             abi: CSMAbi,
-            address: nftCSMAddress,
+            address: NFT_CSM_ADDRESS,
             functionName: 'getNodeOperator',
             args: [BigInt(index)],
           } as const)
@@ -59,14 +59,14 @@ export default function getCSMJob(): Job {
     });
 
     // Store the mapping in cache
-    await cache.setItem(lidoCSMOperatorsKey, operatorsMapping, {
-      prefix: platformId,
-      networkId,
+    await cache.setItem(LIDO_CSM_OPERATORS_KEY, operatorsMapping, {
+      prefix: PLATFORM_ID,
+      networkId: NETWORK_ID,
     });
   };
 
   return {
-    id: `${platformId}-csm-operators`,
+    id: `${PLATFORM_ID}-csm-operators`,
     executor,
     labels: ['normal'],
   };

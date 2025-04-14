@@ -42,6 +42,7 @@ import * as compound from './plugins/compound';
 import * as stargate from './plugins/stargate';
 import * as stader from './plugins/stader';
 import * as uniswap from './plugins/uniswap';
+import * as uniswapV2 from './plugins/uniswap-v2';
 import * as balancer from './plugins/balancer';
 import * as paraswap from './plugins/paraswap';
 import * as hawksight from './plugins/hawksight';
@@ -165,6 +166,8 @@ import * as zeus from './plugins/zeus';
 import * as pumpswap from './plugins/pumpswap';
 import * as renzo from './plugins/renzo';
 import * as eigenlayer from './plugins/eigenlayer';
+import * as acrossv2 from './plugins/acrossv2';
+import * as morphoblue from './plugins/morphoblue';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -339,8 +342,11 @@ const modules = [
   zeus,
   eigenlayer,
   pumpswap,
+  acrossv2,
   renzo,
   silo,
+  uniswapV2,
+  morphoblue,
 ];
 
 // JOBS //

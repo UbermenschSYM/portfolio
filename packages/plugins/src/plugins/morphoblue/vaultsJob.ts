@@ -1,23 +1,21 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { getMarkets } from './utils/api';
+import { getVaults } from './api';
 import { Job, JobExecutor } from '../../Job';
-import { morphoMarketsCachePrefix, platformId } from './constants';
 import { Cache } from '../../Cache';
 import { tokenListInfoPrefix } from '../tokens/constants';
-import { buildTokenMetaDataItems, buildTokenPriceSources } from './helpers';
 import { SEVEN_DAYS } from '../../utils/octav/time';
+import { buildTokenMetaDataItems, buildTokenPriceSources } from './helpers';
+import { morphoVaultsCachePrefix, platformId } from './constants';
 
-export function marketsJob(networkId: EvmNetworkIdType): Job {
+export function vaultsJob(networkId: EvmNetworkIdType): Job {
   const executor: JobExecutor = async (cache: Cache) => {
-    const markets = await getMarkets(networkId);
-    if (markets.length === 0) {
+    const vaults = await getVaults(networkId);
+    if (vaults.length === 0) {
       return;
     }
 
-    const tokens = markets.flatMap(({ loanAsset, collateralAsset }) => [
-      loanAsset,
-      collateralAsset,
-    ]);
+    const tokens = vaults.map(({ asset }) => asset);
+
     const uniqueTokens = Object.values(
       tokens.reduce((acc, token) => {
         acc[token.address] = token;
@@ -29,8 +27,8 @@ export function marketsJob(networkId: EvmNetworkIdType): Job {
     const tokenMetaDataItems = buildTokenMetaDataItems(uniqueTokens, networkId);
 
     await Promise.all([
-      cache.setItem(morphoMarketsCachePrefix, markets, {
-        prefix: morphoMarketsCachePrefix,
+      cache.setItem(morphoVaultsCachePrefix, vaults, {
+        prefix: morphoVaultsCachePrefix,
         networkId,
       }),
       cache.setTokenPriceSources(sources),
@@ -42,7 +40,7 @@ export function marketsJob(networkId: EvmNetworkIdType): Job {
     ]);
   };
   return {
-    id: `${platformId}-${networkId}-markets`,
+    id: `${platformId}-${networkId}-vaults`,
     executor,
     labels: ['normal'],
   };

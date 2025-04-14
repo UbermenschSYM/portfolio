@@ -9,11 +9,12 @@ import {
 import BigNumber from 'bignumber.js';
 import { Address, getAddress } from 'viem';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
-import { platformId } from './constants';
 import { Cache } from '../../Cache';
 import tokenPriceToAssetToken from '../../utils/misc/tokenPriceToAssetToken';
+import { getRewards } from './api';
 import { MorphoRewardsRes } from './types';
-import { getRewards } from './utils/api';
+import { platformId } from './constants';
+import { zeroBigInt } from '../../utils/misc/constants';
 
 /* 
     As of April 2025, Morpho rewards are calculated off-chain.
@@ -27,22 +28,25 @@ function calculateRawRewardBalances(data: MorphoRewardsRes['data']) {
   const balances: Record<Address, bigint> = {};
 
   for (const entry of data) {
-    const address = entry.asset?.address
-      ? getAddress(entry.asset?.address)
-      : undefined;
-    if (!address) continue;
+    if (!entry.asset?.address) {
+      continue;
+    }
+    const address = getAddress(entry.asset.address);
 
-    let raw: bigint | undefined;
+    let raw = zeroBigInt;
 
     if (entry.type === 'uniform-reward' || entry.type === 'airdrop-reward') {
       raw = BigInt(entry.amount?.claimable_now ?? '0');
-    } else if (entry.type === 'market-reward') {
+    } else if (
+      entry.type === 'market-reward' ||
+      entry.type === 'vault-reward'
+    ) {
       raw = BigInt(entry.for_supply?.claimable_now ?? '0');
     }
 
-    if (!raw || raw === BigInt(0)) continue;
+    if (raw === zeroBigInt) continue;
 
-    balances[address] = (balances[address] || BigInt(0)) + raw;
+    balances[address] = (balances[address] || zeroBigInt) + raw;
   }
 
   return Object.entries(balances).map(([address, total]) => ({
@@ -50,12 +54,14 @@ function calculateRawRewardBalances(data: MorphoRewardsRes['data']) {
     balance: total.toString(),
   }));
 }
-
 export function getRewardsFetcher(networkId: EvmNetworkIdType): Fetcher {
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     const rewardsRes = await getRewards(owner, networkId);
-
     const rawRewards = calculateRawRewardBalances(rewardsRes.data);
+
+    if (rawRewards.length === 0) {
+      return [];
+    }
 
     const tokenPricesMap = await cache.getTokenPricesAsMap(
       rawRewards.map((rewardToken) => rewardToken.address),
