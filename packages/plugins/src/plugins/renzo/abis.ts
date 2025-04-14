@@ -77,3 +77,18 @@ export const withdrawRequestAbi = [
     ],
   },
 ] as const;
+
+export const getRateAbi = [
+  {
+    type: 'function',
+    name: 'getRate',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+      },
+    ],
+  },
+] as const;

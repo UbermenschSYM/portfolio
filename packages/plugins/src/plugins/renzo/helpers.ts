@@ -10,29 +10,57 @@ import { Address } from 'viem';
 import { getBalances } from '../../utils/evm/getBalances';
 import { MulticallIO } from '../../utils/octav/types/multicallIO';
 import { zeroBigInt } from '../../utils/misc/constants';
+import { Cache } from '../../Cache';
+import { platformId } from './constants';
 
-export type ActiveStakeIO = MulticallIO<typeof activeStakeAbi, 'activeStake'>;
-export type OutstandingWithdrawRequestsIO = MulticallIO<
+type ActiveStakeIO = MulticallIO<typeof activeStakeAbi, 'activeStake'>;
+type OutstandingWithdrawRequestsIO = MulticallIO<
   typeof getOutstandingWithdrawRequestsAbi,
   'getOutstandingWithdrawRequests'
 >;
+interface BalanceRate {
+  contract: RenzoStakedContractConfig;
+  balance: bigint | null;
+  rate: bigint | undefined;
+}
 
 export async function fetchStakedBalances(
   stakedContracts: RenzoStakedContractConfig[],
   owner: Address,
-  networkId: EvmNetworkIdType
-): Promise<
-  {
-    contract: RenzoStakedContractConfig;
-    balance: bigint | null;
-  }[]
-> {
+  networkId: EvmNetworkIdType,
+  cache: Cache
+): Promise<BalanceRate[]> {
   const contractAddresses = stakedContracts.map((contract) => contract.address);
+
   const balances = await getBalances(owner, contractAddresses, networkId);
 
-  return stakedContracts
-    .map((contract, index) => ({ contract, balance: balances[index] }))
-    .filter((item) => item.balance && item.balance !== zeroBigInt);
+  const ratePromises = stakedContracts
+    .filter((contract) => contract.hasExchangeRate)
+    .map((contract) =>
+      cache
+        .getItem(`${contract.address}-rate`, {
+          prefix: platformId,
+          networkId,
+        })
+        .then((rate) => ({ address: contract.address, rate }))
+    );
+
+  const rates = await Promise.all(ratePromises);
+  const rateMap = Object.fromEntries(
+    rates
+      .filter((item) => item.rate)
+      .map((item) => [item.address, BigInt(item.rate as string)])
+  );
+
+  const balanceRates = stakedContracts
+    .map((contract, index) => ({
+      contract,
+      balance: balances[index],
+      rate: rateMap[contract.address],
+    }))
+    .filter((item) => item.balance !== null);
+
+  return balanceRates;
 }
 
 export async function fetchActiveStakeAndOutstandingWithdrawRequests(
