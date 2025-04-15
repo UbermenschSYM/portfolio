@@ -8,6 +8,7 @@ import {
   aave3PlatformId,
   aaveAmmPlatformId,
   ammlendingConfigs,
+  combinedV2Configs,
   v2lendingConfigs,
   v3lendingConfigs,
 } from './constants';
@@ -16,7 +17,11 @@ import lendingPoolsJobV3 from './lendingPoolsJobV3';
 import yieldJob from './yieldJob';
 import getYieldFetcher from './yieldFetcher';
 
-export const jobs: Job[] = [lendingPoolsJob, lendingPoolsJobV3, yieldJob];
+export const jobs: Job[] = [
+  lendingPoolsJob(aave2PlatformId, combinedV2Configs),
+  lendingPoolsJobV3,
+  yieldJob,
+];
 export const fetchers: Fetcher[] = [
   // v2
   getLendingFetcher(NetworkId.ethereum, aave2PlatformId, 2, v2lendingConfigs),

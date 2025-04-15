@@ -1,11 +1,13 @@
-import { EvmNetworkIdType, ProxyInfo } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
-import { fetchLendingForAddress } from './helpers';
+import { fetchLendingForAddress, getProxyInfo } from './helpers';
 import { Fetcher } from '../../Fetcher';
 import { getDSA } from '../../utils/evm/getDSA';
 import { fetchLendingForAddressV3 } from './helpersV3';
 import { LendingConfig } from './types';
+import { getProxyAddress } from '../maker/helper';
+import { getSummerFiVaults } from '../summerfi/helper';
 
 export default function getLendingFetcher(
   networkId: EvmNetworkIdType,
@@ -14,20 +16,32 @@ export default function getLendingFetcher(
   configsMap: Map<EvmNetworkIdType, LendingConfig[]>
 ): Fetcher {
   const executor = async (owner: string, cache: Cache) => {
-    const instadappDSA = getDSA(networkId);
-    const addresses = [getAddress(owner)];
-
-    const accounts = await instadappDSA.getAccounts(owner);
-    const accountsAddresses = accounts.map((acc) => getAddress(acc.address));
-    addresses.push(...accountsAddresses);
-
     const configs = configsMap.get(networkId);
-
     if (!configs || !configs.length) return [];
 
-    const promises = addresses.map((address, i) => {
-      let proxyInfo: ProxyInfo | undefined;
-      if (i > 0) proxyInfo = { address, id: 'instadapp' };
+    const ownerAddress = getAddress(owner);
+    const instadappDSA = getDSA(networkId);
+    const addresses = [ownerAddress];
+
+    // This protocol uses proxies for lending
+    const [instadappAccounts, makerProxyAddress, userVaultMap] =
+      await Promise.all([
+        instadappDSA.getAccounts(ownerAddress),
+        getProxyAddress(ownerAddress, networkId),
+        getSummerFiVaults(cache),
+      ]);
+
+    const instadappAddresses = instadappAccounts.map((acc) =>
+      getAddress(acc.address)
+    );
+    addresses.push(...instadappAddresses);
+    if (makerProxyAddress) addresses.push(makerProxyAddress);
+    const userVaults = userVaultMap?.[ownerAddress];
+    if (userVaults?.length) {
+      addresses.push(...userVaults);
+    }
+
+    const promises = addresses.map((address) => {
       if (version === 3) {
         return fetchLendingForAddressV3(
           address,
@@ -35,7 +49,13 @@ export default function getLendingFetcher(
           configs,
           cache,
           platformId,
-          proxyInfo
+          getProxyInfo(
+            address,
+            ownerAddress,
+            userVaults,
+            instadappAddresses,
+            makerProxyAddress
+          )
         );
       }
       return fetchLendingForAddress(
@@ -44,7 +64,13 @@ export default function getLendingFetcher(
         configs,
         cache,
         platformId,
-        proxyInfo
+        getProxyInfo(
+          address,
+          ownerAddress,
+          userVaults,
+          instadappAddresses,
+          makerProxyAddress
+        )
       );
     });
     const elements = (await Promise.all(promises)).flat(1);

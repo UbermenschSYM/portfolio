@@ -139,6 +139,11 @@ export const ammlendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> =
     ],
   ]);
 
+export const combinedV2Configs = new Map([
+  ...Array.from(v2lendingConfigs.entries()),
+  ...Array.from(ammlendingConfigs.entries()),
+]);
+
 export const v3lendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> = new Map(
   [
     [

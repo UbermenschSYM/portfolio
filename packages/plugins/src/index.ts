@@ -169,6 +169,8 @@ import * as eigenlayer from './plugins/eigenlayer';
 import * as ankr from './plugins/ankr';
 import * as acrossv2 from './plugins/acrossv2';
 import * as morphoblue from './plugins/morphoblue';
+import * as spark from './plugins/spark';
+import * as summerfi from './plugins/summerfi';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -349,6 +351,8 @@ const modules = [
   ankr,
   uniswapV2,
   morphoblue,
+  spark,
+  summerfi,
 ];
 
 // JOBS //
