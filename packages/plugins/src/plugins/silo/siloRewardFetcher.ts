@@ -65,7 +65,6 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
     // Get the single results array
     const results = await client.multicall({
       contracts: [...rewardCalls],
-      allowFailure: true,
     });
 
     const elementRegistry = new ElementRegistry(networkId, PLATFORM_ID);

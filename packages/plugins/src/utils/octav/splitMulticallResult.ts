@@ -14,7 +14,6 @@ export const executeAndSplitMulticall = async <
 > => {
   const results = await client.multicall({
     contracts: [...contracts] as TContracts,
-    allowFailure: true,
   });
 
   const evenIndexed = results.filter(

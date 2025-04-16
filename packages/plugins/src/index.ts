@@ -171,6 +171,7 @@ import * as acrossv2 from './plugins/acrossv2';
 import * as morphoblue from './plugins/morphoblue';
 import * as spark from './plugins/spark';
 import * as summerfi from './plugins/summerfi';
+import * as metronome from './plugins/metronome';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -353,6 +354,7 @@ const modules = [
   morphoblue,
   spark,
   summerfi,
+  metronome,
 ];
 
 // JOBS //
