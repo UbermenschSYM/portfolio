@@ -50,3 +50,13 @@ export type NftFetcher = (
   cache: Cache,
   nfts: PortfolioAssetCollectible[]
 ) => Promise<PortfolioElement[]>;
+
+export type LlamaPriceResponse = { coins: Record<string, LlamaPrice> };
+
+type LlamaPrice = {
+  decimals: number;
+  symbol: string;
+  price: number;
+  timestamp: number;
+  confidence: number;
+};

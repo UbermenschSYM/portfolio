@@ -16,18 +16,35 @@ import { fetchers as evmFetchers } from './fetchers/evms';
 import getTokenListsJob from './getTokenListsJob';
 
 import solanaSimpleFetcher from './fetchers/solana-simple';
+import jobGeneratorDefillama from './jobGeneratorDefillama';
 
+/**
+ * Only either use coingecko or defillama, not both.
+ */
 export const jobs: Job[] = [
-  jobGenerator(NetworkId.bitcoin),
-  jobGenerator(NetworkId.aptos),
-  jobGenerator(NetworkId.solana),
-  jobGenerator(NetworkId.ethereum),
-  jobGenerator(NetworkId.avalanche),
-  jobGenerator(NetworkId.polygon),
-  jobGenerator(NetworkId.sui),
-  jobGenerator(NetworkId.sei),
-  jobGenerator(NetworkId.bnb),
-  jobGenerator(NetworkId.fraxtal),
+  // using coingecko
+  // jobGenerator(NetworkId.bitcoin),
+  // jobGenerator(NetworkId.aptos),
+  // jobGenerator(NetworkId.solana),
+  // jobGenerator(NetworkId.ethereum),
+  // jobGenerator(NetworkId.avalanche),
+  // jobGenerator(NetworkId.polygon),
+  // jobGenerator(NetworkId.sui),
+  // jobGenerator(NetworkId.sei),
+  // jobGenerator(NetworkId.bnb),
+  // jobGenerator(NetworkId.fraxtal),
+
+  // using defillama and fallback to coingecko
+  jobGeneratorDefillama(NetworkId.bitcoin),
+  jobGeneratorDefillama(NetworkId.aptos),
+  jobGeneratorDefillama(NetworkId.solana),
+  jobGeneratorDefillama(NetworkId.ethereum),
+  jobGeneratorDefillama(NetworkId.avalanche),
+  jobGeneratorDefillama(NetworkId.polygon),
+  jobGeneratorDefillama(NetworkId.sui),
+  jobGeneratorDefillama(NetworkId.sei),
+  jobGeneratorDefillama(NetworkId.bnb),
+  jobGeneratorDefillama(NetworkId.fraxtal),
   ...networksAsArray.map((network) => getTokenListsJob(network.id)),
 ];
 

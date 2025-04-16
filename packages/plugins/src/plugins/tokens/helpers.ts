@@ -1,5 +1,6 @@
 import axios, { AxiosResponse } from 'axios';
 import {
+  NetworkId,
   NetworkIdType,
   PortfolioElementLabel,
   TokenPriceSource,
@@ -151,3 +152,19 @@ export function parseLpTag(tag: string): {
     elementName: split.at(2) === '' ? undefined : split.at(2),
   };
 }
+
+export const llamaIdByNetworkId: Record<NetworkIdType, string> = {
+  [NetworkId.bitcoin]: 'bitcoin',
+  [NetworkId.solana]: 'solana',
+  [NetworkId.ethereum]: 'ethereum',
+  [NetworkId.avalanche]: 'avax',
+  [NetworkId.polygon]: 'polygon',
+  [NetworkId.aptos]: 'aptos',
+  [NetworkId.sui]: 'sui',
+  [NetworkId.sei]: 'sei',
+  [NetworkId.bnb]: 'bsc',
+  [NetworkId.fraxtal]: 'fraxtal',
+  [NetworkId.arbitrum]: 'arbitrum',
+  [NetworkId.optimism]: 'optimism',
+  [NetworkId.base]: 'base',
+} as const;
