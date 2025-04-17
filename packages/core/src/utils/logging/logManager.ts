@@ -1,15 +1,10 @@
 import { Logger } from './logger';
-import { NoOpLogger } from './NoOpLogger';
+import { getDefaultLogger, NO_OP_LOGGER } from './config';
 
 /**
- * Singleton NoOpLogger instance available in LogManager.
+ * Default logger instance based on environment configuration
  */
-const NO_OP_LOGGER = new NoOpLogger();
-
-/**
- * By default, we use the NoOpLogger, which does nothing.
- */
-const DEFAULT_LOGGER = NO_OP_LOGGER;
+const DEFAULT_LOGGER = getDefaultLogger();
 
 /**
  * Singleton manager for the logging system.

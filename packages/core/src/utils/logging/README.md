@@ -5,6 +5,7 @@ The logging system provides a flexible way to handle logging in the SonarWatch p
 - Extensible: Easy to bring your own logger
 - Consistent: Uses a common interface across all packages
 - Safe: No null checks required (implements Null Object Pattern)
+- Configurable: Can be configured via environment variables
 
 ## Usage
 
@@ -23,6 +24,18 @@ const logger = LogManager.getLogger();
 
 // Use the logger
 logger.info({ fn: 'myFunction' }, 'Hello world!');
+```
+
+### Environment Configuration
+
+You can configure the default logger using the `DEFAULT_LOGGER` environment variable:
+
+```bash
+# Use ConsoleLogger by default
+DEFAULT_LOGGER=ConsoleLogger
+
+# Use NoOpLogger by default (default behavior)
+DEFAULT_LOGGER=NoOpLogger
 ```
 
 ### Bring Your Own Logger
@@ -94,3 +107,5 @@ The logging system consists of:
 - `NoOpLogger`: Null object implementation that does nothing and allows to disable logging
 
 The system is designed to be lightweight and flexible, allowing projects to choose their own logging strategy while maintaining consistency across the codebase. `NoOpLogger` allows all the `core` and `plugins` modules to add logging in their flow with confidence.
+
+The default logger can be configured using the `DEFAULT_LOGGER` environment variable, making it easy to enable logging in development environments without changing code.
