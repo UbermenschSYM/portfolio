@@ -1,6 +1,6 @@
 import { Logger } from './logger';
-import { ConsoleLogger } from './ConsoleLogger';
-import { NoOpLogger } from './NoOpLogger';
+import { ConsoleLogger } from './consoleLogger';
+import { NoOpLogger } from './noOpLogger';
 
 /**
  * Available logger types that can be configured via environment variables

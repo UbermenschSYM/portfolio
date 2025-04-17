@@ -1,4 +1,4 @@
-export * from './ConsoleLogger';
+export * from './consoleLogger';
 export * from './logger';
-export * from './LogManager';
-export * from './NoOpLogger';
+export * from './logManager';
+export * from './noOpLogger';
