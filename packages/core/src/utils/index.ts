@@ -27,6 +27,7 @@ export * from './getAddressesFromElement';
 export * from './getCollectiblesFromAssets';
 export * from './getUsdValueSum';
 export * from './getUsdValueSumStrict';
+export * from './logging';
 export * from './mergePortfolioElementMultiples';
 export * from './portfolioElementTradeToMultiple';
 export * from './sortAssets';
