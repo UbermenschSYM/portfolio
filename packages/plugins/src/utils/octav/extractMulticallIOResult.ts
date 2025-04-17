@@ -17,13 +17,14 @@ export const extractMulticallIOResult = <
   const { logCtx } = params;
   const { functionName } = result.input;
 
-  LogManager.getLogger().debug(
+  const logger = LogManager.getLogger();
+  logger.debug(
     { ...logCtx, result },
     `Call to ${functionName} completed`
   );
 
   if (result.output.error || result.output.status === 'failure') {
-    LogManager.getLogger().debug(
+    logger.debug(
       {
         ...logCtx,
         input: result.input,
