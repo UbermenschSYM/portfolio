@@ -9,7 +9,7 @@ https://octavfi.atlassian.net/wiki/spaces/DATABASE/pages/641040385/Stader
 This block uses addresses taken from holders on https://debank.com/protocols?q=stader
 
 ```bash
-export OCTAV_VERBOSE_LOGGING=true #optional
+export DEFAULT_LOGGER=ConsoleLogger #optional
 for address in \
   "0x0ee437c546d49ede6ec561883630cddfda7408fc" \
   "0x3acb9230eee7e82c84e5dfef0b914dba8d4dd7a3" \

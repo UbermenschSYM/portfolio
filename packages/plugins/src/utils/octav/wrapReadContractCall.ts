@@ -4,7 +4,7 @@ import {
   ReadContractParameters,
   ReadContractReturnType,
 } from 'viem';
-import { verboseLog } from './loggingUtils';
+import { LogManager } from '@sonarwatch/portfolio-core';
 import { processExtractedContractResult } from './processExtractedContractResult';
 import { AbiCallsContext } from './types/abiCallsContext';
 
@@ -26,13 +26,13 @@ export const wrapReadContractCall = async <
     fn: `${params.logCtx.fn}::${functionName}::wrapReadContractCall`,
   };
 
-  verboseLog(
+  LogManager.getLogger().debug(
     { ...logCtx, readContractParams },
     `Calling readContract() for ${functionName}`
   );
   const result = await client.readContract(readContractParams);
 
-  verboseLog(
+  LogManager.getLogger().debug(
     { ...logCtx, functionName, result },
     `Call to ${functionName} completed`
   );

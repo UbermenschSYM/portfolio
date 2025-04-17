@@ -1,8 +1,7 @@
 import BigNumber from 'bignumber.js';
 import { Address } from 'viem';
-import { LoggingContext } from '@sonarwatch/portfolio-core';
+import { LoggingContext, LogManager } from '@sonarwatch/portfolio-core';
 import { ElementRegistry } from '../elementbuilder/ElementRegistry';
-import { verboseLog } from './loggingUtils';
 
 export const addStakedToRegistry = (
   registry: ElementRegistry,
@@ -27,7 +26,7 @@ export const addStakedToRegistry = (
   element.addAsset(addAssetParams);
 
   if (logCtx) {
-    verboseLog(
+    LogManager.getLogger().debug(
       {
         ...logCtx,
         element,

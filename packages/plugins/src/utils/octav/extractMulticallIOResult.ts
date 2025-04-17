@@ -1,6 +1,5 @@
 import { Abi, ContractFunctionResult } from 'viem';
-import { LoggingContext } from '@sonarwatch/portfolio-core';
-import { verboseLog } from './loggingUtils';
+import { LoggingContext, LogManager } from '@sonarwatch/portfolio-core';
 import { processExtractedContractResult } from './processExtractedContractResult';
 import { MulticallIO } from './types/multicallIO';
 
@@ -18,10 +17,13 @@ export const extractMulticallIOResult = <
   const { logCtx } = params;
   const { functionName } = result.input;
 
-  verboseLog({ ...logCtx, result }, `Call to ${functionName} completed`);
+  LogManager.getLogger().debug(
+    { ...logCtx, result },
+    `Call to ${functionName} completed`
+  );
 
   if (result.output.error || result.output.status === 'failure') {
-    verboseLog(
+    LogManager.getLogger().debug(
       {
         ...logCtx,
         input: result.input,
