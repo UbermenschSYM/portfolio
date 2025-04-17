@@ -1,5 +1,6 @@
 import request, { gql } from 'graphql-request';
 import BigNumber from 'bignumber.js';
+import { LogManager } from '@sonarwatch/portfolio-core';
 import { OwnerPoolApiResponse, PoolTokenApiResponse } from '../types';
 import {
   BalancerSupportedEvmNetworkIdType,
@@ -73,7 +74,15 @@ export async function getPoolPositionsForOwner(
     return sortedPools;
   } catch (error) {
     const msg = 'Cannot get Balancer pools';
-    console.error(msg, error);
+    LogManager.getLogger().error(
+      {
+        fn: 'balancer::helpers::getPoolPositionsForOwner',
+        owner,
+        networkId,
+        error,
+      },
+      msg
+    );
     return [];
   }
 }
@@ -120,7 +129,14 @@ export async function getBalancerPoolTokens(
     return pools;
   } catch (error) {
     const msg = 'Cannot get Balancer pool tokens';
-    console.error(msg, error);
+    LogManager.getLogger().error(
+      {
+        fn: 'balancer::helpers::getBalancerPoolTokens',
+        networkId,
+        error,
+      },
+      msg
+    );
     throw new Error(msg);
   }
 }
