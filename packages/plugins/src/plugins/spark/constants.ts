@@ -30,7 +30,7 @@ export const LENDING_CONFIGS: Map<EvmNetworkIdType, AaveLendingConfig[]> =
         {
           chainId: ETHEREUM_NETWORK.chainId,
           networkId: ETHEREUM_NETWORK_ID,
-          elementName: 'Spark',
+          elementName: undefined,
           lendingPoolAddressProvider:
             '0x02C3eA4e34C0cBd694D2adFa2c690EECbC1793eE',
           uiIncentiveDataProviderAddress:

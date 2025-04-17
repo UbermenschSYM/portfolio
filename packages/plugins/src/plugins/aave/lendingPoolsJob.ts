@@ -70,10 +70,10 @@ const getLendingPoolJob = (
           tokenAddress,
           platformId,
           formattedReserve,
-          elementName
+          elementName ?? ''
         );
 
-        await cache.setItem(`${elementName.trim()}-${tokenAddress}`, rate, {
+        await cache.setItem(`${elementName?.trim()}-${tokenAddress}`, rate, {
           prefix: borrowLendRatesPrefix,
           networkId,
         });
@@ -114,7 +114,7 @@ const getLendingPoolJob = (
           platformId,
           formattedReserve,
           underlyingAssetPrice,
-          elementName
+          elementName ?? ''
         );
         await cache.setTokenPriceSource(source);
       }
