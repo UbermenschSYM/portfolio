@@ -10,8 +10,18 @@ export async function getDuneQueryResults(queryId: number) {
   const queryResult = await client.getLatestResult({ queryId });
   return queryResult;
 }
-export async function getSummerFiVaults(cache: Cache) {
-  return cache.getItem<Record<Address, Address[]>>(SUMMERFI_VAULTS_CACHE_KEY, {
-    prefix: PLATFORM_ID,
-  });
+export async function getSummerFiVaultsForAddress(
+  ownerAddress: Address,
+  cache: Cache
+): Promise<Address[]> {
+  const vaults = await cache.getItem<Record<Address, Address[]>>(
+    SUMMERFI_VAULTS_CACHE_KEY,
+    {
+      prefix: PLATFORM_ID,
+    }
+  );
+
+  if (!vaults || !vaults[ownerAddress]) return [];
+
+  return vaults[ownerAddress];
 }

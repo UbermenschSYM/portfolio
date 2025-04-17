@@ -1,5 +1,5 @@
 import { Address, PublicClient } from 'viem';
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, zeroAddressEvm } from '@sonarwatch/portfolio-core';
 import { proxyRegAbi } from './abis';
 import { proxyRegAddress } from './constants';
 import { getEvmClient } from '../../utils/clients';
@@ -21,6 +21,10 @@ export const getProxyAddress = async (
       functionName: 'proxies',
       args: [userAddress],
     });
+
+    if (proxyAddress === zeroAddressEvm) {
+      return undefined; // No proxy found for this user address.
+    }
 
     return proxyAddress;
   } catch (error) {

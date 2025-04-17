@@ -5,9 +5,9 @@ import { fetchLendingForAddress, getProxyInfo } from './helpers';
 import { Fetcher } from '../../Fetcher';
 import { getDSA } from '../../utils/evm/getDSA';
 import { fetchLendingForAddressV3 } from './helpersV3';
-import { LendingConfig } from './types';
+import { AddressWithSource, LendingConfig } from './types';
 import { getProxyAddress } from '../maker/helper';
-import { getSummerFiVaults } from '../summerfi/helper';
+import { getSummerFiVaultsForAddress } from '../summerfi/helper';
 
 export default function getLendingFetcher(
   networkId: EvmNetworkIdType,
@@ -21,27 +21,37 @@ export default function getLendingFetcher(
 
     const ownerAddress = getAddress(owner);
     const instadappDSA = getDSA(networkId);
-    const addresses = [ownerAddress];
+    const addressesWithSource: AddressWithSource[] = [
+      { address: ownerAddress },
+    ];
 
     // This protocol uses proxies for lending
-    const [instadappAccounts, makerProxyAddress, userVaultMap] =
+    const [instadappAccounts, makerProxyAddress, userVaults] =
       await Promise.all([
         instadappDSA.getAccounts(ownerAddress),
         getProxyAddress(ownerAddress, networkId),
-        getSummerFiVaults(cache),
+        getSummerFiVaultsForAddress(ownerAddress, cache),
       ]);
 
-    const instadappAddresses = instadappAccounts.map((acc) =>
-      getAddress(acc.address)
+    addressesWithSource.push(
+      ...instadappAccounts.map((acc) => ({
+        address: getAddress(acc.address),
+        proxy: 'instadapp',
+      })),
+      ...userVaults.map((vault) => ({
+        address: vault,
+        proxy: 'spark',
+      }))
     );
-    addresses.push(...instadappAddresses);
-    if (makerProxyAddress) addresses.push(makerProxyAddress);
-    const userVaults = userVaultMap?.[ownerAddress];
-    if (userVaults?.length) {
-      addresses.push(...userVaults);
+
+    if (makerProxyAddress) {
+      addressesWithSource.push({
+        address: makerProxyAddress,
+        proxy: 'maker',
+      });
     }
 
-    const promises = addresses.map((address) => {
+    const promises = addressesWithSource.map(({ address, proxy }) => {
       if (version === 3) {
         return fetchLendingForAddressV3(
           address,
@@ -49,13 +59,7 @@ export default function getLendingFetcher(
           configs,
           cache,
           platformId,
-          getProxyInfo(
-            address,
-            ownerAddress,
-            userVaults,
-            instadappAddresses,
-            makerProxyAddress
-          )
+          getProxyInfo(address, proxy)
         );
       }
       return fetchLendingForAddress(
@@ -64,13 +68,7 @@ export default function getLendingFetcher(
         configs,
         cache,
         platformId,
-        getProxyInfo(
-          address,
-          ownerAddress,
-          userVaults,
-          instadappAddresses,
-          makerProxyAddress
-        )
+        getProxyInfo(address, proxy)
       );
     });
     const elements = (await Promise.all(promises)).flat(1);

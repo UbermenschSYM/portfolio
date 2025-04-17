@@ -8,7 +8,7 @@ import {
   formatReservesAndIncentives as formatReservesAndIncentivesV3,
 } from '@aave/math-utils-v3';
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { Abi, Address } from 'viem';
+import { Address } from 'viem';
 
 type FormattedReserves = ReturnType<typeof formatReservesAndIncentives>;
 export type FormattedReserve = FormattedReserves[number];
@@ -107,4 +107,9 @@ export type ReserveYieldInfo = {
   formattedBaseLTVasCollateral: string;
   formattedReserveLiquidationThreshold: string;
   isIsolated: boolean;
+};
+
+export type AddressWithSource = {
+  address: Address;
+  proxy?: string;
 };

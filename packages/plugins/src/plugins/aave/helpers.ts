@@ -455,14 +455,5 @@ export async function getBalancesAndTotalRewards(
 
 export const getProxyInfo = (
   address: Address,
-  ownerAddress: Address,
-  userVaults: Address[] | undefined,
-  instadappAddresses: Address[],
-  makerProxyAddress: Address | undefined
-): ProxyInfo | undefined => {
-  if (address === ownerAddress) return undefined;
-  if (userVaults?.includes(address)) return { address, id: 'spark' };
-  if (instadappAddresses.includes(address)) return { address, id: 'instadapp' };
-  if (address === makerProxyAddress) return { address, id: 'maker' };
-  return undefined;
-};
+  proxy?: string
+): ProxyInfo | undefined => (proxy ? { address, id: proxy } : undefined);
