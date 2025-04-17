@@ -1,4 +1,4 @@
-import { LoggingContext } from '../loggingUtils';
+import { LoggingContext } from '@sonarwatch/portfolio-core';
 
 /**
  * Utility interface to enrich debugging and logging of contract calls.

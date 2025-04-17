@@ -1,4 +1,5 @@
-import { LoggingContext, verboseLog } from './loggingUtils';
+import { LoggingContext } from '@sonarwatch/portfolio-core';
+import { verboseLog } from './loggingUtils';
 
 export const processExtractedContractResult = <T>(
   result: T,

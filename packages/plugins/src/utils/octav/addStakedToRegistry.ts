@@ -1,7 +1,8 @@
 import BigNumber from 'bignumber.js';
 import { Address } from 'viem';
+import { LoggingContext } from '@sonarwatch/portfolio-core';
 import { ElementRegistry } from '../elementbuilder/ElementRegistry';
-import { LoggingContext, verboseLog } from './loggingUtils';
+import { verboseLog } from './loggingUtils';
 
 export const addStakedToRegistry = (
   registry: ElementRegistry,

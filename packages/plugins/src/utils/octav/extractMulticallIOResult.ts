@@ -1,5 +1,6 @@
 import { Abi, ContractFunctionResult } from 'viem';
-import { LoggingContext, verboseLog } from './loggingUtils';
+import { LoggingContext } from '@sonarwatch/portfolio-core';
+import { verboseLog } from './loggingUtils';
 import { processExtractedContractResult } from './processExtractedContractResult';
 import { MulticallIO } from './types/multicallIO';
 
