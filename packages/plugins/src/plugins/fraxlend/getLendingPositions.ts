@@ -1,5 +1,5 @@
 import { getAddress } from '@ethersproject/address';
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { pairAddressesCachePrefix, platformId } from './constants';
@@ -110,9 +110,15 @@ export async function getLendBorrowBalances(
         borrowAssetBalance: userBorrow.toString(),
       });
     } catch (error) {
-      console.error(
-        `Error processing contract ${contract.pairAddress}:`,
-        error
+      LogManager.getLogger().error(
+        {
+          fn: 'fraxlend::getLendBorrowBalances',
+          contractAddress: contract.pairAddress,
+          owner,
+          networkId,
+          error,
+        },
+        `Error processing contract ${contract.pairAddress}:`
       );
     }
   }
