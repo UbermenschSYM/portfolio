@@ -20,7 +20,7 @@ export type FormattedReservesV3 = ReturnType<
 export type LendingConfig = {
   chainId: number;
   networkId: EvmNetworkIdType;
-  elementName: string;
+  elementName: string | undefined;
   lendingPoolAddressProvider: string;
   uiIncentiveDataProviderAddress: string;
   uiPoolDataProviderAddress: string;

@@ -73,10 +73,10 @@ const executor: JobExecutor = async (cache: Cache) => {
         tokenAddress,
         PLATFORM_ID,
         formattedReserve,
-        elementName
+        elementName ?? ''
       );
 
-      await cache.setItem(`${elementName.trim()}-${tokenAddress}`, rate, {
+      await cache.setItem(`${elementName?.trim()}-${tokenAddress}`, rate, {
         prefix: borrowLendRatesPrefix,
         networkId,
       });
@@ -117,7 +117,7 @@ const executor: JobExecutor = async (cache: Cache) => {
         PLATFORM_ID,
         formattedReserve,
         underlyingAssetPrice,
-        elementName
+        elementName ?? ''
       );
       await cache.setTokenPriceSource(source);
     }
