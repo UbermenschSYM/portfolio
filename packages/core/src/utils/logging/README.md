@@ -17,7 +17,7 @@ By default, no logging is enabled (NoOpLogger is used). To enable logging with t
 import { LogManager, ConsoleLogger } from '@sonarwatch/portfolio-core/utils/logging';
 
 // Enable console logging
-LogManager.useLogger(new ConsoleLogger());
+LogManager.setLogger(new ConsoleLogger());
 
 // Get the logger instance
 const logger = LogManager.getLogger();
@@ -64,7 +64,7 @@ class MyCustomLogger implements Logger {
 }
 
 // Use your custom logger
-LogManager.useLogger(new MyCustomLogger());
+LogManager.setLogger(new MyCustomLogger());
 ```
 
 ### Disabling Logging

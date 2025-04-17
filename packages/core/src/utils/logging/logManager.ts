@@ -44,7 +44,7 @@ export class LogManager {
    * Sets the logger instance to use
    * @param logger The logger implementation to use
    */
-  public static useLogger(logger: Logger): void {
+  public static setLogger(logger: Logger): void {
     LogManager.getInstance().logger = logger;
   }
 
