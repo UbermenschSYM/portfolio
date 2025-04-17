@@ -2,10 +2,14 @@ import { Logger } from './logger';
 import { NoOpLogger } from './NoOpLogger';
 
 /**
- * Singleton NoOpLogger instance used by LogManager.
- * This follows the Null Object Pattern and ensures we only create one instance.
+ * Singleton NoOpLogger instance available in LogManager.
  */
 const NO_OP_LOGGER = new NoOpLogger();
+
+/**
+ * By default, we use the NoOpLogger, which does nothing.
+ */
+const DEFAULT_LOGGER = NO_OP_LOGGER;
 
 /**
  * Singleton manager for the logging system.
@@ -26,8 +30,8 @@ export class LogManager {
 
   // Private constructor to enforce singleton pattern
   private constructor() {
-    // Initialize with NoOpLogger to always have a logger instance (and avoid null checks)
-    this.logger = NO_OP_LOGGER;
+    // Initialize with DEFAULT_LOGGER to always have a logger instance (and avoid null checks)
+    this.logger = DEFAULT_LOGGER;
   }
 
   /**
