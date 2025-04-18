@@ -173,6 +173,7 @@ import * as morphoblue from './plugins/morphoblue';
 import * as spark from './plugins/spark';
 import * as summerfi from './plugins/summerfi';
 import * as metronome from './plugins/metronome';
+import * as ondo from './plugins/ondo';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -357,6 +358,7 @@ const modules = [
   spark,
   summerfi,
   metronome,
+  ondo,
 ];
 
 // JOBS //
