@@ -8,6 +8,7 @@ import {
   SILOS_GRAPH_ENDPOINT_2,
   SILOS_GRAPH_ENDPOINT_3,
   MISSING_TOKEN_PRICE_ADDRESSES,
+  DEPRECATED_SILO_ID,
 } from './constants';
 import { AssetsWithStateResult, SiloPool, SiloVaultsResponse } from './types';
 import { conversionRateAbi, poolAbi } from './abis';
@@ -17,7 +18,7 @@ const CONVERSION_RATE_DIVISOR = 1e18;
 
 const subgraphQuery = {
   query: `{
-      silos {
+      silos(where: {id_not: "${DEPRECATED_SILO_ID}"}) {
         id
         totalValueLockedUSD
         totalBorrowBalanceUSD
