@@ -1,5 +1,6 @@
 import { NetworkId } from '@sonarwatch/portfolio-core';
 import { Connection, FetchMiddleware, Commitment } from '@solana/web3.js';
+import * as https from 'node:https';
 import { getBasicAuthHeaders } from '../misc/getBasicAuthHeaders';
 import { getRpcEndpoint } from './constants';
 import { SolanaClient } from './types';
@@ -8,6 +9,14 @@ export type SolanaClientParams = {
   commitment?: Commitment;
   forceDisableLogs?: boolean;
 };
+
+/**
+ * a single https agent to reuse connections across requests and avoid opening new connections for each request.
+ */
+const httpAgent = new https.Agent({
+  keepAlive: true,
+  maxSockets: 32,
+});
 
 export default function getClientSolana(
   params?: SolanaClientParams
@@ -46,5 +55,6 @@ export default function getClientSolana(
     commitment: params?.commitment || 'confirmed',
     httpHeaders,
     fetchMiddleware,
+    httpAgent,
   });
 }
