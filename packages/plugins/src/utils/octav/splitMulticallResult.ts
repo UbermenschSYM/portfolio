@@ -1,3 +1,4 @@
+import { LogManager } from '@sonarwatch/portfolio-core';
 import {
   ContractFunctionConfig,
   MulticallReturnType,
@@ -42,7 +43,12 @@ export const executeGroupedMulticall = async <
   contractGroups: readonly (readonly ContractFunctionConfig[])[] // Input remains array of groups
 ): Promise<{ [K in keyof TResultTypes]: TResultTypes[K][] }> => {
   if (contractGroups.length === 0 || contractGroups[0]?.length === 0) {
-    console.warn('executeGroupedMulticall received an empty array of groups.');
+    LogManager.getLogger().warn(
+      {
+        fn: 'executeGroupedMulticall',
+      },
+      'executeGroupedMulticall received an empty array of groups.'
+    );
     // We need to return something matching the structure, even if empty.
     return [] as { [K in keyof TResultTypes]: TResultTypes[K][] };
   }

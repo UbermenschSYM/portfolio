@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { BigNumber } from 'bignumber.js';
 import { Address, PublicClient } from 'viem';
-import { formatEvmAddress } from '@sonarwatch/portfolio-core';
+import { formatEvmAddress, LogManager } from '@sonarwatch/portfolio-core';
 
 import {
   SILOS_GRAPH_ENDPOINT_1,
@@ -99,7 +99,14 @@ const fetchVaults = async (endpoint: string) => {
 
     return { vaults, rewardVaults };
   } catch (error) {
-    console.error(`Error fetching from ${endpoint}: ${error}`);
+    LogManager.getLogger().error(
+      {
+        fn: 'silo::helper::fetchVaults',
+        endpoint,
+        error,
+      },
+      `Error fetching from ${endpoint}: ${error}`
+    );
     return { vaults: [], rewardVaults: [] };
   }
 };

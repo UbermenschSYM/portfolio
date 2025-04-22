@@ -1,4 +1,4 @@
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import { getEvmClient } from '../../utils/clients';
@@ -54,7 +54,12 @@ export const getSiloJob = (networkId: EvmNetworkIdType): Job => {
       vaults
     );
     if (initialPools.length === 0) {
-      console.warn(
+      LogManager.getLogger().warn(
+        {
+          fn: 'getSiloJob',
+          platform: PLATFORM_ID,
+          networkId,
+        },
         `No pools could be derived from vaults for ${PLATFORM_ID} on ${networkId}`
       );
     }

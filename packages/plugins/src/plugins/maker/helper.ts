@@ -1,5 +1,5 @@
 import { Address, PublicClient } from 'viem';
-import { EvmNetworkIdType, zeroAddressEvm } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager, zeroAddressEvm } from '@sonarwatch/portfolio-core';
 import { proxyRegAbi } from './abis';
 import { proxyRegAddress } from './constants';
 import { getEvmClient } from '../../utils/clients';
@@ -28,7 +28,15 @@ export const getProxyAddress = async (
 
     return proxyAddress;
   } catch (error) {
-    console.error('Error fetching proxy address:', error);
+    LogManager.getLogger().error(
+      {
+        fn: 'maker::helper::getProxyAddress',
+        userAddress,
+        networkId,
+        error,
+      },
+      `Error fetching from proxy address: ${error}`
+    );
     return undefined;
   }
 };

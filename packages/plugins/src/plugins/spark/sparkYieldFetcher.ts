@@ -1,4 +1,4 @@
-import { EvmNetworkIdType, PortfolioElement } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager, PortfolioElement } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
@@ -29,7 +29,12 @@ export default function getSparkYieldFetcher(
     );
 
     if (!yieldPools || yieldPools.length === 0) {
-      console.warn(
+      LogManager.getLogger().warn(
+        {
+          fn: 'getSparkYieldFetcher',
+          platform: PLATFORM_ID,
+          networkId,
+        },
         `No Spark yield pools found in cache for ${networkId}. Skipping fetcher.`
       );
       return [];

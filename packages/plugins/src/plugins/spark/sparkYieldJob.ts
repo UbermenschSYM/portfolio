@@ -1,4 +1,4 @@
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager } from '@sonarwatch/portfolio-core';
 import { Address, ContractFunctionConfig } from 'viem';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
@@ -52,7 +52,13 @@ export default function getSparkYieldJob(networkId: EvmNetworkIdType): Job {
         const conversionRateRaw = conversionRatesRes[index];
 
         if (!underlyingAsset || conversionRateRaw === undefined) {
-          console.warn(
+          LogManager.getLogger().warn(
+            {
+              fn: 'getSparkYieldJob',
+              platform: PLATFORM_ID,
+              networkId,
+              yieldAddress,
+            },
             `Incomplete data received for yield address ${yieldAddress} on ${networkId}`
           );
           return;

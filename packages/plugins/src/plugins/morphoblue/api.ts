@@ -1,5 +1,5 @@
 import request, { gql } from 'graphql-request';
-import { EvmNetworkIdType, networks } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager, networks } from '@sonarwatch/portfolio-core';
 import axios from 'axios';
 import { MorphoMarketRes, MorphoRewardsRes, MorphoVaultRes } from './types';
 import { morphoApiUrl, morphoRewardsApiUrl } from './constants';
@@ -69,7 +69,14 @@ export async function getMarkets(networkId: EvmNetworkIdType) {
     return allItems;
   } catch (error) {
     const msg = 'Cannot get Morpho markets';
-    console.error(msg, error);
+    LogManager.getLogger().error(
+      {
+        fn: 'morphoblue::api::getMarkets',
+        networkId,
+        error,
+      },
+      msg
+    );
     return [];
   }
 }
@@ -133,7 +140,14 @@ export async function getVaults(networkId: EvmNetworkIdType) {
     return allItems;
   } catch (error) {
     const msg = 'Cannot get Morpho vaults';
-    console.error(msg, error);
+    LogManager.getLogger().error(
+      {
+        fn: 'morphoblue::api::getVaults',
+        networkId,
+        error,
+      },
+      msg
+    );
     return [];
   }
 }
@@ -158,7 +172,15 @@ export async function getRewards(
     return rewardsRes;
   } catch (error) {
     const msg = 'Cannot get Morpho rewards';
-    console.error(msg, error);
+    LogManager.getLogger().error(
+      {
+        fn: 'morphoblue::api::getRewards',
+        owner,
+        networkId,
+        error,
+      },
+      msg
+    );
     throw new Error(msg);
   }
 }

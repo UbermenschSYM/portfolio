@@ -1,4 +1,4 @@
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType, LogManager } from '@sonarwatch/portfolio-core';
 import { Address, getAddress } from 'viem';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
@@ -23,7 +23,15 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
     );
 
     if (!rewardVaultAddresses || rewardVaultAddresses.length === 0) {
-      console.error(`No reward vault addresses found for ${networkId}`);
+      LogManager.getLogger().error(
+        {
+          fn: 'siloRewardFetcher',
+          platform: PLATFORM_ID,
+          networkId,
+          owner,
+        },
+        `No reward vault addresses found for ${networkId}`
+      );
       return [];
     }
 
