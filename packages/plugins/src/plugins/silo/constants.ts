@@ -15,6 +15,10 @@ export const SILOS_GRAPH_ENDPOINT_2 = `${SUBGRAPH_URL}GTEyHhRmhRRJkQfrDWsapcZ8sB
 // Ethereum Subgraph 3/3 Legacy
 export const SILOS_GRAPH_ENDPOINT_3 = `${SUBGRAPH_URL}81ER342viJd3oRvPf28M7GwsnToa1RVWDNLnTr1eBciC`;
 
+// This silo is deprecated, hardcoded since subgraph doesn't have the deprecation information
+export const DEPRECATED_SILO_ID: Address =
+  '0x6543ee07cf5dd7ad17aeecf22ba75860ef3bbaaa';
+
 export const LEGACY_LENS_ADDRESS: Address =
   '0xf12C3758c1eC393704f0Db8537ef7F57368D92Ea';
 

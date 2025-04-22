@@ -81,33 +81,40 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
 
     for (let i = 0; i < SILOS_INCENTIVE_CONTROLLER_ADDRESSES.length; i++) {
       const tokenIndex = i * callsPerController;
-      // Calculate index for the *first* balance result for this controller
-      const firstBalanceIndex = tokenIndex + 1;
 
-      if (
-        results[tokenIndex].status !== 'success' ||
-        results[firstBalanceIndex].status !== 'success'
-      ) {
-        continue;
-      }
+      if (results[tokenIndex].status !== 'success') continue;
 
-      // Get the token result
       const token = results[tokenIndex].result as Address;
-      // Get the *first* balance result for this controller
-      const balance = results[firstBalanceIndex].result!.toString();
 
-      if (!balance || balance === '0') {
-        continue;
+      // Use a Set to track unique balance amounts since there are duplicates per batch
+      const uniqueBalances = new Set<bigint>();
+
+      // Process all balance batches for this controller
+      for (let batchIndex = 1; batchIndex <= numberOfBatches; batchIndex++) {
+        const balanceIndex = tokenIndex + batchIndex;
+        const balanceResult = results[balanceIndex];
+
+        if (balanceResult.status === 'success' && balanceResult.result) {
+          uniqueBalances.add(BigInt(balanceResult.result));
+        }
       }
 
-      elementRegistry
-        .addElementMultiple({
-          label: 'Rewards',
-        })
-        .addAsset({
-          address: token,
-          amount: balance,
-        });
+      const totalBalance = Array.from(uniqueBalances).reduce(
+        (sum, balance) => sum + balance,
+        0n
+      );
+
+      // Only add to registry if there's a balance
+      if (totalBalance > 0n) {
+        elementRegistry
+          .addElementMultiple({
+            label: 'Rewards',
+          })
+          .addAsset({
+            address: token,
+            amount: totalBalance.toString(),
+          });
+      }
     }
 
     return elementRegistry.getElements(cache);
