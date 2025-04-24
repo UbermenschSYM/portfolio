@@ -8,7 +8,7 @@ import { zeroBigInt } from '../../utils/misc/constants';
 import { Address } from 'viem';
 import { getEvmClient } from '../../utils/clients';
 import {
-  claimableAETHRewardOfAbi,
+  claimableAETHFRewardOfAbi,
   getStakingRewardsAbi,
   getValidatorDelegationAbi,
 } from './abis';
@@ -23,8 +23,8 @@ type StakingRewardsIO = MulticallIO<
   'getStakingRewards'
 >;
 type ClaimableAETHRewardOfIO = MulticallIO<
-  typeof claimableAETHRewardOfAbi,
-  'claimableAETHRewardOf'
+  typeof claimableAETHFRewardOfAbi,
+  'claimableAETHFRewardOf'
 >;
 interface ContractBalance {
   contract: AnkrStakedContractConfig;
@@ -43,10 +43,7 @@ export async function fetchBalances(
 
   return v2StakedContracts
     .map((contract, index) => ({ contract, balance: balances[index] }))
-    .filter(
-      (item): item is ContractBalance =>
-        item.balance !== null && item.balance !== zeroBigInt
-    );
+    .filter((item): item is ContractBalance => item.balance !== null);
 }
 
 export async function fetchBalancesAndRewards(
@@ -79,8 +76,8 @@ export async function fetchBalancesAndRewards(
 
   const claimableAETHRewardOfInput: ClaimableAETHRewardOfIO['input'] = {
     address: ethStakedContract.address,
-    abi: claimableAETHRewardOfAbi,
-    functionName: 'claimableAETHRewardOf',
+    abi: claimableAETHFRewardOfAbi,
+    functionName: 'claimableAETHFRewardOf',
     args: [owner],
   };
 

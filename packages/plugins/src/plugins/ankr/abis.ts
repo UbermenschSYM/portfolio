@@ -50,10 +50,10 @@ export const getStakingRewardsAbi = [
   },
 ] as const;
 
-export const claimableAETHRewardOfAbi = [
+export const claimableAETHFRewardOfAbi = [
   {
     type: 'function',
-    name: 'claimableAETHRewardOf',
+    name: 'claimableAETHFRewardOf',
     stateMutability: 'view',
     inputs: [
       {

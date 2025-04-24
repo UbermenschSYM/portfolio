@@ -3,7 +3,6 @@ import { Address } from 'viem';
 
 export type AnkrStakedContractConfig = {
   address: Address;
-  tokenName: string;
   token: Address;
 };
 
