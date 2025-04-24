@@ -37,7 +37,6 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
       registry
         .addElementMultiple({
           label: 'Staked',
-          name: contract.tokenName,
           tags: ['Staked'],
         })
         .addAsset({
@@ -54,7 +53,6 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
       registry
         .addElementMultiple({
           label: 'Staked',
-          name: ethStakedContract.tokenName,
           tags: ['Staked'],
         })
         .addAsset({
@@ -69,35 +67,30 @@ export function getPositionsFetcher(config: AnkrNetworkConfig): Fetcher {
       delegationResult.status === 'success' &&
       delegationResult.result[0] !== zeroBigInt
     ) {
-      registry
-        .addElementMultiple({
+      const element = registry
+        .addElementLiquidity({
           label: 'Staked',
-          name: ankrStakedContract.tokenName,
           tags: ['Staked'],
         })
-        .addAsset({
-          address: ankrStakedContract.token,
-          amount: delegationResult.result[0].toString(),
-        });
-    }
+        .addLiquidity();
 
-    // Adding rewards elements
-    if (
-      rewardsResult.status === 'success' &&
-      rewardsResult.result !== zeroBigInt
-    ) {
-      registry
-        .addElementMultiple({
-          label: 'Rewards',
-          name: ankrStakedContract.tokenName,
-          tags: ['Rewards', 'Staked'],
-        })
-        .addAsset({
-          address: ankrStakedContract.token,
-          amount: rewardsResult.result.toString(),
-        });
-    }
+      element.addAsset({
+        address: ankrStakedContract.token,
+        amount: delegationResult.result[0].toString(),
+      });
 
+      if (
+        rewardsResult.status === 'failure' ||
+        !rewardsResult.result ||
+        rewardsResult.result === zeroBigInt
+      )
+        return registry.getElements(cache);
+
+      element.addRewardAsset({
+        address: ankrStakedContract.token,
+        amount: rewardsResult.result.toString(),
+      });
+    }
     return registry.getElements(cache);
   };
   return {
