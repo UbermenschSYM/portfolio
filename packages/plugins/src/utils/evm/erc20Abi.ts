@@ -17,3 +17,18 @@ export const balanceOfErc20ABI = [
     ],
   },
 ] as const;
+
+export const decimalsErc20ABI = [
+  {
+    type: 'function',
+    name: 'decimals',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [
+      {
+        name: '',
+        type: 'uint8',
+      },
+    ],
+  },
+] as const;
