@@ -62,7 +62,7 @@ export async function getCoingeckoSources(
         price,
         timestamp: Date.now(),
         id: 'coingecko',
-        weight: 0,
+        weight: 0.5,
       };
       sources.push(source);
     });

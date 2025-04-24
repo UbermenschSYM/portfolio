@@ -1,7 +1,31 @@
 import request, { gql } from 'graphql-request';
 import BigNumber from 'bignumber.js';
-import { TheGraphSushiV3Pair } from './types';
+import {
+  Address,
+  ContractFunctionConfig,
+  MulticallResult,
+  PublicClient,
+  zeroAddress,
+} from 'viem';
+import {
+  EvmNetworkIdType,
+  TokenPriceUnderlying,
+} from '@sonarwatch/portfolio-core';
+import axios from 'axios';
+import { FarmingPool, SushiTokenPriceMap, TheGraphSushiV3Pair } from './types';
 import { UniV2Pair } from '../uniswap-v2/types';
+import {
+  DEFAULT_DECIMALS,
+  PLATFORM_ID,
+  SUSHISWAP_TOKEN_LIST_URL,
+  SUSHISWAP_TOKEN_PRICE_LIST_URL,
+} from './constants';
+import { mapToSuccess } from '../../utils/octav/mapToSuccess';
+import { farmingAbi, farmingAbiV1, pairAbi } from './abis';
+import { executeAndSplitMulticall } from '../../utils/octav/splitMulticallResult';
+import { Cache } from '../../Cache';
+
+export const SUSHISWAP_TOKEN_PRICES_KEY = 'sushiswap-token-prices';
 
 function sushiV3PairToUniV2(pair: TheGraphSushiV3Pair): UniV2Pair {
   return {
@@ -49,4 +73,212 @@ export async function getV3PairsAddresses(url: string, length = 300) {
   if (!pools || !pools.length) return [];
 
   return pools.map((p) => sushiV3PairToUniV2(p));
+}
+
+export async function getSushiswapTokens(
+  networkId: EvmNetworkIdType
+): Promise<Address[]> {
+  const { data: tokenList } = await axios.get<{ address: string }[]>(
+    `${SUSHISWAP_TOKEN_LIST_URL}${networkId}.json`
+  );
+  return [
+    ...new Set(
+      tokenList.map((token) => token.address.toLowerCase() as Address)
+    ),
+  ];
+}
+
+export async function getV1Pools(
+  client: PublicClient,
+  masterChefAddress: Address
+): Promise<FarmingPool[]> {
+  const poolLength = await client.readContract({
+    address: masterChefAddress,
+    abi: farmingAbiV1,
+    functionName: 'poolLength',
+  });
+
+  const indices = Array.from({ length: Number(poolLength) }, (_, i) => i);
+
+  // For V1, we get LP tokens from poolInfo
+  const poolInfosRes = await client.multicall({
+    contracts: indices.map((idx) => ({
+      address: masterChefAddress,
+      abi: farmingAbiV1,
+      functionName: 'poolInfo',
+      args: [BigInt(idx)],
+    })),
+  });
+
+  return mapToSuccess(poolInfosRes).map((poolInfo, idx) => ({
+    pid: idx,
+    masterChefAddress,
+    lpToken: poolInfo[0] as Address,
+    rewarder: undefined,
+  }));
+}
+
+export async function getV2Pools(
+  client: PublicClient,
+  masterChefAddress: Address
+): Promise<FarmingPool[]> {
+  const poolLength = await client.readContract({
+    address: masterChefAddress,
+    abi: farmingAbi,
+    functionName: 'poolLength',
+  });
+
+  const indices = Array.from({ length: Number(poolLength) }, (_, i) => i);
+
+  const calls = indices.flatMap<ContractFunctionConfig<typeof farmingAbi>>(
+    (idx) => [
+      {
+        address: masterChefAddress,
+        abi: farmingAbi,
+        functionName: 'lpToken',
+        args: [BigInt(idx)],
+      },
+      {
+        address: masterChefAddress,
+        abi: farmingAbi,
+        functionName: 'rewarder',
+        args: [BigInt(idx)],
+      },
+    ]
+  );
+
+  const [lpTokensRes, rewardersRes] = await executeAndSplitMulticall(
+    client,
+    calls
+  );
+
+  return mapToSuccess(lpTokensRes).map((lpToken, idx) => {
+    const rewarder = mapToSuccess(rewardersRes)[idx] as Address;
+
+    return {
+      pid: idx,
+      masterChefAddress,
+      lpToken: lpToken as Address,
+      rewarder: rewarder === zeroAddress ? undefined : rewarder,
+    };
+  });
+}
+
+export async function getTokenPrices(
+  chainId: number
+): Promise<Record<string, number>> {
+  const { data } = await axios.get<SushiTokenPriceMap>(
+    `${SUSHISWAP_TOKEN_PRICE_LIST_URL}${chainId}`
+  );
+  return data;
+}
+
+export async function getLpTokenPrice(
+  client: PublicClient,
+  pairAddress: Address,
+  networkId: EvmNetworkIdType,
+  cache: Cache,
+  sushiswapTokenPrices: Record<string, number>
+) {
+  // Get pair information
+  const pairResults = await client.multicall({
+    contracts: [
+      {
+        address: pairAddress,
+        abi: pairAbi,
+        functionName: 'token0',
+      },
+      {
+        address: pairAddress,
+        abi: pairAbi,
+        functionName: 'token1',
+      },
+      {
+        address: pairAddress,
+        abi: pairAbi,
+        functionName: 'getReserves',
+      },
+      {
+        address: pairAddress,
+        abi: pairAbi,
+        functionName: 'totalSupply',
+      },
+    ],
+  });
+
+  const [token0Result, token1Result, reservesResult, supplyResult] =
+    pairResults as [
+      MulticallResult<Address>,
+      MulticallResult<Address>,
+      MulticallResult<[bigint, bigint, number]>,
+      MulticallResult<bigint>
+    ];
+
+  if (
+    token0Result.status !== 'success' ||
+    token1Result.status !== 'success' ||
+    reservesResult.status !== 'success' ||
+    supplyResult.status !== 'success'
+  ) {
+    return null;
+  }
+
+  const underlyingsTokens = [
+    [token0Result.result, reservesResult.result[0].toString()],
+    [token1Result.result, reservesResult.result[1].toString()],
+  ] as const;
+
+  const underlyings: TokenPriceUnderlying[] = [];
+  let tvl = new BigNumber(0);
+
+  for (const [address, amount] of underlyingsTokens) {
+    let tokenPrice = await cache.getTokenPrice(address, networkId);
+
+    if (!tokenPrice) {
+      const price = sushiswapTokenPrices[address];
+      if (!price) {
+        return null;
+      }
+      tokenPrice = {
+        address,
+        networkId,
+        platformId: PLATFORM_ID,
+        price,
+        decimals: DEFAULT_DECIMALS,
+        timestamp: Date.now(),
+        sources: [
+          {
+            id: 'sushiswap',
+            weight: 1,
+            address,
+            networkId,
+            platformId: PLATFORM_ID,
+            decimals: DEFAULT_DECIMALS,
+            price,
+            timestamp: Date.now(),
+          },
+        ],
+      };
+    }
+
+    tvl = tvl.plus(new BigNumber(amount).times(tokenPrice.price));
+    underlyings.push({
+      networkId,
+      address,
+      decimals: tokenPrice.decimals,
+      price: tokenPrice.price,
+      amountPerLp: new BigNumber(amount)
+        .div(supplyResult.result.toString())
+        .toNumber(),
+    });
+  }
+
+  if (underlyings.length === underlyingsTokens.length) {
+    return {
+      price: tvl.div(supplyResult.result.toString()).toNumber(),
+      underlyings,
+    };
+  }
+
+  return null;
 }

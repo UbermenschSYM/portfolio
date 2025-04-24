@@ -9,7 +9,7 @@ import {
   MoveResource,
   getAccountResources,
 } from '../../../utils/aptos';
-import { platformId } from '../constants';
+import { PLATFORM_ID } from '../constants';
 import { TokenPairMetadataData } from './types';
 import getLpTokenSourceRawOld from '../../../utils/misc/getLpTokenSourceRawOld';
 
@@ -58,8 +58,8 @@ const executor: JobExecutor = async (cache: Cache) => {
 
     const source = getLpTokenSourceRawOld(
       NetworkId.aptos,
-      platformId,
-      platformId,
+      PLATFORM_ID,
+      PLATFORM_ID,
       {
         address: lpType,
         decimals: lpDecimals,
@@ -86,7 +86,7 @@ const executor: JobExecutor = async (cache: Cache) => {
 };
 
 const job: Job = {
-  id: `${platformId}-aptos-pools`,
+  id: `${PLATFORM_ID}-aptos-pools`,
   executor,
   labels: ['normal'],
 };
