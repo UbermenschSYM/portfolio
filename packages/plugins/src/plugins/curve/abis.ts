@@ -710,3 +710,67 @@ export const liquidityGaugeAbi = [
     outputs: [{ name: '', type: 'address' }],
   },
 ] as const;
+
+export const vestingSplitterABI = [
+  {
+    stateMutability: 'view',
+    type: 'function',
+    name: 'balanceOf',
+    inputs: [{ name: 'user', type: 'address' }],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    stateMutability: 'view',
+    type: 'function',
+    name: 'TOKEN',
+    inputs: [],
+    outputs: [{ name: '', type: 'address' }],
+  },
+] as const;
+
+export const curveFeeDistributorABI = [
+  {
+    name: 'claim',
+    outputs: [{ type: 'uint256', name: '' }],
+    inputs: [{ type: 'address', name: '_addr' }],
+    stateMutability: 'view', // modified from non payable
+    type: 'function',
+  },
+] as const;
+
+export const scrvUSDAddressABI = [
+  {
+    stateMutability: 'view',
+    type: 'function',
+    name: 'convertToAssets',
+    inputs: [
+      {
+        name: 'shares',
+        type: 'uint256',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+      },
+    ],
+  },
+  {
+    stateMutability: 'view',
+    type: 'function',
+    name: 'balanceOf',
+    inputs: [
+      {
+        name: 'addr',
+        type: 'address',
+      },
+    ],
+    outputs: [
+      {
+        name: '',
+        type: 'uint256',
+      },
+    ],
+  },
+] as const;

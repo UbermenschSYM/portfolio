@@ -3,7 +3,7 @@ import BigNumber from 'bignumber.js';
 import { getAddress } from 'viem';
 import { getEvmClient } from '../../../utils/clients';
 import { liquidityGaugeAbi } from '../abis';
-import { networkIdToCRVTokenAddress } from '../constants';
+import { NETWORK_ID_TO_CRV_TOKEN_ADDRESS } from '../constants';
 
 export async function getOwnerCRVRewards(
   networkId: EvmNetworkIdType,
@@ -24,8 +24,8 @@ export async function getOwnerCRVRewards(
 
   return {
     address:
-      networkIdToCRVTokenAddress[
-        networkId as keyof typeof networkIdToCRVTokenAddress
+      NETWORK_ID_TO_CRV_TOKEN_ADDRESS[
+        networkId as keyof typeof NETWORK_ID_TO_CRV_TOKEN_ADDRESS
       ],
     balance: new BigNumber((crvRewards as bigint).toString()),
   };

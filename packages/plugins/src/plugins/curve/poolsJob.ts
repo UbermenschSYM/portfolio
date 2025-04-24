@@ -1,26 +1,20 @@
-import {
-  NetworkId,
-  TokenPrice,
-  formatTokenAddress,
-} from '@sonarwatch/portfolio-core';
+import { TokenPrice, formatTokenAddress } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import {
-  poolsCachePrefix,
-  platformId,
-  crvNetworkIds,
-  crvNetworkIdBySwNetworkId,
-  poolsByAddressPrefix,
+  CRV_NETWORK_IDS,
+  CRV_NETWORK_ID_BY_SW_NETWORK_ID,
+  PLATFORM_ID,
+  POOLS_BY_ADDRESS_PREFIX,
+  POOLS_CACHE_PREFIX,
 } from './constants';
 import { PoolDatum } from './getPoolsTypes';
 import { getPoolsData } from './helpers';
 
 const executor: JobExecutor = async (cache: Cache) => {
-  for (let i = 0; i < crvNetworkIds.length; i++) {
-    const crvNetworkId = crvNetworkIds[i];
-    const networkId = crvNetworkIdBySwNetworkId[crvNetworkId];
-    // We are only supporting fraxtal for now so no need to run jobs for other chains
-    if (networkId !== NetworkId.fraxtal) continue;
+  for (let i = 0; i < CRV_NETWORK_IDS.length; i++) {
+    const crvNetworkId = CRV_NETWORK_IDS[i];
+    const networkId = CRV_NETWORK_ID_BY_SW_NETWORK_ID[crvNetworkId];
 
     const pools = await getPoolsData(crvNetworkId);
     const coinsAddresses = [
@@ -59,7 +53,7 @@ const executor: JobExecutor = async (cache: Cache) => {
         pool.address,
         { ...pool, coinsTokenPrices },
         {
-          prefix: poolsCachePrefix,
+          prefix: POOLS_CACHE_PREFIX,
           networkId,
         }
       );
@@ -71,17 +65,17 @@ const executor: JobExecutor = async (cache: Cache) => {
       if (p.gaugeAddress) poolsByAddresses.set(p.gaugeAddress, p.address);
     });
     await cache.setItem(
-      poolsByAddressPrefix,
+      POOLS_BY_ADDRESS_PREFIX,
       Object.fromEntries(poolsByAddresses),
       {
-        prefix: poolsByAddressPrefix,
+        prefix: POOLS_BY_ADDRESS_PREFIX,
         networkId,
       }
     );
   }
 };
 const job: Job = {
-  id: `${platformId}-pools`,
+  id: `${PLATFORM_ID}-pools`,
   executor,
   labels: ['normal'],
 };

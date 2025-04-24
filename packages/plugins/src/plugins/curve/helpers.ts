@@ -2,16 +2,16 @@ import axios, { AxiosResponse } from 'axios';
 import { NetworkId, NetworkIdType } from '@sonarwatch/portfolio-core';
 import { RegistryId } from './types';
 import {
+  API_BASE_URL,
+  CRV_NETWORK_ID_BY_SW_NETWORK_ID,
   CrvNetworkId,
-  apiBaseUrl,
-  crvNetworkIdBySwNetworkId,
 } from './constants';
 import { GetPoolsResponse, PoolDatumRaw } from './getPoolsTypes';
 import { GaugeDatum, GetAllGaugesResponse } from './getAllGaugesTypes';
 
 function getPoolsEndpoints(crvNetworkId: CrvNetworkId) {
   return Object.values(RegistryId).map(
-    (registryId) => `${apiBaseUrl}/getPools/${crvNetworkId}/${registryId}`
+    (registryId) => `${API_BASE_URL}/getPools/${crvNetworkId}/${registryId}`
   );
 }
 
@@ -45,14 +45,14 @@ function getGaugeNetworkId(gauge: GaugeDatum): NetworkIdType | null {
 
   const crvNetworkId = CrvNetworkId[nameFirstPart as CrvNetworkId];
   if (!crvNetworkId) return null;
-  return crvNetworkIdBySwNetworkId[crvNetworkId];
+  return CRV_NETWORK_ID_BY_SW_NETWORK_ID[crvNetworkId];
 }
 
 export async function getAllGaugesData(): Promise<
   Partial<Record<NetworkIdType, GaugeDatum[]>>
 > {
   const getAllGaugesRes: AxiosResponse<GetAllGaugesResponse> | null =
-    await axios.get(`${apiBaseUrl}/getAllGauges`).catch(() => null);
+    await axios.get(`${API_BASE_URL}/getAllGauges`).catch(() => null);
   const allGaugesData = getAllGaugesRes?.data.data;
   if (!allGaugesData) return {};
 

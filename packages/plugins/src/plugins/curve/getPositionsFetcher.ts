@@ -5,15 +5,15 @@ import {
   PortfolioLiquidity,
   getUsdValueSum,
 } from '@sonarwatch/portfolio-core';
-import { getAddress } from 'viem';
+import { getAddress, zeroAddress } from 'viem';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
 import {
+  CRV_NETWORK_ID_BY_SW_NETWORK_ID,
   CrvNetworkId,
-  crvNetworkIdBySwNetworkId,
-  platformId,
-  poolsByAddressPrefix,
-  poolsCachePrefix,
+  PLATFORM_ID,
+  POOLS_BY_ADDRESS_PREFIX,
+  POOLS_CACHE_PREFIX,
 } from './constants';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
@@ -22,15 +22,16 @@ import { balanceOfAbI } from './abis';
 import tokenPriceToAssetTokens from '../../utils/misc/tokenPriceToAssetTokens';
 import { zeroBigInt } from '../../utils/misc/constants';
 import { getOwnerCRVRewards, getOwnerGaugeRewards } from './helpers/gauges';
+import { eip7528EthAddress } from '../../utils/evm/constants';
 
 export function getPositionsFetcher(crvNetworkId: CrvNetworkId): Fetcher {
-  const networkId = crvNetworkIdBySwNetworkId[crvNetworkId];
+  const networkId = CRV_NETWORK_ID_BY_SW_NETWORK_ID[crvNetworkId];
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     const poolsByAddress = await cache.getItem<{
       [k: string]: string;
-    }>(poolsByAddressPrefix, {
+    }>(POOLS_BY_ADDRESS_PREFIX, {
       networkId,
-      prefix: poolsByAddressPrefix,
+      prefix: POOLS_BY_ADDRESS_PREFIX,
     });
     if (!poolsByAddress) return [];
 
@@ -66,7 +67,7 @@ export function getPositionsFetcher(crvNetworkId: CrvNetworkId): Fetcher {
 
     const poolAddressesArray = Array.from(poolAddresses);
     const pools = await cache.getItems<PoolDatum>(poolAddressesArray, {
-      prefix: poolsCachePrefix,
+      prefix: POOLS_CACHE_PREFIX,
       networkId,
     });
     const poolDatumByAddress: Map<string, PoolDatum> = new Map();
@@ -87,13 +88,22 @@ export function getPositionsFetcher(crvNetworkId: CrvNetworkId): Fetcher {
         const shares = balance.div(supply);
         const assets: PortfolioAssetToken[] = coins
           .map((coin) => {
+            /* 
+                On Mainnet some pools use the EIP-7528 Ether address instead of zeroAddress to represent Ether.
+                This could cause issues on the octav server, since we use the zeroAddress to represent Ether.
+                the resolvedAddress variable maps the EIP-7528 Ether address to zeroAddress to avoid issues.
+            */
+            const resolvedAddress =
+              getAddress(coin.address) === eip7528EthAddress
+                ? zeroAddress
+                : coin.address;
             const amount = new BigNumber(coin.poolBalance)
               .times(shares)
               .div(10 ** Number(coin.decimals))
               .toNumber();
             const tokenPrice = pool.coinsTokenPrices[coin.address];
             return tokenPriceToAssetTokens(
-              coin.address,
+              resolvedAddress,
               amount,
               networkId,
               tokenPrice,
@@ -196,7 +206,7 @@ export function getPositionsFetcher(crvNetworkId: CrvNetworkId): Fetcher {
     if (poolLiquidities.length !== 0) {
       const element: PortfolioElementLiquidity = {
         networkId,
-        platformId,
+        platformId: PLATFORM_ID,
         label: 'LiquidityPool',
         type: PortfolioElementType.liquidity,
         data: {
@@ -209,7 +219,7 @@ export function getPositionsFetcher(crvNetworkId: CrvNetworkId): Fetcher {
     if (gaugeLiquidities.length !== 0) {
       const element: PortfolioElementLiquidity = {
         networkId,
-        platformId,
+        platformId: PLATFORM_ID,
         label: 'Farming',
         type: PortfolioElementType.liquidity,
         data: {
@@ -224,6 +234,6 @@ export function getPositionsFetcher(crvNetworkId: CrvNetworkId): Fetcher {
   return {
     executor,
     networkId,
-    id: `${platformId}-${networkId}-positions`,
+    id: `${PLATFORM_ID}-${networkId}-positions`,
   };
 }

@@ -6,18 +6,24 @@ import {
 } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
-import {
-  crvAddress,
-  crvDecimals,
-  platformId,
-  vestingEscrowAddress,
-} from './constants';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
 import { vestingEscrowAbi } from './abis';
 import tokenPriceToAssetToken from '../../utils/misc/tokenPriceToAssetToken';
 import { zeroBigInt } from '../../utils/misc/constants';
+import {
+  CRV_ADDRESS,
+  CRV_DECIMALS,
+  PLATFORM_ID,
+  VESTING_ESCROW_ADDRESS,
+} from './constants';
 
+/**
+ *
+ * This fetcher was created by the sonarwatch team but it does not seem to work correctly.
+ * Lets keep it around incase we figure out what it is used for in the future.
+ * I have replaced this with curve/vestingFetcher.ts instead, which uses different contracts
+ */
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   const client = getEvmClient(NetworkId.ethereum);
 
@@ -25,13 +31,13 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     contracts: [
       {
         abi: vestingEscrowAbi,
-        address: vestingEscrowAddress,
+        address: VESTING_ESCROW_ADDRESS,
         functionName: 'lockedOf',
         args: [owner as `0x${string}`],
       },
       {
         abi: vestingEscrowAbi,
-        address: vestingEscrowAddress,
+        address: VESTING_ESCROW_ADDRESS,
         functionName: 'balanceOf',
         args: [owner as `0x${string}`],
       },
@@ -53,27 +59,27 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     return [];
 
   const crvTokenPrice = await cache.getTokenPrice(
-    crvAddress,
+    CRV_ADDRESS,
     NetworkId.ethereum
   );
   const lockedAmount = new BigNumber(lockedOfAmount.toString())
-    .div(10 ** crvDecimals)
+    .div(10 ** CRV_DECIMALS)
     .toNumber();
 
   let balanceAmount = 0;
   if (balanceOfAmount)
     balanceAmount = new BigNumber(balanceOfAmount.toString())
-      .div(10 ** crvDecimals)
+      .div(10 ** CRV_DECIMALS)
       .toNumber();
 
   const lockedAsset = tokenPriceToAssetToken(
-    crvAddress,
+    CRV_ADDRESS,
     lockedAmount,
     NetworkId.ethereum,
     crvTokenPrice
   );
   const balanceAsset = tokenPriceToAssetToken(
-    crvAddress,
+    CRV_ADDRESS,
     balanceAmount,
     NetworkId.ethereum,
     crvTokenPrice
@@ -84,7 +90,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     networkId: NetworkId.ethereum,
     label: 'Vesting',
     name: 'Vesting Escrow',
-    platformId,
+    platformId: PLATFORM_ID,
     type: PortfolioElementType.liquidity,
     value,
     data: {
@@ -105,7 +111,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-vesting-escrow`,
+  id: `${PLATFORM_ID}-vesting-escrow`,
   networkId: NetworkId.ethereum,
   executor,
 };
