@@ -8,3 +8,5 @@ export const ethMantissa = new BigNumber(1).multipliedBy(10 ** 18);
 export const blocksPerDayETH = 7200; // 12 sec per block
 export const timestampPerYear = 31536000;
 export const timestampPerDay = timestampPerYear / 365;
+
+export const rayBigInt = 10n ** 27n;

@@ -3,9 +3,9 @@ import { getVaults } from './api';
 import { Job, JobExecutor } from '../../Job';
 import { Cache } from '../../Cache';
 import { tokenListInfoPrefix } from '../tokens/constants';
-import { SEVEN_DAYS } from '../../utils/octav/time';
 import { buildTokenMetaDataItems, buildTokenPriceSources } from './helpers';
 import { morphoVaultsCachePrefix, platformId } from './constants';
+import { ONE_DAY_IN_MS } from '../../utils/octav/time';
 
 export function vaultsJob(networkId: EvmNetworkIdType): Job {
   const executor: JobExecutor = async (cache: Cache) => {
@@ -35,7 +35,7 @@ export function vaultsJob(networkId: EvmNetworkIdType): Job {
       cache.setItems(tokenMetaDataItems, {
         prefix: tokenListInfoPrefix,
         networkId,
-        ttl: SEVEN_DAYS,
+        ttl: ONE_DAY_IN_MS,
       }),
     ]);
   };

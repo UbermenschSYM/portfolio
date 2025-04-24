@@ -3,7 +3,6 @@ import { ContractFunctionConfig } from 'viem';
 import { getEvmClient } from '../clients';
 import { balanceOfErc20ABI } from './erc20Abi';
 import { zeroBigInt } from '../misc/constants';
-import { stkAbi } from '../../plugins/aave/abi';
 
 export async function getBalances(
   owner: string,

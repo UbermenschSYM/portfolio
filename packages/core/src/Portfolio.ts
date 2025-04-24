@@ -34,7 +34,8 @@ export type PortfolioElementLabel =
   | 'DCA'
   | 'SmartDCA'
   | 'Leverage'
-  | 'Yield';
+  | 'Yield'
+  | 'LeveragedFarming';
 
 export type PortfolioAssetAttributes = {
   /**
