@@ -2,5 +2,5 @@
   "eslint.validate": ["json"],
   "typescript.preferences.importModuleSpecifier": "relative",
   "typescript.tsdk": "node_modules\\typescript\\lib",
-  "cSpell.words": ["Merkle", "Multicall"]
+  "cSpell.words": ["Multicall", "STAKEWISE", "Merkle"]
 }

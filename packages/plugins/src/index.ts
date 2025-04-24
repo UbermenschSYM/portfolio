@@ -175,6 +175,7 @@ import * as summerfi from './plugins/summerfi';
 import * as metronome from './plugins/metronome';
 import * as ondo from './plugins/ondo';
 import * as gearbox from './plugins/gearbox';
+import * as stakewise from './plugins/stakewise';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -361,6 +362,7 @@ const modules = [
   metronome,
   ondo,
   gearbox,
+  stakewise,
 ];
 
 // JOBS //
