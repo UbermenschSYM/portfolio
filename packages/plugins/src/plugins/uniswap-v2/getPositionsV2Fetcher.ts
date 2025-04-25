@@ -12,7 +12,7 @@ import { cacheKey } from './constants';
 export default function getPositionsV2Fetcher(
   networkId: EvmNetworkIdType,
   platformId: string,
-  version: string
+  version?: string
 ): Fetcher {
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     const pairsV2 = await cache.getItem<string[]>(cacheKey, {

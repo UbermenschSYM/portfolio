@@ -29,7 +29,7 @@ export const jobs: Job[] = [
   // getPoolsJob(NetworkId.bnb, platformId, 'v2', bnbTheGraphV2),
 ];
 export const fetchers: Fetcher[] = [
-  getPositionsV2Fetcher(NetworkId.ethereum, PLATFORM_ID, 'v2'), // To test locally run both price and pool jobs
+  getPositionsV2Fetcher(NetworkId.ethereum, PLATFORM_ID), // To test locally run both price and pool jobs
   getFarmingFetcher(NetworkId.ethereum), // To test locally run both farm and pool jobs
   getStakedFetcher(NetworkId.ethereum),
   getDepositFetcher(NetworkId.ethereum),
