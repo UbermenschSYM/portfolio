@@ -1,14 +1,13 @@
 import { Address } from 'viem';
 
+import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../../Cache';
 
-import { cacheKey, platformId } from '../constants';
+import { cacheKey, PLATFORM_ID } from '../constants';
 
 import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
-import { LiquidityPoolInfos } from '../types';
 
 import { getBalances } from '../../../utils/evm/getBalances';
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 
 /**
  * Returns the liquidity positions for a given owner
@@ -21,28 +20,21 @@ export const getLiquidityPositions = async (
   cache: Cache,
   networkId: EvmNetworkIdType
 ) => {
-  const liquidityPoolInfos = await cache.getItem<LiquidityPoolInfos[]>(
-    cacheKey.liquidityPools,
-    {
-      prefix: platformId,
-      networkId,
-    }
-  );
+  const lpTokens = await cache.getItem<Address[]>(cacheKey.liquidityPools, {
+    prefix: PLATFORM_ID,
+    networkId,
+  });
 
-  if (!liquidityPoolInfos || !liquidityPoolInfos.length) return [];
+  if (!lpTokens || !lpTokens.length) return [];
 
-  const balances = await getBalances(
-    owner,
-    liquidityPoolInfos.map((pool) => pool.pool),
-    networkId
-  );
+  const balances = await getBalances(owner, lpTokens, networkId);
 
-  const elementRegistry = new ElementRegistry(networkId, platformId);
+  const elementRegistry = new ElementRegistry(networkId, PLATFORM_ID);
 
-  for (let i = 0; i < liquidityPoolInfos.length; i++) {
+  for (let i = 0; i < lpTokens.length; i++) {
     if (!balances[i] || balances[i] === 0n) continue;
 
-    const liquidityPoolInfo = liquidityPoolInfos[i];
+    const lpToken = lpTokens[i];
     const element = elementRegistry.addElementLiquidity({
       label: 'LiquidityPool',
       tags: ['Liquidity'],
@@ -51,7 +43,7 @@ export const getLiquidityPositions = async (
     const liquidity = element.addLiquidity();
 
     liquidity.addAsset({
-      address: liquidityPoolInfo.token,
+      address: lpToken,
       amount: Number(balances[i]),
     });
   }

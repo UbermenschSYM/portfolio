@@ -3,7 +3,7 @@ import { NetworkId, PortfolioElement } from '@sonarwatch/portfolio-core';
 import { getAddress } from 'viem';
 import { Cache } from '../../../Cache';
 import { Fetcher, FetcherExecutor } from '../../../Fetcher';
-import { networkId, platformId } from '../constants';
+import { networkId, PLATFORM_ID } from '../constants';
 
 import { getLiquidityPositions } from './liquidity';
 import { getFarmingPositions } from './farming';
@@ -21,7 +21,7 @@ const executor: FetcherExecutor = async (
 };
 
 const fetcher: Fetcher = {
-  id: `${platformId}-${networkId}-positions`,
+  id: `${PLATFORM_ID}-${networkId}-positions`,
   networkId: NetworkId.ethereum,
   executor,
 };

@@ -26,7 +26,7 @@ export function getPoolTokenPricesJob(networkId: NetworkIdType): Job {
       platformId: PLATFORM_ID,
       price: token.usdPrice,
       timestamp: generatedTimeMs,
-      weight: 0,
+      weight: 0.1,
     }));
     await cache.setTokenPriceSources(sources);
   };

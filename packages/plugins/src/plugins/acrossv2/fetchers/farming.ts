@@ -1,18 +1,17 @@
 import { Address } from 'viem';
 
+import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { getEvmClient } from '../../../utils/clients';
 import { Cache } from '../../../Cache';
 
 import {
   acceleratingDistributorAddress,
   cacheKey,
-  platformId,
+  PLATFORM_ID,
 } from '../constants';
 import { abi } from '../abi';
 
 import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
-import { LiquidityPoolInfos } from '../types';
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 
 /**
  * Returns the farming positions for a given owner
@@ -27,35 +26,32 @@ export const getFarmingPositions = async (
 ) => {
   const client = getEvmClient(networkId);
 
-  const liquidityPoolInfos = await cache.getItem<LiquidityPoolInfos[]>(
-    cacheKey.liquidityPools,
-    {
-      prefix: platformId,
-      networkId,
-    }
-  );
+  const lpTokens = await cache.getItem<Address[]>(cacheKey.liquidityPools, {
+    prefix: PLATFORM_ID,
+    networkId,
+  });
 
-  if (!liquidityPoolInfos || !liquidityPoolInfos.length) return [];
+  if (!lpTokens || !lpTokens.length) return [];
 
   const [userBalancesAndRewardsOfsRes, rewardTokensRes] = await Promise.all([
     client.multicall({
       contracts: [
-        ...liquidityPoolInfos.map(
-          (pool) =>
+        ...lpTokens.map(
+          (lpToken) =>
             ({
               address: acceleratingDistributorAddress,
               abi: [abi.getUserStake],
               functionName: abi.getUserStake.name,
-              args: [pool.pool, owner],
+              args: [lpToken, owner],
             } as const)
         ),
-        ...liquidityPoolInfos.map(
-          (pool) =>
+        ...lpTokens.map(
+          (lpToken) =>
             ({
               address: acceleratingDistributorAddress,
               abi: [abi.getOutstandingRewards],
               functionName: abi.getOutstandingRewards.name,
-              args: [pool.pool, owner],
+              args: [lpToken, owner],
             } as const)
         ),
       ],
@@ -70,23 +66,22 @@ export const getFarmingPositions = async (
 
   const userBalancesOfsRes = userBalancesAndRewardsOfsRes.slice(
     0,
-    liquidityPoolInfos.length
+    lpTokens.length
   );
   const userPendingsRewardsRes = userBalancesAndRewardsOfsRes.slice(
-    liquidityPoolInfos.length,
+    lpTokens.length,
     userBalancesAndRewardsOfsRes.length
   );
 
-  const elementRegistry = new ElementRegistry(networkId, platformId);
+  const elementRegistry = new ElementRegistry(networkId, PLATFORM_ID);
 
-  for (let i = 0; i < liquidityPoolInfos.length; i++) {
+  for (let i = 0; i < lpTokens.length; i++) {
     if (
       !userBalancesOfsRes[i].result ||
       Number(userBalancesOfsRes[i].result) === 0
     )
       continue;
-    const liquidityPoolInfo = liquidityPoolInfos[i];
-    const { token } = liquidityPoolInfo;
+    const lpToken = lpTokens[i];
     const element = elementRegistry.addElementLiquidity({
       label: 'Farming',
       tags: ['Farming'],
@@ -95,7 +90,7 @@ export const getFarmingPositions = async (
     const farming = element.addLiquidity();
 
     farming.addAsset({
-      address: token,
+      address: lpToken,
       amount: Number(userBalancesOfsRes[i].result),
     });
 

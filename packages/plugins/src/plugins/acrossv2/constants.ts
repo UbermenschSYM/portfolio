@@ -2,9 +2,9 @@ import { NetworkId } from '@sonarwatch/portfolio-core';
 import { Address } from 'viem';
 
 // Yes the id is wrong, it's acrossv2 but debank one is acrocc_v2
-export const platformId = 'acrocc_v2';
-export const platform = {
-  id: platformId,
+export const PLATFORM_ID = 'acrocc_v2';
+export const PLATFORM = {
+  id: PLATFORM_ID,
   name: 'AcrossV2',
 };
 

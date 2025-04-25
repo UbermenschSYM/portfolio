@@ -36,7 +36,7 @@ export function getPoolTokenPricesJob(
           platformId: PLATFORM_ID,
           price,
           timestamp,
-          weight: 0,
+          weight: 0.01,
           decimals,
         };
       })

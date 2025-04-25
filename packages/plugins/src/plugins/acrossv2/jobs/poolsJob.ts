@@ -1,20 +1,20 @@
-import { Address, ContractFunctionConfig, getAddress } from 'viem';
+import { Address, getAddress } from 'viem';
 import request, { gql } from 'graphql-request';
+import { TokenPriceSource } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../../Cache';
 import { Job, JobExecutor } from '../../../Job';
+import { getEvmClient } from '../../../utils/clients';
 
 import {
-  acrossHubPoolV2,
   acrossSubgraphUrl,
   cacheKey,
   networkId,
-  platformId,
+  PLATFORM_ID,
 } from '../constants';
 
-import { LiquidityPool, LiquidityPoolInfos } from '../types';
-import { getEvmClient } from '../../../utils/clients';
-
-import { abi, pooledTokensAbi } from '../abi';
+import { LiquidityPool } from '../types';
+import { decimalsErc20ABI } from '../../../utils/evm/erc20Abi';
+import getSourceWeight from '../../../utils/misc/getSourceWeight';
 
 const executor: JobExecutor = async (cache: Cache) => {
   const client = getEvmClient(networkId);
@@ -23,9 +23,11 @@ const executor: JobExecutor = async (cache: Cache) => {
   const query = gql`
     query {
       pools(where: { type_in: [LIQUIDITY] }) {
-        inputToken {
+        outputTokenPriceUSD
+        outputToken {
           id
         }
+        totalValueLockedUSD
       }
     }
   `;
@@ -37,31 +39,61 @@ const executor: JobExecutor = async (cache: Cache) => {
   const { pools } = res;
   if (!pools || !pools.length) return;
 
-  const pooledTokensResult = await client.multicall({
-    contracts: pools.map<ContractFunctionConfig<typeof pooledTokensAbi>>(
-      (pool) => ({
-        address: acrossHubPoolV2,
-        abi: pooledTokensAbi,
-        functionName: abi.pooledTokens.name,
-        args: [getAddress(pool.inputToken.id)],
-      })
-    ),
+  const lpTokens: Address[] = pools.map((pool) =>
+    getAddress(pool.outputToken.id)
+  );
+
+  const timestamp = Date.now();
+
+  // Get decimals for all tokens
+  const decimalsRes = await client.multicall({
+    contracts: lpTokens.map((address) => ({
+      abi: decimalsErc20ABI,
+      address,
+      functionName: 'decimals',
+    })),
   });
 
-  const liquidityPoolInfos: LiquidityPoolInfos[] = pools.map((pool, i) => ({
-    token: getAddress(pool.inputToken.id),
-    pool: pooledTokensResult[i].result as Address,
-  }));
+  // Create sources only for tokens where we successfully got decimals
+  const tokenPriceSources: TokenPriceSource[] = lpTokens
+    .map((address, index) => {
+      const decimals = decimalsRes[index].result;
+      const price = Number(pools[index].outputTokenPriceUSD);
+      const totalValueLockedUSD = Number(pools[index].totalValueLockedUSD);
+      if (
+        decimals === undefined ||
+        price <= 0 ||
+        totalValueLockedUSD <= 0 ||
+        !Number.isFinite(price) ||
+        !Number.isFinite(totalValueLockedUSD)
+      )
+        return undefined;
 
-  // Cache the liquidity pools
-  await cache.setItem(cacheKey.liquidityPools, liquidityPoolInfos, {
-    prefix: platformId,
-    networkId,
-  });
+      return {
+        id: `${PLATFORM_ID}-${address}`,
+        address,
+        networkId,
+        platformId: PLATFORM_ID,
+        decimals,
+        price,
+        timestamp,
+        weight: getSourceWeight(totalValueLockedUSD),
+      };
+    })
+    .filter((source) => source !== undefined) as TokenPriceSource[];
+
+  // Cache the liquidity pools and token prices
+  await Promise.all([
+    cache.setItem(cacheKey.liquidityPools, lpTokens, {
+      prefix: PLATFORM_ID,
+      networkId,
+    }),
+    cache.setTokenPriceSources(tokenPriceSources),
+  ]);
 };
 
 const job: Job = {
-  id: `${platformId}-${networkId}-liquidity-pools`,
+  id: `${PLATFORM_ID}-${networkId}-liquidity-pools`,
   executor,
   labels: ['normal'],
 };
