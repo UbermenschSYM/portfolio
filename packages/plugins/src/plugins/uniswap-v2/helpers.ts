@@ -1,7 +1,6 @@
-import request, { gql } from 'graphql-request';
-
 import BigNumber from 'bignumber.js';
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import request, { gql } from 'graphql-request';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
 import { getEvmClient } from '../../utils/clients';
 import { abi } from './abis';

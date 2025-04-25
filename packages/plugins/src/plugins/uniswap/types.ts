@@ -1,27 +1,29 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
+import { Address } from 'viem';
+import { POOLS_QUERY } from './constants';
 
 export type PoolInfo = {
-  id: `0x${string}`;
+  id: Address;
   slot0: {
-    sqrtPriceX96: string | undefined;
-    tick: number | undefined;
-    observationIndex: number | undefined;
-    observationCardinality: number | undefined;
-    observationCardinalityNext: number | undefined;
-    feeProtocol: number | undefined;
-    unlocked: boolean | undefined;
+    sqrtPriceX96: string;
+    tick: number;
+    observationIndex: number;
+    observationCardinality: number;
+    observationCardinalityNext: number;
+    feeProtocol: number;
+    unlocked: boolean;
   };
   fees: {
-    zeroX: number | undefined;
-    oneX: number | undefined;
+    zeroX: bigint;
+    oneX: bigint;
   };
 };
 
 export type Position = {
   nonce: bigint;
-  operator: `0x${string}`;
-  token0: `0x${string}`;
-  token1: `0x${string}`;
+  operator: Address;
+  token0: Address;
+  token1: Address;
   fee: number;
   tickLower: number;
   tickUpper: number;
@@ -45,16 +47,40 @@ export type Tick = {
 
 export type PositionData = {
   userPosition: Position;
-  poolAddress: `0x${string}`;
-  poolInfo?: PoolInfo;
-  ticks?: {
+  poolAddress: Address;
+  poolInfo: PoolInfo;
+  ticks: {
     lower: Tick;
     upper: Tick;
   };
 };
 
+export type PoolAndPosition = Pick<
+  PositionData,
+  'userPosition' | 'poolAddress'
+>;
+
 export type UniswapNetworkConfig = {
   networkId: EvmNetworkIdType;
-  positionManager: `0x${string}`;
-  factory: `0x${string}`;
+  positionManager: Address;
+  factory: Address;
+  subgraphUrl?: string;
+};
+
+export type GraphPoolsQueryVariables = {
+  first: number;
+  skip: number;
+  minTvl: number;
+};
+
+export type GraphToken = { id: string; decimals: string };
+export type GraphPool = {
+  id: string;
+  token0Price: string;
+  token1Price: string;
+  token0: GraphToken;
+  token1: GraphToken;
+  totalValueLockedUSD: string;
+  totalValueLockedToken0: string;
+  totalValueLockedToken1: string;
 };
