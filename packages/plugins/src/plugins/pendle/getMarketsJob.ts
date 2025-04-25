@@ -48,7 +48,11 @@ export default function getMarketsJob(networkId: EvmNetworkIdType): Job {
       ];
 
       priceSources.push(
-        ...formatPendleAssetsToPriceSources(pricingAndMetdataAssets, networkId)
+        ...formatPendleAssetsToPriceSources(
+          pricingAndMetdataAssets,
+          networkId,
+          market.liquidity.usd
+        )
       );
       metadataTokens.push(
         ...buildTokenMetaDataItems(pricingAndMetdataAssets, networkId)

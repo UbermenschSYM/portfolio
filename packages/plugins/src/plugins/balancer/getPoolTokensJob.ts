@@ -9,6 +9,7 @@ import { BalancerSupportedEvmNetworkIdType, platformId } from './constants';
 import { getBalancerPoolTokens } from './helpers/pools';
 import { Cache } from '../../Cache';
 import { tokenListInfoPrefix } from '../tokens/constants';
+import getSourceWeight from '../../utils/misc/getSourceWeight';
 
 const ttl = 1000 * 60 * 60 * 24 * 7; // 7 days
 
@@ -49,7 +50,7 @@ export function getPoolTokensJob(
           .toNumber(),
       })),
       timestamp,
-      weight: 0.5,
+      weight: getSourceWeight(BigNumber(pool.dynamicData.totalLiquidity)),
     }));
 
     const underlyingPriceSources = uniqueTokens

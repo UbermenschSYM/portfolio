@@ -23,6 +23,7 @@ import {
 import { getEvmClient } from '../../utils/clients';
 import { lpAbi, syAbi, ytAbi } from './abi';
 import { zeroBigInt } from '../../utils/misc/constants';
+import getSourceWeight from '../../utils/misc/getSourceWeight';
 
 export async function getMarkets(
   networkId: EvmNetworkIdType
@@ -51,12 +52,13 @@ export async function getMarkets(
 
 export function formatPendleAssetsToPriceSources(
   assets: PendleAsset[],
-  networkId: EvmNetworkIdType
+  networkId: EvmNetworkIdType,
+  tvl: number
 ): TokenPriceSource[] {
   const timestamp = Date.now();
   return assets.map((asset) => ({
     id: asset.id,
-    weight: 0.7,
+    weight: getSourceWeight(tvl),
     address: getAddress(asset.address),
     networkId,
     platformId,

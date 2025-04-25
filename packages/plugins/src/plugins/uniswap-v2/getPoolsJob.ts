@@ -13,6 +13,7 @@ import { getEvmClient } from '../../utils/clients';
 import { abi } from './abis';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
 import { cacheKey } from './constants';
+import getSourceWeight from '../../utils/misc/getSourceWeight';
 
 const maxPairsToFetch = 100;
 
@@ -117,7 +118,7 @@ export default function getPoolsJob(
         platformId,
         price,
         timestamp: Date.now(),
-        weight: 1,
+        weight: getSourceWeight(tvl),
         elementName: version,
         underlyings,
       };
