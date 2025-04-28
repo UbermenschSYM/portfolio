@@ -11,6 +11,7 @@ import {
   SCRV_USD_ADDRESS,
   YIELD_CONVERSION_CACHE_PREFIX,
 } from './constants';
+import { ethFactorBigInt } from '../../utils/evm/constants';
 
 const NETWORK_ID = NetworkId.ethereum;
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
@@ -36,7 +37,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     return [];
   }
 
-  const crvUSDBalance = scrvUSDBalance * yieldConversionRate;
+  const crvUSDBalance =
+    (scrvUSDBalance * yieldConversionRate) / ethFactorBigInt;
 
   const elementRegistry = new ElementRegistry(NETWORK_ID, PLATFORM_ID);
   const element = elementRegistry.addElementMultiple({

@@ -1,6 +1,6 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
-import { getAddress } from 'viem';
+import { Address, MulticallResult, getAddress, zeroAddress } from 'viem';
 import { getEvmClient } from '../../../utils/clients';
 import { liquidityGaugeAbi } from '../abis';
 import { NETWORK_ID_TO_CRV_TOKEN_ADDRESS } from '../constants';
@@ -36,31 +36,40 @@ export async function getOwnerGaugeRewards(
   owner: string,
   gaugeAddress: string
 ): Promise<{ address: string; balance: BigNumber }[]> {
+  const MAX_REWARDS = 8; // This is hard coded in the contract
   const client = getEvmClient(networkId);
 
-  const numRewardsTokens = Number(
-    await client.readContract({
-      address: getAddress(gaugeAddress),
-      abi: liquidityGaugeAbi,
-      functionName: 'reward_count',
-    })
-  );
+  let numRewardsTokens: number | null = null;
+  try {
+    numRewardsTokens = Number(
+      await client.readContract({
+        address: getAddress(gaugeAddress),
+        abi: liquidityGaugeAbi,
+        functionName: 'reward_count',
+      })
+    );
+  } catch (error) {
+    /* 
+      Some of the curve gauges don't have a reward_count() function, so we fall back to a max rewards scan.
+      max rewards is hardcoded as 8 in the contract
+    */
+  }
 
-  const rewardTokenCalls = Array.from(
-    { length: numRewardsTokens },
-    (_, index) => ({
-      address: getAddress(gaugeAddress),
-      abi: liquidityGaugeAbi,
-      functionName: 'reward_tokens',
-      args: [index],
-    })
-  );
+  const totalToFetch = numRewardsTokens ?? MAX_REWARDS;
+  const rewardTokenCalls = Array.from({ length: totalToFetch }, (_, index) => ({
+    address: getAddress(gaugeAddress),
+    abi: liquidityGaugeAbi,
+    functionName: 'reward_tokens',
+    args: [index],
+  }));
 
-  const rewardTokenAddresses = (
-    await client.multicall({
-      contracts: rewardTokenCalls,
-    })
-  ).map((result) => result.result) as string[];
+  const results = (await client.multicall({
+    contracts: rewardTokenCalls,
+  })) as unknown as MulticallResult<Address>[];
+
+  const rewardTokenAddresses = results
+    .map((res) => (!res.error ? res.result : zeroAddress))
+    .filter((addr) => addr !== zeroAddress && addr !== undefined);
 
   const rewardTokenBalanceCalls = rewardTokenAddresses.map(
     (rewardTokenAddress) => ({
