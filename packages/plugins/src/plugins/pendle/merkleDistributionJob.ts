@@ -11,6 +11,7 @@ import {
   platformId,
 } from './constants';
 import { ONE_DAY_IN_MS } from '../../utils/octav/time';
+import runInBatch from '../../utils/misc/runInBatch';
 
 const PLATFORM_ID = platformId;
 const NETWORK_ID = NetworkId.ethereum;
@@ -26,17 +27,40 @@ const executor: JobExecutor = async (cache: Cache) => {
     }
   );
 
-  const latestMerkleRoot = await client.readContract({
+  const latestContractMerkleRoot = await client.readContract({
     abi: merkleAbi,
     functionName: 'merkleRoot',
     address: MERKLE_DISTRIBUTOR_CONTRACT_ADDRESS,
   });
 
-  if (cachedLastMerkleRoot?.toLowerCase() === latestMerkleRoot.toLowerCase())
+  if (
+    cachedLastMerkleRoot?.toLowerCase() ===
+    latestContractMerkleRoot.toLowerCase()
+  )
     return;
 
   const latestJson = await fetchLatestJson();
   if (!latestJson) return;
+
+  if (
+    latestJson.merkleRoot.toLowerCase() !==
+    latestContractMerkleRoot.toLowerCase()
+  ) {
+    // nuke the rewards so we don't have outdated rewards in cache
+    await runInBatch(
+      Object.keys(latestJson.usersLeafData).map((address) => async () => {
+        await cache.removeItem(getAddress(address), {
+          prefix: MERKLE_ROOT_CACHE_KEY,
+          networkId: NETWORK_ID,
+        });
+      }),
+      15
+    );
+
+    throw new Error(
+      `Latest merkle root from json ${latestJson.merkleRoot} does not match the one on contract ${latestContractMerkleRoot}, please request an update from pendle`
+    );
+  }
 
   await cache.setItem(MERKLE_ROOT_CACHE_KEY, latestJson.merkleRoot, {
     prefix: PLATFORM_ID,

@@ -4,7 +4,7 @@ export const platformId = 'pendle2';
 
 export const BASE_API_URL = 'https://api-v2.pendle.finance/core/v1';
 export const MERKLE_TREE_GITHUB_REPO_URL =
-  'https://api.github.com/repos/pendle-finance/pendle-core-v2-public/contents/deployments/merkle-distribution';
+  'https://api.github.com/repos/pendle-finance/pendle-core-v2-public/contents/merkle-distribution';
 
 export const MARKETS_CACHE_KEY = 'pendle_markets';
 export const YT_UNDERLYING_PREFIX = 'pendle_yt_underlying';
