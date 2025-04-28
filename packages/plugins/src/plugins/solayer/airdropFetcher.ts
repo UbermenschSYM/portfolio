@@ -15,8 +15,13 @@ import {
   platformId,
 } from './constants';
 import { AirdropResponse } from './types';
+import { getClientSolana } from '../../utils/clients';
+import { getUnlockedAmountFromLinearVesting } from '../../utils/misc/getUnlockedAmountFromVesting';
+
+const oneMonth = 30 * 24 * 60 * 60;
 
 const executor: AirdropFetcherExecutor = async (owner: string) => {
+  const epoch = await getClientSolana().getEpochInfo();
   let res: AxiosResponse<AirdropResponse>;
   try {
     res = await axios.get(airdropApi + owner);
@@ -47,20 +52,50 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
       ],
     });
 
-  const amount = BigNumber(res.data.totalAmount);
-  const isFullyClaimed = amount.isEqualTo(Number(res.data.claimedAmount));
+  const vestedAmount = new BigNumber(res.data.totalAmount).times(
+    (epoch.epoch - res.data.startEpoch) /
+      (res.data.endEpoch - res.data.startEpoch)
+  );
+  const unvestedAmount = new BigNumber(res.data.totalAmount).minus(
+    vestedAmount
+  );
+
+  const unlockedFromVesting = new BigNumber(
+    getUnlockedAmountFromLinearVesting(
+      1737201600,
+      1752840000,
+      vestedAmount,
+      oneMonth
+    )
+  );
+
+  const claimedAmount = new BigNumber(res.data.claimedAmount);
+
+  let leftToClaim = new BigNumber(0);
+  if (claimedAmount.isZero()) {
+    leftToClaim = unvestedAmount.plus(unlockedFromVesting);
+  } else if (claimedAmount.isGreaterThan(unvestedAmount)) {
+    leftToClaim = claimedAmount.minus(unvestedAmount.plus(unlockedFromVesting));
+  } else {
+    leftToClaim = unvestedAmount.plus(unlockedFromVesting);
+  }
+
+  if (leftToClaim.dividedBy(res.data.totalAmount).isLessThan(0.05)) {
+    leftToClaim = new BigNumber(0);
+  }
 
   return getAirdropRaw({
     statics: airdropStatics,
     items: [
       {
-        amount: isFullyClaimed
-          ? amount.dividedBy(10 ** layerDecimals).toNumber()
-          : amount
-              .minus(res.data.claimedAmount)
-              .dividedBy(10 ** layerDecimals)
-              .toNumber(),
-        isClaimed: isFullyClaimed,
+        amount: claimedAmount.dividedBy(10 ** layerDecimals).toNumber(),
+        isClaimed: true,
+        label: 'LAYER',
+        address: layerMint,
+      },
+      {
+        amount: leftToClaim.dividedBy(10 ** layerDecimals).toNumber(),
+        isClaimed: false,
         label: 'LAYER',
         address: layerMint,
       },

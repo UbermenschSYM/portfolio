@@ -2,6 +2,139 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [0.14.191](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.190...plugins-0.14.191) (2025-04-28)
+
+
+
+## [0.14.190](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.189...plugins-0.14.190) (2025-04-23)
+
+
+
+## [0.14.189](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.188...plugins-0.14.189) (2025-04-23)
+
+
+
+## [0.14.188](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.187...plugins-0.14.188) (2025-04-23)
+
+
+
+## [0.14.187](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.186...plugins-0.14.187) (2025-04-23)
+
+
+
+## [0.14.186](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.185...plugins-0.14.186) (2025-04-21)
+
+
+
+## [0.14.185](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.184...plugins-0.14.185) (2025-04-21)
+
+
+### Bug Fixes
+
+* **tokenPriceToLiquidity:** refine yields handling for optional tokenYield ([9cee5b4](https://github.com/sonarwatch/portfolio/commit/9cee5b43fe696227e0f47c3dfbeb4638f96a83c5))
+* **tokenPriceToLiquidity:** simplify tokenYield type definition ([0b96ec8](https://github.com/sonarwatch/portfolio/commit/0b96ec87509c60539f35866668891dfdf7f0b915))
+
+
+
+## [0.14.184](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.183...plugins-0.14.184) (2025-04-21)
+
+
+
+## [0.14.183](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.182...plugins-0.14.183) (2025-04-19)
+
+
+
+## [0.14.182](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.181...plugins-0.14.182) (2025-04-18)
+
+
+### Features
+
+* **rain:** add stJup job for real-time token price updates ([161e3de](https://github.com/sonarwatch/portfolio/commit/161e3de497ea634bebd2462f1fedbae95e52d8cf))
+
+
+
+## [0.14.181](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.180...plugins-0.14.181) (2025-04-18)
+
+
+
+## [0.14.180](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.179...plugins-0.14.180) (2025-04-17)
+
+
+
+## [0.14.179](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.178...plugins-0.14.179) (2025-04-17)
+
+
+
+## [0.14.178](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.177...plugins-0.14.178) (2025-04-16)
+
+
+
+## [0.14.177](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.176...plugins-0.14.177) (2025-04-15)
+
+
+
+## [0.14.176](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.175...plugins-0.14.176) (2025-04-14)
+
+
+### Bug Fixes
+
+* **dependencies:** update @drift-labs/sdk and @drift-labs/vaults-sdk to latest beta versions ([09357ce](https://github.com/sonarwatch/portfolio/commit/09357ce16434754dc576a1c908c5ec65db2ab8d3))
+
+
+
+## [0.14.175](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.174...plugins-0.14.175) (2025-04-11)
+
+
+
+## [0.14.174](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.173...plugins-0.14.174) (2025-04-10)
+
+
+
+## [0.14.173](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.172...plugins-0.14.173) (2025-04-10)
+
+
+
+## [0.14.172](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.171...plugins-0.14.172) (2025-04-07)
+
+
+
+## [0.14.171](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.170...plugins-0.14.171) (2025-04-07)
+
+
+
+## [0.14.170](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.169...plugins-0.14.170) (2025-04-07)
+
+
+
+## [0.14.169](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.168...plugins-0.14.169) (2025-04-04)
+
+
+
+## [0.14.168](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.167...plugins-0.14.168) (2025-04-03)
+
+
+
+## [0.14.167](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.166...plugins-0.14.167) (2025-04-03)
+
+
+
+## [0.14.166](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.165...plugins-0.14.166) (2025-04-01)
+
+
+
+## [0.14.165](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.164...plugins-0.14.165) (2025-04-01)
+
+
+
+## [0.14.164](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.163...plugins-0.14.164) (2025-03-31)
+
+
+### Features
+
+* **jupiter:** move jupMint and jupDecimals constants ([99b5c04](https://github.com/sonarwatch/portfolio/commit/99b5c04d38b30f59ca0f2978d3e1111107d29f50))
+
+
+
 ## [0.14.163](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.162...plugins-0.14.163) (2025-03-28)
 
 

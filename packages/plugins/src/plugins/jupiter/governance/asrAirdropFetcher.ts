@@ -5,8 +5,9 @@ import { AirdropFetcherExecutor, getAirdropRaw } from '../../../AirdropFetcher';
 import { AsrResponse, ClaimProof } from '../types';
 import { getMultipleAccountsInfoSafe } from '../../../utils/solana/getMultipleAccountsInfoSafe';
 import { getClientSolana } from '../../../utils/clients';
-import { jupMint, lfgDisProgram } from '../launchpad/constants';
+import { lfgDisProgram } from '../launchpad/constants';
 import { deriveClaimStatus } from '../../../utils/solana/jupiter/deriveClaimStatus';
+import { jupMint } from '../constants';
 
 function getInegibleItems(items: AsrItems) {
   return Array.from(items).map(([address, { label }]) => ({
@@ -17,7 +18,18 @@ function getInegibleItems(items: AsrItems) {
   }));
 }
 
-function asrDeriveClaimStatus(claimant: string, claimProof: ClaimProof) {
+function asrDeriveClaimStatus(
+  claimant: string,
+  claimProof: ClaimProof,
+  distributorProgram?: string
+) {
+  if (distributorProgram) {
+    return deriveClaimStatus(
+      claimant,
+      claimProof.merkle_tree,
+      distributorProgram
+    );
+  }
   if (claimProof.mint === jupMint) {
     return deriveClaimStatus(claimant, claimProof.merkle_tree, jupDisProgram);
   }
@@ -44,7 +56,7 @@ export function getAsrAirdropExecutor(
       });
 
     const claimAddresses = claimsProof.data.claim.map((cp) =>
-      asrDeriveClaimStatus(owner, cp)
+      asrDeriveClaimStatus(owner, cp, config.distributorProgram)
     );
     const client = getClientSolana();
 
