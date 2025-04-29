@@ -176,6 +176,16 @@ import * as metronome from './plugins/metronome';
 import * as ondo from './plugins/ondo';
 import * as gearbox from './plugins/gearbox';
 import * as stakewise from './plugins/stakewise';
+import * as pumpkin from './plugins/pumpkin';
+import * as nirvana from './plugins/nirvana';
+import * as runemine from './plugins/runemine';
+import * as solanaid from './plugins/solanaid';
+import * as texture from './plugins/texture';
+import * as hylo from './plugins/hylo';
+import * as oresupply from './plugins/oresupply';
+import * as bio from './plugins/bio';
+import * as huma from './plugins/huma';
+import * as honeyland from './plugins/honeyland';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -363,6 +373,16 @@ const modules = [
   ondo,
   gearbox,
   stakewise,
+  pumpkin,
+  nirvana,
+  runemine,
+  solanaid,
+  texture,
+  hylo,
+  oresupply,
+  bio,
+  huma,
+  honeyland,
 ];
 
 // JOBS //
