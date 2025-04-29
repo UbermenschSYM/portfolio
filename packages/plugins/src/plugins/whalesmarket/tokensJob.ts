@@ -1,5 +1,9 @@
 import axios, { AxiosResponse } from 'axios';
-import { NetworkId, walletTokensPlatformId } from '@sonarwatch/portfolio-core';
+import {
+  LogManager,
+  NetworkId,
+  walletTokensPlatformId,
+} from '@sonarwatch/portfolio-core';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import { lastCountKey, platformId, tokensKey, whalesApi } from './constants';
@@ -8,6 +12,8 @@ import { TokensResponse } from './types';
 const tokensToPrice = {
   CLOUD: { mint: 'CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu', decimals: 9 },
 };
+
+const logger = LogManager.getLogger();
 
 const minToTake = 200;
 const executor: JobExecutor = async (cache: Cache) => {
@@ -20,7 +26,22 @@ const executor: JobExecutor = async (cache: Cache) => {
     .get(whalesApi, {
       params: { take: lastCount || minToTake, chain_id: 666666 },
     })
-    .catch(() => null);
+    .catch((e) => {
+      logger.error(
+        { fn: 'whalesMarket-tokens job', error: e },
+        `WhalesMarket Job : Error: ${e?.message}`
+      );
+      throw new Error(`WhalesMarket Job API Error: ${e?.message}`);
+    });
+
+  logger.info(
+    {
+      fn: 'whalesMarket-tokens job',
+      message: 'Tokens fetched from whalesmarket',
+      data: apiRes?.data?.data,
+    },
+    'fetched tokens from whalesMarket'
+  );
   if (!apiRes || !apiRes.data.data)
     throw new Error(
       `WhalesMarket Job : unable to reach the API : ${whalesApi}`
