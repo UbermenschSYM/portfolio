@@ -1,8 +1,22 @@
 import { NetworkId } from '@sonarwatch/portfolio-core';
 import { ServiceDefinition } from '../../ServiceDefinition';
+import { matchAnyInstructionWithPrograms } from '../../utils/parseTransaction/matchAnyInstructionWithPrograms';
 
 const platformId = 'wormhole';
-const contract = {
+
+const mainContract = {
+  name: 'Main',
+  address: 'HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ',
+  platformId,
+};
+
+const coreContract = {
+  name: 'Core',
+  address: 'worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth',
+  platformId,
+};
+
+const stakingContract = {
   name: 'Staking',
   address: 'sspu65omPW2zJGWDxmx8btqxudHezoQHSGZmnW8jbVz',
   platformId,
@@ -26,12 +40,24 @@ const tbtcBridgeContract = {
   platformId,
 };
 
-const service: ServiceDefinition = {
+const stakingService: ServiceDefinition = {
   id: `${platformId}-staking`,
   name: 'Staking',
   platformId,
   networkId: NetworkId.solana,
-  contracts: [contract],
+  contracts: [stakingContract],
+};
+
+const wormholeService: ServiceDefinition = {
+  id: `${platformId}-main`,
+  name: 'Core',
+  platformId,
+  networkId: NetworkId.solana,
+  matchTransaction: (tx) =>
+    matchAnyInstructionWithPrograms(tx, [
+      mainContract.address,
+      coreContract.address,
+    ]),
 };
 
 const tokenBridgeService: ServiceDefinition = {
@@ -39,15 +65,11 @@ const tokenBridgeService: ServiceDefinition = {
   name: 'Token Bridge',
   platformId,
   networkId: NetworkId.solana,
-  contracts: [tokenBridgeContract],
-};
-
-const tokenBridgeRelayerService: ServiceDefinition = {
-  id: `${platformId}-token-bridge-relayer`,
-  name: 'Token Bridge',
-  platformId,
-  networkId: NetworkId.solana,
-  contracts: [tokenBridgeRelayerContract],
+  matchTransaction: (tx) =>
+    matchAnyInstructionWithPrograms(tx, [
+      tokenBridgeContract.address,
+      tokenBridgeRelayerContract.address,
+    ]),
 };
 
 const tbtcBridgeService: ServiceDefinition = {
@@ -59,9 +81,9 @@ const tbtcBridgeService: ServiceDefinition = {
 };
 
 export const services: ServiceDefinition[] = [
-  service,
+  wormholeService,
+  stakingService,
   tokenBridgeService,
-  tokenBridgeRelayerService,
   tbtcBridgeService,
 ];
 export default services;

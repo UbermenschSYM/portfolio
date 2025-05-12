@@ -3,14 +3,14 @@ import { ServiceDefinition } from '../../ServiceDefinition';
 
 const platformId = 'adrena';
 const contract = {
-  name: 'Adrena',
+  name: 'Main',
   address: '13gDzEXCdocbj8iAiqrScGo47NiSuYENGsRqi3SEAwet',
   platformId,
 };
 
 const service: ServiceDefinition = {
-  id: `${platformId}`,
-  name: 'Adrena',
+  id: `${platformId}-core`,
+  name: 'Core',
   platformId,
   networkId: NetworkId.solana,
   contracts: [contract],

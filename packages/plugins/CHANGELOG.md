@@ -2,6 +2,91 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [0.14.206](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.205...plugins-0.14.206) (2025-05-12)
+
+
+
+## [0.14.205](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.204...plugins-0.14.205) (2025-05-12)
+
+
+
+## [0.14.204](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.203...plugins-0.14.204) (2025-05-07)
+
+
+
+## [0.14.204](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.203...plugins-0.14.204) (2025-05-07)
+
+
+
+## [0.14.203](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.202...plugins-0.14.203) (2025-05-07)
+
+
+
+## [0.14.202](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.201...plugins-0.14.202) (2025-05-07)
+
+
+
+## [0.14.201](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.200...plugins-0.14.201) (2025-05-06)
+
+
+
+## [0.14.200](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.199...plugins-0.14.200) (2025-05-06)
+
+
+
+## [0.14.199](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.198...plugins-0.14.199) (2025-05-06)
+
+
+
+## [0.14.198](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.197...plugins-0.14.198) (2025-05-06)
+
+
+
+## [0.14.197](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.196...plugins-0.14.197) (2025-05-06)
+
+
+
+## [0.14.196](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.195...plugins-0.14.196) (2025-05-05)
+
+
+### Features
+
+* **cytonic:** add cytonic plugin with fetchers and service definitions ([6a6ec39](https://github.com/sonarwatch/portfolio/commit/6a6ec39811361b994f7c6a935e6472f8570dc244))
+
+
+
+## [0.14.195](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.194...plugins-0.14.195) (2025-05-05)
+
+
+### Features
+
+* **boop:** add initial implementation of staking plugin ([0765d4e](https://github.com/sonarwatch/portfolio/commit/0765d4eb8b2ea1c59fc69a11a68f6a4c33e88b8a))
+
+
+
+## [0.14.194](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.193...plugins-0.14.194) (2025-05-02)
+
+
+### Features
+
+* **services:** add staking and contract definitions for multiple platforms ([143337b](https://github.com/sonarwatch/portfolio/commit/143337befedf80658f8dc64368d8fdfa1c116145))
+
+
+
+## [0.14.193](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.192...plugins-0.14.193) (2025-04-30)
+
+
+### Bug Fixes
+
+* correct next starting index calculation ([2af8811](https://github.com/sonarwatch/portfolio/commit/2af8811b9302bfa0d81736487ac24e13612fc0a6))
+
+
+### Features
+
+* **lavarage:** add new leverage plugin with pools and positions fetchers ([3398d7c](https://github.com/sonarwatch/portfolio/commit/3398d7cc153889e324f479b9ad46afeecf556bc0))
+
+
+
 ## [0.14.192](https://github.com/sonarwatch/portfolio/compare/plugins-0.14.191...plugins-0.14.192) (2025-04-29)
 
 

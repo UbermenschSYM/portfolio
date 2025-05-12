@@ -1,7 +1,19 @@
 import { NetworkId } from '@sonarwatch/portfolio-core';
-import { ServiceDefinition } from '../../ServiceDefinition';
+import { ServiceDefinition, ServicePriority } from '../../ServiceDefinition';
 
 const platformId = 'sanctum';
+const poolContract = {
+  name: 'Infinity Pool',
+  address: '5ocnV1qiCgaQR8Jb8xWnVbApfaygJ8tNoZfgPwsgx9kx',
+  platformId,
+};
+
+const infContract = {
+  name: 'Infinity',
+  address: '5ocnV1qiCgaQR8Jb8xWnVbApfaygJ8tNoZfgPwsgx9kx',
+  platformId,
+};
+
 const voteContract = {
   name: 'Vote',
   address: 'VAU1T7S5UuEHmMvXtXMVmpEoQtZ2ya7eRb7gcN47wDp',
@@ -14,8 +26,14 @@ const stakingContract = {
   platformId,
 };
 
+const routerContract = {
+  name: 'Router',
+  address: 'stkitrT1Uoy18Dk1fTrgPw8W6MVzoCfYoAFT4MLsmhq',
+  platformId,
+};
+
 const voteService: ServiceDefinition = {
-  id: 'sanctum-vote',
+  id: `${platformId}-vote`,
   name: 'Vote',
   platformId,
   networkId: NetworkId.solana,
@@ -23,12 +41,43 @@ const voteService: ServiceDefinition = {
 };
 
 const stakingService: ServiceDefinition = {
-  id: 'sanctum-staking',
+  id: `${platformId}-staking`,
   name: 'Staking',
   platformId,
   networkId: NetworkId.solana,
   contracts: [stakingContract],
 };
 
-export const services: ServiceDefinition[] = [voteService, stakingService];
+const poolService: ServiceDefinition = {
+  id: `${platformId}-pool`,
+  name: 'Infinity Pool',
+  platformId,
+  networkId: NetworkId.solana,
+  contracts: [poolContract],
+};
+
+const routerService: ServiceDefinition = {
+  id: `${platformId}-router`,
+  name: 'Router',
+  platformId,
+  priority: ServicePriority.low,
+  networkId: NetworkId.solana,
+  contracts: [routerContract],
+};
+
+const tradeService: ServiceDefinition = {
+  id: `${platformId}-trade`,
+  name: 'Trade',
+  platformId,
+  networkId: NetworkId.solana,
+  contracts: [infContract],
+};
+
+export const services: ServiceDefinition[] = [
+  voteService,
+  stakingService,
+  poolService,
+  routerService,
+  tradeService,
+];
 export default services;

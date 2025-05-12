@@ -2,6 +2,60 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [0.0.31](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.30...tx-parser-0.0.31) (2025-05-12)
+
+
+
+## [0.0.30](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.29...tx-parser-0.0.30) (2025-05-06)
+
+
+### Features
+
+* **cytonic:** add cytonic plugin with fetchers and service definitions ([6a6ec39](https://github.com/sonarwatch/portfolio/commit/6a6ec39811361b994f7c6a935e6472f8570dc244))
+
+
+
+## [0.0.29](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.28...tx-parser-0.0.29) (2025-05-05)
+
+
+
+## [0.0.28](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.27...tx-parser-0.0.28) (2025-04-30)
+
+
+### Features
+
+* add new services for degods, openloop, saber, smb, solanart and update existing services ([08e63c8](https://github.com/sonarwatch/portfolio/commit/08e63c81e488da61d40ffd6ade47b1d707ec3637))
+
+
+
+## [0.0.27](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.26...tx-parser-0.0.27) (2025-04-30)
+
+
+### Features
+
+* **services:** add bonkbot and cudis service definitions ([db4585f](https://github.com/sonarwatch/portfolio/commit/db4585f6073925ea5dba79404d6500be5a0d15dd))
+
+
+
+## [0.0.26](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.25...tx-parser-0.0.26) (2025-04-30)
+
+
+### Features
+
+* **services:** add new services for accessprotocol, amulet, banana-gun, bloom, maestro, mintech, openbook, pumpfun, and serum ([a48f591](https://github.com/sonarwatch/portfolio/commit/a48f591dcf3ceb5d5a845fda35dda3543b4faf46))
+* **services:** add staking and contract definitions for multiple platforms ([143337b](https://github.com/sonarwatch/portfolio/commit/143337befedf80658f8dc64368d8fdfa1c116145))
+
+
+
+## [0.0.25](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.24...tx-parser-0.0.25) (2025-04-30)
+
+
+### Features
+
+* **lavarage:** add new leverage plugin with pools and positions fetchers ([3398d7c](https://github.com/sonarwatch/portfolio/commit/3398d7cc153889e324f479b9ad46afeecf556bc0))
+
+
+
 ## [0.0.24](https://github.com/sonarwatch/portfolio/compare/tx-parser-0.0.23...tx-parser-0.0.24) (2025-04-29)
 
 
