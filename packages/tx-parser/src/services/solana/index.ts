@@ -1,7 +1,8 @@
 import { NetworkId } from '@sonarwatch/portfolio-core';
 import { ParsedTransactionWithMeta } from '@solana/web3.js';
 import { ServiceDefinition, ServicePriority } from '../../ServiceDefinition';
-import { getTransactionParsedInstructions } from '../../utils/parseTransaction/getTransactionParsedInstructions';
+import { getRelevantInstructions } from '../../utils/parseTransaction/getRelevantInstructions';
+import { isParsedInstruction } from '../../utils/parseTransaction/isParsedInstruction';
 
 const platformId = 'solana';
 
@@ -35,12 +36,26 @@ export const solanaTokenProgramContract = {
   platformId,
 };
 
-const solanaStakingService: ServiceDefinition = {
+export const solanaStakePoolContract = {
+  name: 'Stake Pool',
+  address: 'SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy',
+  platformId,
+};
+
+const stakingService: ServiceDefinition = {
   id: `${platformId}-stake`,
   name: 'Staking',
   platformId,
   networkId: NetworkId.solana,
   contracts: [solanaStakingContract],
+};
+
+const stakePoolService: ServiceDefinition = {
+  id: `${platformId}-stake-pool`,
+  name: 'Stake Pool',
+  platformId,
+  networkId: NetworkId.solana,
+  contracts: [solanaStakePoolContract],
 };
 
 const closeAccountService: ServiceDefinition = {
@@ -50,12 +65,13 @@ const closeAccountService: ServiceDefinition = {
   networkId: NetworkId.solana,
   priority: ServicePriority.low,
   matchTransaction: (txn: ParsedTransactionWithMeta) => {
-    const instructions = getTransactionParsedInstructions(txn);
+    const instructions = getRelevantInstructions(txn);
 
     return (
       instructions.length === 1 &&
       instructions[0].programId.toString() ===
         solanaTokenProgramContract.address &&
+      isParsedInstruction(instructions[0]) &&
       instructions[0].parsed.type === 'closeAccount'
     );
   },
@@ -68,12 +84,13 @@ const createAccountService: ServiceDefinition = {
   networkId: NetworkId.solana,
   priority: ServicePriority.low,
   matchTransaction: (txn: ParsedTransactionWithMeta) => {
-    const instructions = getTransactionParsedInstructions(txn);
+    const instructions = getRelevantInstructions(txn);
 
     return (
-      instructions.length === 2 &&
+      instructions.length === 1 &&
       instructions[0].programId.toString() ===
         solanaAssociatedTokenContract.address &&
+      isParsedInstruction(instructions[0]) &&
       instructions[0].parsed.type === 'create'
     );
   },
@@ -86,11 +103,12 @@ const transferService: ServiceDefinition = {
   networkId: NetworkId.solana,
   priority: ServicePriority.low,
   matchTransaction: (txn: ParsedTransactionWithMeta) => {
-    const instructions = getTransactionParsedInstructions(txn);
+    const instructions = getRelevantInstructions(txn);
 
     if (
       instructions.length === 1 &&
       instructions[0].programId.toString() === systemContract.address &&
+      isParsedInstruction(instructions[0]) &&
       instructions[0].parsed.type === 'transfer'
     )
       return true;
@@ -99,6 +117,7 @@ const transferService: ServiceDefinition = {
       instructions.length === 1 &&
       instructions[0].programId.toString() ===
         solanaTokenProgramContract.address &&
+      isParsedInstruction(instructions[0]) &&
       instructions[0].parsed.type === 'transferChecked'
     )
       return true;
@@ -107,9 +126,11 @@ const transferService: ServiceDefinition = {
       instructions.length === 2 &&
       instructions[0].programId.toString() ===
         solanaAssociatedTokenContract.address &&
+      isParsedInstruction(instructions[0]) &&
       instructions[0].parsed.type === 'create' &&
       instructions[1].programId.toString() ===
         solanaTokenProgramContract.address &&
+      isParsedInstruction(instructions[1]) &&
       instructions[1].parsed.type === 'transferChecked'
     )
       return true;
@@ -125,19 +146,21 @@ const burnService: ServiceDefinition = {
   networkId: NetworkId.solana,
   priority: ServicePriority.low,
   matchTransaction: (txn: ParsedTransactionWithMeta) => {
-    const instructions = getTransactionParsedInstructions(txn);
+    const instructions = getRelevantInstructions(txn);
 
     return (
       instructions.length === 1 &&
       instructions[0].programId.toString() ===
         solanaTokenProgramContract.address &&
+      isParsedInstruction(instructions[0]) &&
       instructions[0].parsed.type === 'burn'
     );
   },
 };
 
 export const services: ServiceDefinition[] = [
-  solanaStakingService,
+  stakingService,
+  stakePoolService,
   createAccountService,
   closeAccountService,
   transferService,

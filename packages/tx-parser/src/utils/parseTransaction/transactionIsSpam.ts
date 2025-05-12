@@ -1,7 +1,8 @@
 import { ParsedTransactionWithMeta } from '@solana/web3.js';
 import { transactionIsCnftMint } from './transactionIsCnftMint';
+import { isParsedInstruction } from './isParsedInstruction';
+import { getRelevantInstructions } from './getRelevantInstructions';
 import { systemContract } from '../../services/solana';
-import { getTransactionParsedInstructions } from './getTransactionParsedInstructions';
 
 const spammerAccounts = [
   'FLiPgGTXtBtEJoytikaywvWgbz5a56DdHKZU72HSYMFF',
@@ -23,40 +24,38 @@ export const transactionIsSpam = (
 ): boolean => {
   if (isSigner) return false;
 
-  // if spammer is known
-  if (
-    txn.transaction.message.accountKeys.some(
-      (accountKey) =>
-        accountKey.signer &&
-        spammerAccounts.includes(accountKey.pubkey.toString())
+  for (const accountKey of txn.transaction.message.accountKeys) {
+    // If drip acount is signer, not a spam
+    if (
+      accountKey.signer &&
+      accountKey.pubkey.toString() ===
+        'DRiPPP2LytGjNZ5fVpdZS7Xi1oANSY3Df1gSxvUKpzny'
     )
-  ) {
-    return true;
+      return false;
+
+    // if signer is a known spammer, it's a spam
+    if (
+      accountKey.signer &&
+      spammerAccounts.includes(accountKey.pubkey.toString())
+    ) {
+      return true;
+    }
   }
 
-  const instructions = getTransactionParsedInstructions(txn);
+  // if cnft minted by third party, other than Drip.haus
+  if (transactionIsCnftMint(txn)) return true;
+
+  const instructions = getRelevantInstructions(txn);
 
   // if only small sol transfers
   if (
     instructions.every(
       (i) =>
         i.programId.toString() === systemContract.address &&
+        isParsedInstruction(i) &&
         i.parsed.type === 'transfer' &&
         i.parsed.info.lamports <= 1000000
     )
-  ) {
-    return true;
-  }
-
-  // if cnft minted by third party, other than Drip.haus
-  if (
-    !txn.transaction.message.accountKeys.some(
-      (accountKey) =>
-        accountKey.signer &&
-        accountKey.pubkey.toString() ===
-          'DRiPPP2LytGjNZ5fVpdZS7Xi1oANSY3Df1gSxvUKpzny'
-    ) &&
-    transactionIsCnftMint(txn)
   ) {
     return true;
   }

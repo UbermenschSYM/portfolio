@@ -186,6 +186,12 @@ import * as oresupply from './plugins/oresupply';
 import * as bio from './plugins/bio';
 import * as huma from './plugins/huma';
 import * as honeyland from './plugins/honeyland';
+import * as lavarage from './plugins/lavarage';
+import * as boop from './plugins/boop';
+import * as cytonic from './plugins/cytonic';
+import * as bouncebit from './plugins/bouncebit';
+import * as haven from './plugins/haven';
+import * as pumpfun from './plugins/pumpfun';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -383,6 +389,12 @@ const modules = [
   bio,
   huma,
   honeyland,
+  lavarage,
+  boop,
+  cytonic,
+  bouncebit,
+  haven,
+  pumpfun,
 ];
 
 // JOBS //

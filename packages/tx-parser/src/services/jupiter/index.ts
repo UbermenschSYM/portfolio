@@ -1,5 +1,6 @@
 import { Contract, NetworkId } from '@sonarwatch/portfolio-core';
 import { ServiceDefinition } from '../../ServiceDefinition';
+import { matchAnyInstructionWithPrograms } from '../../utils/parseTransaction/matchAnyInstructionWithPrograms';
 
 const platformId = 'jupiter-exchange';
 const governancePlatformId = 'jupiter-governance';
@@ -98,6 +99,11 @@ const lfgContract: Contract = {
   name: 'LFG',
   address: 'DiSLRwcSFvtwvMWSs7ubBMvYRaYNYupa76ZSuYLe6D7j',
   platformId: launchpadPlatformId,
+};
+const asrContract: Contract = {
+  name: 'ASR Distributor',
+  address: 'Dis2TfkFnXFkrtvAktEkw37sdb7qwJgY6H7YZJwk51wK',
+  platformId,
 };
 
 export const services: ServiceDefinition[] = [
@@ -215,17 +221,14 @@ export const services: ServiceDefinition[] = [
   },
   {
     id: `${platformId}-governance`,
-    name: 'Vote Manager',
+    name: 'Vote',
     platformId: governancePlatformId,
     networkId: NetworkId.solana,
-    contracts: [jupiterGovernanceContract],
-  },
-  {
-    id: `${governancePlatformId}-locker-vote`,
-    name: 'Governance',
-    platformId: governancePlatformId,
-    networkId: NetworkId.solana,
-    contracts: [jupiterVoteContract],
+    matchTransaction: (tx) =>
+      matchAnyInstructionWithPrograms(tx, [
+        jupiterGovernanceContract.address,
+        jupiterVoteContract.address,
+      ]),
   },
   {
     id: `${platformId}-invite`,
@@ -240,6 +243,13 @@ export const services: ServiceDefinition[] = [
     platformId: launchpadPlatformId,
     networkId: NetworkId.solana,
     contracts: [lfgContract],
+  },
+  {
+    id: `${platformId}-asr`,
+    name: 'ASR',
+    platformId: governancePlatformId,
+    networkId: NetworkId.solana,
+    contracts: [asrContract],
   },
 ];
 export default services;
