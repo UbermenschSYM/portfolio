@@ -8,7 +8,7 @@ export const POOLS_BY_ADDRESS_PREFIX = `${PLATFORM_ID}-pools-by-address`;
 export const GAUGES_ADDRESSES_CACHE_PREFIX = `${PLATFORM_ID}-gauges-addresses`;
 export const YIELD_CONVERSION_CACHE_PREFIX = `${PLATFORM_ID}-yield-conversion`;
 
-export const API_BASE_URL = 'https://api.curve.fi/api';
+export const API_BASE_URL = 'https://api.curve.finance/v1';
 
 export const VOTING_ESCROW_ADDRESS =
   '0x5f3b5DfEb7B28CDbD7FAba78963EE202a494e2A2';
@@ -68,4 +68,4 @@ export const VESTING_SPLITTER_CONTRACTS: Address[] = [
   '0x72aa5fcccf0fbc5d7111ebEf5F460bBf899dacF5',
 ];
 
-export const CURVE_TOKEN_PRICES_API_URL = `https://api.curve.fi/v1/getTokens/all`;
+export const CURVE_TOKEN_PRICES_API_URL = `${API_BASE_URL}/getTokens/all`;

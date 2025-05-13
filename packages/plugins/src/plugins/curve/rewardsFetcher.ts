@@ -15,7 +15,7 @@ import { curveFeeDistributorABI } from './abis';
 
 /**
  * Information about curves rewards positions can be found here
- * @see https://docs.curve.fi/fees/FeeDistributor/
+ * @see https://docs.curve.finance/fees/FeeDistributor/
  * Summary:
  * - 3CRV: Old rewards positions
  * - crvUSD: New rewards positions

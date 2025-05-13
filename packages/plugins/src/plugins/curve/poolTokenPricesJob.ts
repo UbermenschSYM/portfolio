@@ -6,7 +6,7 @@ import { Cache } from '../../Cache';
 import { CURVE_TOKEN_PRICES_API_URL, PLATFORM_ID } from './constants';
 
 /**
- * @see https://api.curve.fi/v1/documentation/#/Tokens/get_getTokens_all__blockchainId_
+ * @see https://api.curve.finance/v1/documentation/#/Tokens/get_getTokens_all__blockchainId_
  * Returns all tokens that can be found in Curve pools, on a specific chain.
  * Pools need at least $10k TVL for tokens to make this list.
  */
