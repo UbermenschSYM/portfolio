@@ -4,6 +4,7 @@ import {
   NetworkIdType,
   PortfolioElementLabel,
   TokenPriceSource,
+  UniTokenInfo,
   UniTokenList,
   UniTokenListVersion,
   walletTokensPlatformId,
@@ -108,7 +109,9 @@ async function getPricesFromCoingeckoIds(
   return priceByCoingeckoId;
 }
 
-export function getTokensData(tokenList: UniTokenList): TokenData[] {
+export function getTokensData(
+  tokenList: Pick<UniTokenList, 'tokens'>
+): TokenData[] {
   const tokensData = tokenList.tokens.reduce((cTokensData: TokenData[], ti) => {
     if (!ti.extensions) return cTokensData;
     const { coingeckoId } = ti.extensions;
@@ -167,4 +170,5 @@ export const llamaIdByNetworkId: Record<NetworkIdType, string> = {
   [NetworkId.arbitrum]: 'arbitrum',
   [NetworkId.optimism]: 'optimism',
   [NetworkId.base]: 'base',
+  [NetworkId.hyperevm]: 'hyperliquid',
 } as const;

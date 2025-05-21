@@ -1,15 +1,20 @@
-import { ContractFunctionConfig, getAddress } from 'viem';
+import {
+  Address,
+  ContractFunctionConfig,
+  MulticallResult,
+  getAddress,
+} from 'viem';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
-import { getPoolsAbi, positionsAbi, tokenOfOwnerByIndexAbi } from './abis';
+import { positionsAbi, tokenOfOwnerByIndexAbi } from './abis';
 import {
   PoolAndPosition,
   Position,
   PositionData,
   UniswapNetworkConfig,
 } from './types';
-import { getPositionsData, getRewardAmountsFromPosition } from './helpers';
+import { getRewardAmountsFromPosition } from './helpers';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { zeroBigInt } from '../../utils/misc/constants';
 import { isSuccessful } from '../../utils/octav/isSuccessful';
@@ -81,14 +86,14 @@ export function getUniV3PositionsFetcher(
     if (positions.length === 0) return [];
 
     // pool addresses for each position
-    const poolsAddressesRes = await client.multicall({
+    const poolsAddressesRes = (await client.multicall({
       contracts: positions.map((position) => ({
         address: config.factory,
-        abi: getPoolsAbi,
+        abi: config.getPoolsAbi,
         functionName: 'getPool',
         args: [position.token0, position.token1, position.fee],
       })),
-    });
+    })) as MulticallResult<Address>[];
 
     const poolsAndPositions: PoolAndPosition[] = [];
     poolsAddressesRes.forEach((poolRes, index) => {
@@ -100,7 +105,7 @@ export function getUniV3PositionsFetcher(
       }
     });
 
-    const positionsData: PositionData[] = await getPositionsData(
+    const positionsData: PositionData[] = await config.getPositionsData(
       poolsAndPositions,
       client
     );

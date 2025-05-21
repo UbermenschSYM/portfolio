@@ -11,6 +11,7 @@ const evmNativeNetworksIds: EvmNetworkIdType[] = [
   NetworkId.ethereum,
   NetworkId.avalanche,
   NetworkId.fraxtal,
+  NetworkId.hyperevm,
 ];
 const evmNetworksIds: EvmNetworkIdType[] = [
   NetworkId.ethereum,
@@ -18,6 +19,7 @@ const evmNetworksIds: EvmNetworkIdType[] = [
   NetworkId.avalanche,
   NetworkId.polygon,
   NetworkId.fraxtal,
+  NetworkId.hyperevm,
 ];
 
 export const fetchers: Fetcher[] = [

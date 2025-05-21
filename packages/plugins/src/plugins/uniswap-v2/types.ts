@@ -12,8 +12,10 @@ export type UniV2Pair = {
   totalSupply: string;
   token0: {
     id: string;
+    decimals: string | number;
   };
   token1: {
     id: string;
+    decimals: string | number;
   };
 };

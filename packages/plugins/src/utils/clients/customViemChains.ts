@@ -29,3 +29,34 @@ export const fraxtal = defineChain({
     },
   },
 });
+
+export const hyperevm = defineChain({
+  id: 999,
+  network: 'hyperevm',
+  name: 'HyperEVM',
+  nativeCurrency: { name: 'Hyperliquid', symbol: 'HYPE', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: ['https://rpc.hyperliquid.xyz/evm'],
+    },
+    public: {
+      http: ['https://rpc.hyperliquid.xyz/evm'],
+    },
+  },
+  blockExplorers: {
+    etherscan: {
+      name: 'Blockscout',
+      url: 'https://hyperscan.gas.zip',
+    },
+    default: {
+      name: 'Purrsec',
+      url: 'https://purrsec.com',
+    },
+  },
+  contracts: {
+    multicall3: {
+      // https://www.multicall3.com/deployments
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
+    },
+  },
+});

@@ -1,6 +1,6 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { Address } from 'viem';
-import { POOLS_QUERY } from './constants';
+import { Abi, Address } from 'viem';
+import { EvmClient } from '../../utils/clients/types';
 
 export type PoolInfo = {
   id: Address;
@@ -10,7 +10,7 @@ export type PoolInfo = {
     observationIndex: number;
     observationCardinality: number;
     observationCardinalityNext: number;
-    feeProtocol: number;
+    feeProtocol?: number;
     unlocked: boolean;
   };
   fees: {
@@ -64,6 +64,11 @@ export type UniswapNetworkConfig = {
   networkId: EvmNetworkIdType;
   positionManager: Address;
   factory: Address;
+  getPoolsAbi: Abi;
+  getPositionsData: (
+    poolAndPositions: PoolAndPosition[],
+    client: EvmClient
+  ) => Promise<PositionData[]>;
   subgraphUrl?: string;
 };
 

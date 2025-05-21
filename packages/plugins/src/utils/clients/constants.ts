@@ -15,7 +15,7 @@ import {
 } from 'viem/chains';
 import process from 'node:process';
 import urlToRpcEndpoint from './urlToRpcEndpoint';
-import { fraxtal } from './customViemChains';
+import { fraxtal, hyperevm } from './customViemChains';
 
 export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   ethereum: mainnet,
@@ -26,6 +26,7 @@ export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   arbitrum,
   optimism,
   base,
+  hyperevm,
 };
 
 export function getUrlEndpoints(): Record<NetworkIdType, string> {
@@ -53,6 +54,9 @@ export function getUrlEndpoints(): Record<NetworkIdType, string> {
     base: process.env['PORTFOLIO_BASE_RPC'] || 'https://base.llamarpc.com',
     optimism:
       process.env['PORTFOLIO_OPTIMISM_RPC'] || 'https://optimism.llamarpc.com',
+    hyperevm:
+      process.env['PORTFOLIO_HYPEREVM_RPC'] ||
+      'https://rpc.hyperliquid.xyz/evm',
   };
 }
 

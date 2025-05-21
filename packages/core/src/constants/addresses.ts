@@ -19,6 +19,7 @@ export const fraxtalNativeAddress = ethereumNativeAddress;
 export const baseNativeAddress = ethereumNativeAddress;
 export const aributrumNativeAddress = ethereumNativeAddress;
 export const optimismNativeAddress = ethereumNativeAddress;
+export const hyperevmNativeAddress = ethereumNativeAddress;
 
 export const solanaNativeWrappedAddress =
   'So11111111111111111111111111111111111111112';
@@ -38,3 +39,5 @@ export const arbitrumNativeWrappedAddress =
   '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1';
 export const optimismNativeWrappedAddress =
   '0x4200000000000000000000000000000000000006';
+export const hyperevmNativeWrappedAddress =
+  '0x5555555555555555555555555555555555555555';

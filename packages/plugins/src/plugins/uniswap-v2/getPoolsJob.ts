@@ -1,8 +1,6 @@
 import {
   EvmNetworkIdType,
-  TokenPrice,
   TokenPriceSource,
-  TokenPriceUnderlying,
   formatTokenAddress,
 } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
@@ -14,8 +12,9 @@ import { abi } from './abis';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
 import { cacheKey } from './constants';
 import getSourceWeight from '../../utils/misc/getSourceWeight';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
-const maxPairsToFetch = 100;
+const maxPairsToFetch = 1000;
 
 export default function getPoolsJob(
   networkId: EvmNetworkIdType,
@@ -39,27 +38,18 @@ export default function getPoolsJob(
 
       const end = Math.min(maxPairsToFetch, Number(allPairsLength));
 
-      const allPairsContractBase = {
-        address: contract,
-        abi: [abi.allPairs],
-        functionName: abi.allPairs.name,
-      } as const;
-
-      const allPairsContracts = [];
-      for (let pid = BigInt(0); pid < end; pid++) {
-        allPairsContracts.push({
-          ...allPairsContractBase,
-          args: [pid],
-        } as const);
-      }
-
       const allPairsRes = await client.multicall({
-        contracts: allPairsContracts,
+        contracts: Array.from({ length: Number(end) }, (_, i) => ({
+          address: contract,
+          abi: [abi.allPairs],
+          functionName: abi.allPairs.name,
+          args: [BigInt(i)],
+        })),
       });
 
       const contracts = allPairsRes
-        .map((res) => (res.status === 'success' ? res.result : []))
-        .flat();
+        .filter(isSuccessful)
+        .map((res) => res.result);
 
       if (forcedPools) contracts.push(...forcedPools);
 
@@ -75,57 +65,93 @@ export default function getPoolsJob(
     const tokenAddresses = [
       ...new Set(pairs.map((p) => [p.token0.id, p.token1.id]).flat()),
     ];
-    const tokenPrices = await cache.getTokenPrices(tokenAddresses, networkId);
-    const tokenPricesByAddress: Map<string, TokenPrice> = new Map();
-    tokenPrices.forEach((tp) => {
-      if (!tp) return;
-      tokenPricesByAddress.set(tp.address, tp);
-    });
+    const tokenPriceMap = await cache.getTokenPricesAsMap(
+      tokenAddresses,
+      networkId
+    );
 
     const pairAddresses: string[] = [];
-    for (let i = 0; i < pairs.length; i++) {
-      const pair = pairs[i];
+    const priceSources: TokenPriceSource[] = [];
+    for (const pair of pairs) {
+      const totalSupply = new BigNumber(pair.totalSupply);
+      if (totalSupply.isZero()) continue;
 
-      const underlyingsTokens = [
-        [pair.token0.id, pair.reserve0],
-        [pair.token1.id, pair.reserve1],
-      ] as const;
-      const underlyings: TokenPriceUnderlying[] = [];
-      let tvl = new BigNumber(0);
-      for (let j = 0; j < underlyingsTokens.length; j++) {
-        const [address, amount] = underlyingsTokens[j];
-        const fAddress = formatTokenAddress(address, networkId);
-        const tokenPrice = tokenPricesByAddress.get(fAddress);
-        if (!tokenPrice) break;
-        tvl = tvl.plus(new BigNumber(amount).times(tokenPrice.price));
-        underlyings.push({
-          networkId,
-          address: fAddress,
-          decimals: tokenPrice.decimals,
-          price: tokenPrice.price,
-          amountPerLp: new BigNumber(amount).div(pair.totalSupply).toNumber(),
-        });
+      const reserve0 = new BigNumber(pair.reserve0);
+      const reserve1 = new BigNumber(pair.reserve1);
+
+      let tp0 = tokenPriceMap.get(pair.token0.id)?.price;
+      let tp1 = tokenPriceMap.get(pair.token1.id)?.price;
+
+      if (tp0 && !tp1 && !reserve1.isZero()) {
+        tp1 = reserve0.times(tp0).div(reserve1).toNumber();
       }
-      if (underlyings.length !== underlyingsTokens.length) continue;
+
+      if (!tp0 && tp1 && !reserve0.isZero()) {
+        tp0 = reserve1.times(tp1).div(reserve0).toNumber();
+      }
+
+      if (!tp0 || !tp1) continue;
+
+      const tvl = reserve0.times(tp0).plus(reserve1.times(tp1));
+
+      if (tvl.isLessThan(2000)) continue;
 
       const price = tvl.div(pair.totalSupply).toNumber();
       const lpAddress = formatTokenAddress(pair.id, networkId);
-      const source: TokenPriceSource = {
+
+      const baseSource = {
         id: platformId,
-        address: lpAddress,
-        decimals: 18,
-        networkId,
         platformId,
-        price,
+        networkId,
         timestamp: Date.now(),
         weight: getSourceWeight(tvl),
-        elementName: version,
-        underlyings,
       };
-      await cache.setTokenPriceSource(source);
+
+      const lpSource: TokenPriceSource = {
+        ...baseSource,
+        address: lpAddress,
+        decimals: 18,
+        price,
+        elementName: version,
+        underlyings: [
+          // token0
+          {
+            networkId,
+            address: formatTokenAddress(pair.token0.id, networkId),
+            decimals: Number(pair.token0.decimals),
+            price: tp0,
+            amountPerLp: reserve0.div(totalSupply).toNumber(),
+          },
+          // token1
+          {
+            networkId,
+            address: formatTokenAddress(pair.token1.id, networkId),
+            decimals: Number(pair.token1.decimals),
+            price: tp1,
+            amountPerLp: reserve1.div(totalSupply).toNumber(),
+          },
+        ],
+      };
+
+      // If we save the token prices only as underlying of the lp token, they are not available for other position types
+      const token0Source: TokenPriceSource = {
+        ...baseSource,
+        address: formatTokenAddress(pair.token0.id, networkId),
+        decimals: Number(pair.token0.decimals),
+        price: tp0,
+      };
+      const token1Source: TokenPriceSource = {
+        ...baseSource,
+        address: formatTokenAddress(pair.token1.id, networkId),
+        decimals: Number(pair.token1.decimals),
+        price: tp1,
+      };
+
+      priceSources.push(lpSource, token0Source, token1Source);
       pairAddresses.push(lpAddress);
     }
 
+    await cache.setTokenPriceSources(priceSources);
     await cache.setItem(cacheKey, pairAddresses, {
       prefix: platformId,
       networkId,

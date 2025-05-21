@@ -3,7 +3,7 @@ import { Job } from '../../Job';
 import { Fetcher } from '../../Fetcher';
 import {} from 'graphql';
 
-import jobGenerator from './jobGenerator';
+// import jobGenerator from './jobGenerator';
 import aptosFetcher from './fetchers/aptos';
 import suiFetcher from './fetchers/sui';
 import suiNftsFetcher from './fetchers/sui-nfts';
@@ -45,6 +45,7 @@ export const jobs: Job[] = [
   jobGeneratorDefillama(NetworkId.sei),
   jobGeneratorDefillama(NetworkId.bnb),
   jobGeneratorDefillama(NetworkId.fraxtal),
+  jobGeneratorDefillama(NetworkId.hyperevm),
   ...networksAsArray.map((network) => getTokenListsJob(network.id)),
 ];
 

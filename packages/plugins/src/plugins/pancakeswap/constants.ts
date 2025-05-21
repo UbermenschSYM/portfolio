@@ -2,6 +2,8 @@ import { NetworkId } from '@sonarwatch/portfolio-core';
 import { coinInfo } from '../../utils/aptos';
 import { StakerInfo } from './types';
 import { UniswapNetworkConfig } from '../uniswap/types';
+import { getPoolsAbi } from '../uniswap/abis';
+import { getPositionsData } from '../uniswap/helpers';
 
 export const platformId = 'pancakeswap';
 export const programAddress =
@@ -99,10 +101,14 @@ export const networksConfigs: UniswapNetworkConfig[] = [
     networkId: NetworkId.bnb,
     factory: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
     positionManager: '0x46A15B0b27311cedF172AB29E4f4766fbE7F4364',
+    getPoolsAbi,
+    getPositionsData,
   },
   {
     networkId: NetworkId.ethereum,
     factory: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
     positionManager: '0x46A15B0b27311cedF172AB29E4f4766fbE7F4364',
+    getPoolsAbi,
+    getPositionsData,
   },
 ];

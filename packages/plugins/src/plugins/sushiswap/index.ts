@@ -16,6 +16,8 @@ import { getDepositJob } from './depositJob';
 import getDepositFetcher from './depositFetcher';
 import aptosPoolsJob from './aptos/poolsJob';
 import { getPoolTokenPricesJob } from './poolTokenPricesJob';
+import { getPoolsAbi } from '../uniswap/abis';
+import { getPositionsData } from '../uniswap/helpers';
 
 export const jobs: Job[] = [
   getPoolsJob(NetworkId.ethereum, PLATFORM_ID, ethereumTheGraphV2, 'v2'),
@@ -39,6 +41,8 @@ export const fetchers: Fetcher[] = [
       networkId: NetworkId.ethereum,
       factory: '0xbACEB8eC6b9355Dfc0269C18bac9d6E2Bdc29C4F',
       positionManager: '0x2214A42d8e2A1d20635c2cb0664422c528B6A432',
+      getPoolsAbi,
+      getPositionsData,
     },
     PLATFORM_ID,
     'v3'

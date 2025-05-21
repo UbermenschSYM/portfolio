@@ -14,6 +14,7 @@ export const NetworkId = {
   sei: 'sei',
   bnb: 'bnb',
   fraxtal: 'fraxtal',
+  hyperevm: 'hyperevm',
   arbitrum: 'arbitrum',
   optimism: 'optimism',
   base: 'base',
@@ -40,7 +41,8 @@ export type EvmNetworkIdType =
   | typeof NetworkId.fraxtal
   | typeof NetworkId.arbitrum
   | typeof NetworkId.optimism
-  | typeof NetworkId.base;
+  | typeof NetworkId.base
+  | typeof NetworkId.hyperevm;
 
 /**
  * Represents the type of a Cosmos network ID.

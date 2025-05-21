@@ -12,5 +12,6 @@ export default function getEvmClients(): Record<EvmNetworkIdType, EvmClient> {
     arbitrum: getEvmClient(NetworkId.arbitrum),
     optimism: getEvmClient(NetworkId.optimism),
     base: getEvmClient(NetworkId.base),
+    hyperevm: getEvmClient(NetworkId.hyperevm),
   };
 }

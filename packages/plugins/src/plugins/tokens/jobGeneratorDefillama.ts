@@ -4,6 +4,7 @@ import {
   networks,
   walletTokensPlatformId,
   TokenPriceSource,
+  UniTokenInfo,
 } from '@sonarwatch/portfolio-core';
 import axios, { AxiosResponse } from 'axios';
 import {
@@ -13,7 +14,7 @@ import {
 } from './helpers';
 import { Cache } from '../../Cache';
 import { Job } from '../../Job';
-import { LlamaPriceResponse, TokenData } from './types';
+import { LlamaPriceResponse } from './types';
 import { LLAMA_PRICE_API_URL } from './constants';
 
 const MAX_TOKENS_PER_CALL = 100;
@@ -28,12 +29,11 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
 
     if (!tokenListResponse) return;
 
-    const tokensData = getTokensData(tokenListResponse.data);
-    tokenListResponse.data.tokens = []; // Free some RAM
+    const uniTokens = tokenListResponse.data.tokens;
 
-    const missingPriceTokens: TokenData[] = [];
-    while (tokensData.length !== 0) {
-      const currTokensDate = tokensData.splice(0, MAX_TOKENS_PER_CALL);
+    const missingPriceTokens: UniTokenInfo[] = [];
+    while (uniTokens.length !== 0) {
+      const currTokensDate = uniTokens.splice(0, MAX_TOKENS_PER_CALL);
 
       const currentTokenDataMap = new Map(
         currTokensDate.map((token) => [
@@ -66,7 +66,7 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
           decimals: tokenData.decimals,
           id: 'coingecko', // using coingecko here as its always prioritized
           networkId,
-          platformId: tokenData.platformId,
+          platformId: walletTokensPlatformId,
           price: priceSource.price,
           timestamp,
           weight: 0, // same as coingecko job
@@ -77,7 +77,9 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
     }
 
     if (missingPriceTokens.length > 0) {
-      const sources = await getCoingeckoSources(networkId, missingPriceTokens);
+      const tokensData = getTokensData({ tokens: missingPriceTokens });
+      tokenListResponse.data.tokens = []; // Free some RAM
+      const sources = await getCoingeckoSources(networkId, tokensData);
       await cache.setTokenPriceSources(sources);
     }
   };

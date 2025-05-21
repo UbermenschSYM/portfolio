@@ -1,13 +1,10 @@
-import {
-  EvmNetworkIdType,
-  PortfolioElementType,
-  PortfolioLiquidity,
-  getUsdValueSum,
-} from '@sonarwatch/portfolio-core';
+import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
-import { getTokenAssets } from '../../utils/evm/getTokenAssets';
 import { cacheKey } from './constants';
+import { getBalances } from '../../utils/evm/getBalances';
+import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
+import { zeroBigInt } from '../../utils/misc/constants';
 
 export default function getPositionsV2Fetcher(
   networkId: EvmNetworkIdType,
@@ -21,34 +18,30 @@ export default function getPositionsV2Fetcher(
     });
     if (!pairsV2) return [];
 
-    const tokenAssets = await getTokenAssets(owner, pairsV2, networkId, cache);
+    const uniqueAddresses = [...new Set(pairsV2)];
+    const balances = await getBalances(owner, uniqueAddresses, networkId);
 
-    const liquidities = tokenAssets.map((assets): PortfolioLiquidity => {
-      const value = getUsdValueSum(assets.map((a) => a.value));
-      return {
-        assets,
-        assetsValue: value,
-        rewardAssets: [],
-        rewardAssetsValue: null,
-        value,
-        yields: [],
-      };
+    const registry = new ElementRegistry(networkId, platformId);
+
+    uniqueAddresses.forEach((address, index) => {
+      const balance = balances[index];
+
+      if (!balance || balance === zeroBigInt) return;
+
+      const liquidity = registry
+        .addElementLiquidity({
+          name: version,
+          label: 'LiquidityPool',
+        })
+        .addLiquidity();
+
+      liquidity.addAsset({
+        address,
+        amount: balance.toString(),
+      });
     });
 
-    if (liquidities.length === 0) return [];
-    return [
-      {
-        type: PortfolioElementType.liquidity,
-        label: 'LiquidityPool',
-        networkId,
-        platformId,
-        value: getUsdValueSum(liquidities.map((l) => l.value)),
-        name: version,
-        data: {
-          liquidities,
-        },
-      },
-    ];
+    return registry.getElements(cache);
   };
 
   return {

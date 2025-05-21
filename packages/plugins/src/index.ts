@@ -192,6 +192,8 @@ import * as cytonic from './plugins/cytonic';
 import * as bouncebit from './plugins/bouncebit';
 import * as haven from './plugins/haven';
 import * as pumpfun from './plugins/pumpfun';
+import * as hyperswap from './plugins/hyperswap';
+import * as kittenswap from './plugins/kittenswap';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
 
@@ -395,6 +397,8 @@ const modules = [
   bouncebit,
   haven,
   pumpfun,
+  hyperswap,
+  kittenswap,
 ];
 
 // JOBS //

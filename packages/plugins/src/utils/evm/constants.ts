@@ -19,3 +19,5 @@ export const timestampPerDay = timestampPerYear / 365;
 export const eip7528EthAddress: Address =
   '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE';
 export const rayBigInt = 10n ** 27n;
+
+export const BITMAP_WORD_SIZE = 256;

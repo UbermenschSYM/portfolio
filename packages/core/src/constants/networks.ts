@@ -15,6 +15,8 @@ import {
   ethereumNativeWrappedAddress,
   fraxtalNativeAddress,
   fraxtalNativeWrappedAddress,
+  hyperevmNativeAddress,
+  hyperevmNativeWrappedAddress,
   optimismNativeAddress,
   optimismNativeWrappedAddress,
   polygonNativeAddress,
@@ -306,6 +308,29 @@ export const optimismNetwork: Network = {
   tokenListUrl: '',
 };
 
+export const hyperevmNetwork: Network = {
+  id: NetworkId.hyperevm,
+  name: 'HyperEVM',
+  image: 'https://images.octav.fi/chains/hyperliquid_icon.png',
+  addressSystem: AddressSystem.evm,
+  chainId: 999,
+  native: {
+    address: hyperevmNativeAddress,
+    decimals: 18,
+    coingeckoId: 'hyperliquid',
+  },
+  nativeWrapped: {
+    address: hyperevmNativeWrappedAddress,
+    decimals: 18,
+    coingeckoId: 'wrapped-hype',
+  },
+  isLive: true,
+  geckoId: 'hyperevm-ecosystem',
+  llamaId: 'Hyperliquid L1',
+  tokenListUrl:
+    'https://raw.githubusercontent.com/HyperSwapX/hyperswap-token-list/main/tokens.json',
+};
+
 export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.aptos]: aptosNetwork,
   [NetworkId.avalanche]: avalancheNetwork,
@@ -320,6 +345,7 @@ export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.base]: baseNetwork,
   [NetworkId.arbitrum]: arbitrumNetwork,
   [NetworkId.optimism]: optimismNetwork,
+  [NetworkId.hyperevm]: hyperevmNetwork,
 };
 
 export const networksAsArray = Object.values(networks);

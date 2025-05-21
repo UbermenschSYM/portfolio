@@ -34,9 +34,11 @@ function sushiV3PairToUniV2(pair: TheGraphSushiV3Pair): UniV2Pair {
     reserve1: pair.token1.totalSupply,
     token0: {
       id: pair.token0.id,
+      decimals: pair.token0.decimals,
     },
     token1: {
       id: pair.token1.id,
+      decimals: pair.token1.decimals,
     },
     totalSupply: pair.liquidity,
   };

@@ -15,6 +15,7 @@ const networkIds = [
   NetworkId.ethereum,
   NetworkId.bnb,
   NetworkId.fraxtal,
+  NetworkId.hyperevm,
 ];
 
 const executor: JobExecutor = async (cache: Cache) => {
