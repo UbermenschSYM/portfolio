@@ -8,6 +8,7 @@ import { getClientSolana } from '../../../utils/clients';
 import { lfgDisProgram } from '../launchpad/constants';
 import { deriveClaimStatus } from '../../../utils/solana/jupiter/deriveClaimStatus';
 import { jupMint } from '../constants';
+import { getClaimTransactions } from '../../../utils/solana/jupiter/getClaimTransactions';
 
 function getInegibleItems(items: AsrItems) {
   return Array.from(items).map(([address, { label }]) => ({
@@ -65,6 +66,14 @@ export function getAsrAirdropExecutor(
       claimAddresses
     );
 
+    const allClaimA = await Promise.all([
+      ...claimAddresses.map((add, i) => {
+        const claimProofRes = claimsProof.data.claim[i];
+        if (!claimProofRes.mint) return [];
+        return getClaimTransactions(owner, add, claimProofRes.mint);
+      }),
+    ]);
+
     return getAirdropRaw({
       statics: config.statics,
       items: claimAccounts
@@ -73,15 +82,21 @@ export function getAsrAirdropExecutor(
           if (!claimProofRes.mint) return [];
           const asrItem = config.items.get(claimProofRes.mint);
           if (!asrItem) return [];
+
+          const claims = allClaimA[i];
           const { label, decimals } = asrItem;
+
+          const amount = new BigNumber(claimProofRes.amount)
+            .div(10 ** decimals)
+            .toNumber();
           return [
             {
-              amount: new BigNumber(claimProofRes.amount)
-                .div(10 ** decimals)
-                .toNumber(),
+              amount,
               isClaimed: !!claimAcc,
               label,
               address: claimProofRes.mint,
+              ref: claimAcc ? claimAddresses[i].toString() : undefined,
+              claims,
             },
           ];
         })

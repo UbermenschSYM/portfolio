@@ -2,6 +2,76 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [0.15.27](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.26...plugins-0.15.27) (2025-06-05)
+
+
+### Bug Fixes
+
+* **plugins:** correct priceChange24h calculation in pricingJob ([a7aa2ef](https://github.com/sonarwatch/portfolio/commit/a7aa2efb6df687e30f57fde2e6e986bdf55b5091))
+
+
+
+## [0.15.26](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.25...plugins-0.15.26) (2025-06-05)
+
+
+
+## [0.15.25](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.24...plugins-0.15.25) (2025-06-04)
+
+
+
+## [0.15.24](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.23...plugins-0.15.24) (2025-06-04)
+
+
+
+## [0.15.23](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.22...plugins-0.15.23) (2025-06-04)
+
+
+
+## [0.15.22](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.21...plugins-0.15.22) (2025-06-02)
+
+
+
+## [0.15.21](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.20...plugins-0.15.21) (2025-06-02)
+
+
+
+## [0.15.20](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.19...plugins-0.15.20) (2025-06-02)
+
+
+### Bug Fixes
+
+* update lockedUntil attribute ([6c87db2](https://github.com/sonarwatch/portfolio/commit/6c87db209f31d0049166c40d0649da4a9022f6a6))
+
+
+
+## [0.15.19](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.18...plugins-0.15.19) (2025-05-27)
+
+
+
+## [0.15.18](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.17...plugins-0.15.18) (2025-05-27)
+
+
+
+## [0.15.17](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.16...plugins-0.15.17) (2025-05-27)
+
+
+
+## [0.15.16](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.15...plugins-0.15.16) (2025-05-27)
+
+
+
+## [0.15.15](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.14...plugins-0.15.15) (2025-05-27)
+
+
+
+## [0.15.14](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.13...plugins-0.15.14) (2025-05-27)
+
+
+
+## [0.15.13](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.12...plugins-0.15.13) (2025-05-27)
+
+
+
 ## [0.15.12](https://github.com/sonarwatch/portfolio/compare/plugins-0.15.11...plugins-0.15.12) (2025-05-23)
 
 

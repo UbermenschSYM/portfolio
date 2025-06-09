@@ -1,6 +1,7 @@
-import { NetworkId } from '@sonarwatch/portfolio-core';
+import { Claim, NetworkId } from '@sonarwatch/portfolio-core';
 import axios, { AxiosResponse } from 'axios';
 import BigNumber from 'bignumber.js';
+import { PublicKey } from '@solana/web3.js';
 import {
   AirdropFetcher,
   AirdropFetcherExecutor,
@@ -16,9 +17,12 @@ import {
 } from './constants';
 import { AirdropResponse } from './types';
 import { getClientSolana } from '../../utils/clients';
+import { getClaimTransactions } from '../../utils/solana/jupiter/getClaimTransactions';
+import { getProgramAccounts } from '../../utils/solana';
 
 const executor: AirdropFetcherExecutor = async (owner: string) => {
-  const epoch = await getClientSolana().getEpochInfo();
+  const client = getClientSolana();
+
   let res: AxiosResponse<AirdropResponse>;
   try {
     res = await axios.get(airdropApi + owner);
@@ -49,51 +53,43 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
       ],
     });
 
-  const claimedAmount = new BigNumber(res.data.claimedAmount);
   const totalAmount = new BigNumber(res.data.totalAmount);
-  const { startEpoch } = res.data;
-  const { endEpoch } = res.data;
 
-  if (epoch.epoch >= startEpoch && endEpoch >= startEpoch) {
-    const diffAirDropEpoch = endEpoch - startEpoch;
-    const diffCurrentEpoch = epoch.epoch - startEpoch;
+  const claimAccounts = await getProgramAccounts(
+    client,
+    new PublicKey('ARDPkhymCbfdan375FCgPnBJQvUfHeb7nHVdBfwWSxrp'),
+    [
+      {
+        memcmp: {
+          offset: 0,
+          bytes: 'NiUarf1ngHA',
+        },
+      },
+      {
+        memcmp: {
+          offset: 9,
+          bytes: owner,
+        },
+      },
+    ]
+  );
+  const claimAccount = claimAccounts[0];
 
-    const ratio = diffCurrentEpoch / diffAirDropEpoch;
-
-    if (diffAirDropEpoch > 0 && diffCurrentEpoch > 0) {
-      const availableAmount = totalAmount
-        .times(ratio)
-        .minus(claimedAmount)
-        .decimalPlaces(0, BigNumber.ROUND_DOWN);
-
-      return getAirdropRaw({
-        statics: airdropStatics,
-        items: [
-          {
-            amount: availableAmount.dividedBy(10 ** layerDecimals).toNumber(),
-            isClaimed: false,
-            label: 'LAYER',
-            address: layerMint,
-          },
-          {
-            amount: claimedAmount.dividedBy(10 ** layerDecimals).toNumber(),
-            isClaimed: true,
-            label: 'LAYER',
-            address: layerMint,
-          },
-        ],
-      });
-    }
+  let claims: Claim[] = [];
+  if (claimAccount) {
+    claims = await getClaimTransactions(owner, claimAccount.pubkey, layerMint);
   }
 
   return getAirdropRaw({
     statics: airdropStatics,
     items: [
       {
-        amount: claimedAmount.dividedBy(10 ** layerDecimals).toNumber(),
-        isClaimed: true,
+        amount: totalAmount.dividedBy(10 ** layerDecimals).toNumber(),
+        isClaimed: false,
         label: 'LAYER',
         address: layerMint,
+        claims,
+        ref: claimAccount ? claimAccount.pubkey.toString() : undefined,
       },
     ],
   });
