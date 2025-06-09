@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js';
 import axios, { AxiosResponse } from 'axios';
-import { NetworkId } from '@sonarwatch/portfolio-core';
+import { Claim, NetworkId } from '@sonarwatch/portfolio-core';
 import { jupApiParams } from '../jupiter/constants';
 import {
   AirdropFetcher,
@@ -18,10 +18,11 @@ import {
   cloudDecimals,
   platformId,
 } from './constants';
+import { getClaimTransactions } from '../../utils/solana/jupiter/getClaimTransactions';
 
 const claimStart = new BigNumber(1721314800000);
-const earnestClaimDuration = 180 * 24 * 60 * 60 * 1000;
-const earnestClaimEnd = claimStart.plus(earnestClaimDuration);
+const earnestClaimDuration = 172 * 24 * 60 * 60 * 1000;
+const earnestClaimEnd = new BigNumber(1736208000000);
 const capitalClaimDuration = 14 * 24 * 60 * 60 * 1000;
 const capitalClaimEnd = claimStart.plus(capitalClaimDuration);
 
@@ -63,10 +64,11 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
   const claimStatusAccount = await client.getAccountInfo(claimStatusAddress);
 
   let capitalAmount = new BigNumber(0);
+  let claimedTs;
+  let claims: Claim[] = [];
   if (claimStatusAccount) {
-    const txs = await client.getSignaturesForAddress(claimStatusAddress);
-    const accountCreationTx = txs[0];
-    const claimedTs = accountCreationTx.blockTime;
+    claims = await getClaimTransactions(owner, claimStatusAddress, cloudMint);
+
     if (claimedTs) {
       const ratio = new BigNumber(claimedTs * 1000)
         .minus(claimStart)
@@ -92,6 +94,8 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
       isClaimed: claimStatusAccount !== null,
       label: 'CLOUD',
       address: cloudMint,
+      claims,
+      ref: claimStatusAccount ? claimStatusAddress.toString() : undefined,
     },
   ];
 
@@ -124,16 +128,27 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
     );
 
     let earnestAmount = new BigNumber(0);
+    let earnestClaimTime;
+    let earnestClaims: Claim[] = [];
     if (earnClaimStatusAccount) {
-      const txs = await client.getSignaturesForAddress(earnClaimStatusAddress);
-      const accountCreationTx = txs[0];
-      const time = accountCreationTx.blockTime;
-      if (time) {
-        const ratio = new BigNumber(time * 1000)
-          .minus(claimStart)
-          .dividedBy(earnestClaimDuration)
-          .plus(1);
-        earnestAmount = new BigNumber(claimProofEarn.data.amount).times(ratio);
+      earnestClaims = await getClaimTransactions(
+        owner,
+        earnClaimStatusAddress,
+        cloudMint
+      );
+      earnestClaimTime = earnestClaims[0].date;
+      if (earnestClaimTime) {
+        if (earnestClaimEnd.isLessThanOrEqualTo(earnestClaimTime))
+          earnestAmount = new BigNumber(claimProofEarn.data.amount).times(2);
+        else {
+          const ratio = new BigNumber(earnestClaimTime)
+            .minus(claimStart)
+            .dividedBy(earnestClaimDuration)
+            .plus(1);
+          earnestAmount = new BigNumber(claimProofEarn.data.amount).times(
+            ratio
+          );
+        }
       } else {
         earnestAmount = new BigNumber(claimProofEarn.data.amount);
       }
@@ -151,6 +166,10 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
       isClaimed: earnClaimStatusAccount !== null,
       label: 'CLOUD',
       address: cloudMint,
+      claims: earnestClaims,
+      ref: earnClaimStatusAccount
+        ? earnClaimStatusAddress.toString()
+        : undefined,
     });
   }
 
