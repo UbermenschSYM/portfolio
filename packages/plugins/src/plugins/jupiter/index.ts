@@ -19,8 +19,14 @@ import {
 } from './governance';
 import { lfgAirdropFetchers, lfgFetchers } from './launchpad';
 import verifiedJob from './verifiedJob';
+import pricingJobOld from './pricingJobOld';
 
-export const jobs: Job[] = [custodiesJob, verifiedJob, pricingJob];
+export const jobs: Job[] = [
+  custodiesJob,
+  verifiedJob,
+  pricingJob,
+  pricingJobOld,
+];
 export const fetchers: Fetcher[] = [
   perpetualFetcher,
   valueAverageFetcher,

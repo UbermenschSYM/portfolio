@@ -118,6 +118,20 @@ export type AsrResponse = {
   claim: ClaimProof[];
 };
 
+export type PriceResponse = {
+  data: Record<
+    string,
+    {
+      id: string;
+      mintSymbol: string;
+      vsToken: string;
+      vsTokenSymbol: string;
+      price: number;
+    } | null
+  >;
+  timeTaken: number;
+};
+
 export type DatapiAsset = {
   id: string;
   chain: string;
