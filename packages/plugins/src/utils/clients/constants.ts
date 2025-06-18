@@ -15,7 +15,7 @@ import {
 } from 'viem/chains';
 import process from 'node:process';
 import urlToRpcEndpoint from './urlToRpcEndpoint';
-import { fraxtal, hyperevm } from './customViemChains';
+import { everclear, fraxtal, hyperevm } from './customViemChains';
 
 export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   ethereum: mainnet,
@@ -27,6 +27,7 @@ export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   optimism,
   base,
   hyperevm,
+  everclear,
 };
 
 export function getUrlEndpoints(): Record<NetworkIdType, string> {
@@ -57,6 +58,9 @@ export function getUrlEndpoints(): Record<NetworkIdType, string> {
     hyperevm:
       process.env['PORTFOLIO_HYPEREVM_RPC'] ||
       'https://rpc.hyperliquid.xyz/evm',
+    everclear:
+      process.env['PORTFOLIO_EVERCLEAR_RPC'] ||
+      'https://rpc.everclear.raas.gelato.cloud',
   };
 }
 

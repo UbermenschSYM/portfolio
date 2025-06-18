@@ -18,6 +18,7 @@ export const NetworkId = {
   arbitrum: 'arbitrum',
   optimism: 'optimism',
   base: 'base',
+  everclear: 'everclear',
 } as const;
 
 /**
@@ -34,15 +35,16 @@ export type MoveNetworkIdType = typeof NetworkId.aptos | typeof NetworkId.sui;
  * Represents the type of an EVM network ID.
  */
 export type EvmNetworkIdType =
-  | typeof NetworkId.ethereum
-  | typeof NetworkId.avalanche
-  | typeof NetworkId.polygon
-  | typeof NetworkId.bnb
-  | typeof NetworkId.fraxtal
   | typeof NetworkId.arbitrum
-  | typeof NetworkId.optimism
+  | typeof NetworkId.avalanche
   | typeof NetworkId.base
-  | typeof NetworkId.hyperevm;
+  | typeof NetworkId.bnb
+  | typeof NetworkId.ethereum
+  | typeof NetworkId.everclear
+  | typeof NetworkId.fraxtal
+  | typeof NetworkId.hyperevm
+  | typeof NetworkId.optimism
+  | typeof NetworkId.polygon;
 
 /**
  * Represents the type of a Cosmos network ID.

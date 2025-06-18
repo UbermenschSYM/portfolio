@@ -13,6 +13,7 @@ import {
   bnbNativeWrappedAddress,
   ethereumNativeAddress,
   ethereumNativeWrappedAddress,
+  everclearNativeAddress,
   fraxtalNativeAddress,
   fraxtalNativeWrappedAddress,
   hyperevmNativeAddress,
@@ -331,21 +332,40 @@ export const hyperevmNetwork: Network = {
     'https://raw.githubusercontent.com/HyperSwapX/hyperswap-token-list/main/tokens.json',
 };
 
+export const everclearNetwork: Network = {
+  id: NetworkId.everclear,
+  name: 'Everclear',
+  image: 'https://images.octav.fi/chains/everclear_icon.png',
+  addressSystem: AddressSystem.evm,
+  chainId: 25327,
+  native: {
+    address: everclearNativeAddress,
+    decimals: 18,
+    coingeckoId: 'ethereum',
+  },
+  nativeWrapped: null,
+  isLive: true,
+  geckoId: 'everclear',
+  llamaId: 'everclear',
+  tokenListUrl: '',
+};
+
 export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.aptos]: aptosNetwork,
+  [NetworkId.arbitrum]: arbitrumNetwork,
   [NetworkId.avalanche]: avalancheNetwork,
-  [NetworkId.polygon]: polygonNetwork,
+  [NetworkId.base]: baseNetwork,
   [NetworkId.bitcoin]: bitcoinNetwork,
   [NetworkId.bnb]: bnbNetwork,
   [NetworkId.ethereum]: ethereumNetwork,
+  [NetworkId.everclear]: everclearNetwork,
+  [NetworkId.fraxtal]: fraxtalNetwork,
+  [NetworkId.hyperevm]: hyperevmNetwork,
+  [NetworkId.optimism]: optimismNetwork,
+  [NetworkId.polygon]: polygonNetwork,
+  [NetworkId.sei]: seiNetwork,
   [NetworkId.solana]: solanaNetwork,
   [NetworkId.sui]: suiNetwork,
-  [NetworkId.sei]: seiNetwork,
-  [NetworkId.fraxtal]: fraxtalNetwork,
-  [NetworkId.base]: baseNetwork,
-  [NetworkId.arbitrum]: arbitrumNetwork,
-  [NetworkId.optimism]: optimismNetwork,
-  [NetworkId.hyperevm]: hyperevmNetwork,
 };
 
 export const networksAsArray = Object.values(networks);

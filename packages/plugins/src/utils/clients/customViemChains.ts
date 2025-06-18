@@ -60,3 +60,28 @@ export const hyperevm = defineChain({
     },
   },
 });
+
+export const everclear = defineChain({
+  id: 25327,
+  network: 'everclear',
+  name: 'Everclear',
+  nativeCurrency: { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: ['https://rpc.everclear.raas.gelato.cloud'],
+    },
+    public: {
+      http: ['https://rpc.everclear.raas.gelato.cloud'],
+    },
+  },
+  blockExplorers: {
+    etherscan: {
+      name: 'Blockscout',
+      url: 'https://scan.everclear.org/',
+    },
+    default: {
+      name: 'Blockscout',
+      url: 'https://scan.everclear.org/',
+    },
+  },
+});

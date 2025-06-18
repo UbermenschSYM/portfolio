@@ -20,6 +20,7 @@ export const baseNativeAddress = ethereumNativeAddress;
 export const aributrumNativeAddress = ethereumNativeAddress;
 export const optimismNativeAddress = ethereumNativeAddress;
 export const hyperevmNativeAddress = ethereumNativeAddress;
+export const everclearNativeAddress = ethereumNativeAddress;
 
 export const solanaNativeWrappedAddress =
   'So11111111111111111111111111111111111111112';

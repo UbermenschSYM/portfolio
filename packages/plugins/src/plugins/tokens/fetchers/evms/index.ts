@@ -12,6 +12,7 @@ const evmNativeNetworksIds: EvmNetworkIdType[] = [
   NetworkId.avalanche,
   NetworkId.fraxtal,
   NetworkId.hyperevm,
+  NetworkId.everclear,
 ];
 const evmNetworksIds: EvmNetworkIdType[] = [
   NetworkId.ethereum,
