@@ -1,54 +1,38 @@
-import {
-  NetworkId,
-  PortfolioAssetCollectible,
-  PortfolioElement,
-} from '@sonarwatch/portfolio-core';
+import { NetworkId, PortfolioElement } from '@sonarwatch/portfolio-core';
 import { PublicKey } from '@solana/web3.js';
-import {
-  platformId as orcaPlatformId,
-  whirlpoolPrefix,
-  whirlpoolProgram,
-} from './constants';
+import { positionsIdentifiers, whirlpoolPrefix } from './constants';
 import { getClientSolana } from '../../utils/clients';
 import {
   ParsedAccount,
   getParsedMultipleAccountsInfo,
+  TokenAccountWithMetadata,
 } from '../../utils/solana';
 import { Cache } from '../../Cache';
 import { Whirlpool, positionStruct } from './structs/whirlpool';
-import { NftFetcher } from '../tokens/types';
 import { calcFeesAndRewards, getTickArraysAsMap } from './helpers_fees';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { WhirlpoolStat } from './types';
+import { getPositionAddress } from './helpers';
 
-export const getWhirlpoolPositions = getOrcaNftFetcher(
-  orcaPlatformId,
-  whirlpoolProgram
-);
-
-export function getOrcaNftFetcher(
-  platformId: string,
-  programId: PublicKey
-): NftFetcher {
+export function getOrcaPositions(platformId: string, programId?: PublicKey) {
   return async (
-    cache: Cache,
-    nfts: PortfolioAssetCollectible[]
+    tokenAccounts: ParsedAccount<TokenAccountWithMetadata>[],
+    cache: Cache
   ): Promise<PortfolioElement[]> => {
+    const potentialTokens = tokenAccounts.filter(
+      (x) =>
+        x.amount.isEqualTo(1) &&
+        positionsIdentifiers.some((identifier) =>
+          x.metadata?.name.includes(identifier)
+        )
+    );
+    if (!potentialTokens.length) return [];
+
+    const positionsProgramAddress = potentialTokens.map((x) =>
+      getPositionAddress(x.mint, programId)
+    );
+
     const client = getClientSolana();
-    const positionsProgramAddress: PublicKey[] = [];
-
-    nfts.forEach((nft) => {
-      const address = new PublicKey(nft.data.address);
-
-      const positionSeed = [Buffer.from('position'), address.toBuffer()];
-
-      const [programAddress] = PublicKey.findProgramAddressSync(
-        positionSeed,
-        programId
-      );
-      positionsProgramAddress.push(programAddress);
-    });
-    if (positionsProgramAddress.length === 0) return [];
 
     const positionsInfo = await getParsedMultipleAccountsInfo(
       client,
@@ -130,6 +114,7 @@ export function getOrcaNftFetcher(
             address: whirlpoolInfo.pubkey.toString(),
           },
         ],
+        link: `https://www.orca.so/pools/${whirlpoolInfo.pubkey.toString()}`,
       });
 
       const feesAndRewards = calcFeesAndRewards(
