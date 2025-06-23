@@ -26,6 +26,8 @@ jobs:
 
       - name: Build plugins
         run: npx nx run plugins:build
+        env:
+          NODE_OPTIONS: --max_old_space_size=4096
 
       - name: Build tx-parser
         run: npx nx run tx-parser:build
