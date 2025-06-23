@@ -48,6 +48,7 @@ export const getVaultClient = async (programId?: string) => {
       provider
     );
     return new VaultClient({
+      // @ts-expect-error broken
       driftClient,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
@@ -55,6 +56,6 @@ export const getVaultClient = async (programId?: string) => {
       cliMode: false,
     });
   }
-
+  // @ts-expect-error broken
   return getVaultClientSDK(connection, wallet, driftClient);
 };
