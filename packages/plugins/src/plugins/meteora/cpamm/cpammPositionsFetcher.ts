@@ -1,13 +1,12 @@
 import { NetworkId } from '@sonarwatch/portfolio-core';
-import { PublicKey } from '@solana/web3.js';
 import { Cache } from '../../../Cache';
 import { Fetcher, FetcherExecutor } from '../../../Fetcher';
 import { platformId } from '../constants';
 import { getClientSolana } from '../../../utils/clients';
 import {
   getParsedMultipleAccountsInfo,
-  solanaToken2022PidPk,
-  tokenAccountStruct,
+  ParsedAccount,
+  TokenAccountWithMetadata,
 } from '../../../utils/solana';
 import {
   derivePositionAddress,
@@ -18,25 +17,17 @@ import {
 import { poolStruct, positionStruct } from './structs';
 import { Rounding } from '../dlmm/dlmmHelper';
 import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
+import { getTokenAccountsByOwner } from '../../../utils/solana/getTokenAccountsByOwner';
 
-const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
+export const getMeteoraCpammPositions = async (
+  tokenAccounts: ParsedAccount<TokenAccountWithMetadata>[],
+  cache: Cache
+) => {
+  const nftAccounts = tokenAccounts.filter((x) => x.amount.isEqualTo(1));
+
+  if (!nftAccounts.length) return [];
+
   const client = getClientSolana();
-
-  const tokenAccounts = await client.getTokenAccountsByOwner(
-    new PublicKey(owner),
-    {
-      programId: solanaToken2022PidPk,
-    }
-  );
-
-  const nftAccounts = tokenAccounts.value.map((account) => {
-    const parsedAccount = tokenAccountStruct.deserialize(
-      account.account.data
-    )[0];
-    if (parsedAccount.amount.toNumber() === 1)
-      return { ...parsedAccount, pubkey: account.pubkey };
-    return undefined;
-  });
 
   const pdas = nftAccounts
     .map((account) => (account ? derivePositionAddress(account.mint) : []))
@@ -113,6 +104,15 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   }
 
   return registry.getElements(cache);
+};
+
+const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
+  const potentialTokens = await getTokenAccountsByOwner(
+    getClientSolana(),
+    owner
+  );
+
+  return getMeteoraCpammPositions(potentialTokens, cache);
 };
 
 const fetcher: Fetcher = {

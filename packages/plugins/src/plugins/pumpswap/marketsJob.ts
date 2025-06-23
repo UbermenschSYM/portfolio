@@ -5,12 +5,11 @@ import { platformId, programId } from './constants';
 import { getClientSolana } from '../../utils/clients';
 import { marketStruct } from './structs';
 import { ParsedGpa } from '../../utils/solana/beets/ParsedGpa';
-import {
-  getParsedMultipleAccountsInfo,
-  tokenAccountStruct,
-} from '../../utils/solana';
+import { tokenAccountStruct } from '../../utils/solana';
 import { getLpTokenSourceRaw } from '../../utils/misc/getLpTokenSourceRaw';
 import { getCachedDecimalsForToken } from '../../utils/misc/getCachedDecimalsForToken';
+import sleep from '../../utils/misc/sleep';
+import { getParsedMultipleAccountsInfoSafe } from '../../utils/solana/getParsedMultipleAccountsInfoSafe';
 
 const executor: JobExecutor = async (cache: Cache) => {
   const connection = getClientSolana();
@@ -21,11 +20,13 @@ const executor: JobExecutor = async (cache: Cache) => {
 
   if (!markets) throw new Error('No Markets found');
 
+  await sleep(5000);
+
   const MARKETS_BATCH_SIZE = 100;
 
+  const batchSources: TokenPriceSource[] = [];
   for (let offset = 0; offset < markets.length; offset += MARKETS_BATCH_SIZE) {
     const marketsBatch = markets.slice(offset, offset + MARKETS_BATCH_SIZE);
-    const batchSources: TokenPriceSource[] = [];
 
     const [tokenPrices, baseTokenAccounts, quoteTokenAccounts] =
       await Promise.all([
@@ -38,14 +39,16 @@ const executor: JobExecutor = async (cache: Cache) => {
             .flat(),
           NetworkId.solana
         ),
-        getParsedMultipleAccountsInfo(
+        getParsedMultipleAccountsInfoSafe(
           connection,
           tokenAccountStruct,
+          tokenAccountStruct.byteSize,
           marketsBatch.map((market) => market.pool_base_token_account)
         ),
-        getParsedMultipleAccountsInfo(
+        getParsedMultipleAccountsInfoSafe(
           connection,
           tokenAccountStruct,
+          tokenAccountStruct.byteSize,
           marketsBatch.map((market) => market.pool_quote_token_account)
         ),
       ]);
@@ -122,14 +125,13 @@ const executor: JobExecutor = async (cache: Cache) => {
 
       batchSources.push(...lpSources);
     });
-
-    await cache.setTokenPriceSources(batchSources);
   }
+  await cache.setTokenPriceSources(batchSources);
 };
 
 const job: Job = {
   id: `${platformId}-markets`,
   executor,
-  labels: ['normal'],
+  labels: [NetworkId.solana, 'slow'],
 };
 export default job;

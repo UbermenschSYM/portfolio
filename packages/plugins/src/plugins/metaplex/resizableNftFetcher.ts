@@ -9,23 +9,19 @@ import {
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { getClientSolana } from '../../utils/clients';
-import { solanaTokenPid, tokenAccountStruct } from '../../utils/solana';
 import { getEditionPubkeyOfNft, getMetadataPubkey } from './helpers';
 import { getMultipleAccountsInfoSafe } from '../../utils/solana/getMultipleAccountsInfoSafe';
+import { getTokenAccountsByOwner } from '../../utils/solana/getTokenAccountsByOwner';
+import { ParsedAccount, TokenAccount } from '../../utils/solana';
 
-const resizeExpiration = 1745582400000;
+const resizeExpiration = 1755426940000;
 
-const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
+export const getResizableNfts = async (
+  tokenAccounts: ParsedAccount<TokenAccount>[],
+  cache: Cache
+) => {
   if (Date.now() > resizeExpiration) return [];
   const client = getClientSolana();
-
-  const asset = await client.getTokenAccountsByOwner(new PublicKey(owner), {
-    programId: new PublicKey(solanaTokenPid),
-  });
-
-  const tokenAccounts = asset.value
-    .map((account) => tokenAccountStruct.deserialize(account.account.data)[0])
-    .filter((tA) => !tA.amount.isZero());
 
   const metadataPubkeys: PublicKey[] = [];
   const editionPubkeys: PublicKey[] = [];
@@ -74,6 +70,11 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   });
 
   return elementRegistry.getElements(cache);
+};
+
+const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
+  const tokenAccounts = await getTokenAccountsByOwner(getClientSolana(), owner);
+  return getResizableNfts(tokenAccounts, cache);
 };
 
 const fetcher: Fetcher = {

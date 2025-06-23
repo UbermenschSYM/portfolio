@@ -8,6 +8,7 @@ import {
   TokenYield,
   UsdValue,
   formatTokenAddress,
+  fixUsdValue,
 } from '@sonarwatch/portfolio-core';
 
 export default function tokenPriceToAssetToken(
@@ -30,20 +31,25 @@ export default function tokenPriceToAssetToken(
   */
   let fPrice: UsdValue = null;
   let value: UsdValue = null;
+
+  const fAmount = tokenPrice
+    ? Number(amount.toFixed(tokenPrice.decimals))
+    : amount;
+
   if (tokenPrice?.price != null) {
     fPrice = tokenPrice.price;
-    value = fPrice * amount;
+    value = fPrice * fAmount;
   } else if (price != null) {
     fPrice = price;
-    value = fPrice * amount;
+    value = fPrice * fAmount;
   }
   return {
     type: PortfolioAssetType.token,
     networkId,
-    value,
+    value: fixUsdValue(value),
     data: {
       address: formatTokenAddress(address, networkId),
-      amount,
+      amount: fAmount,
       price: fPrice,
       yield: tokenYield?.yield,
     },

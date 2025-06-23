@@ -3,14 +3,8 @@ import BigNumber from 'bignumber.js';
 import BN from 'bn.js';
 import Decimal from 'decimal.js';
 
-import { PortfolioAssetCollectible } from '@sonarwatch/portfolio-core';
-import { positionsIdentifiers } from './constants';
-
-export function isAnOrcaPosition(nft: PortfolioAssetCollectible): boolean {
-  return positionsIdentifiers.some((identifier) =>
-    nft.name?.includes(identifier)
-  );
-}
+import { PublicKey } from '@solana/web3.js';
+import { whirlpoolProgram } from './constants';
 
 export function signedShiftRight(n0: BN, shiftBy: number, bitWidth: number) {
   const twoN0 = n0.toTwos(bitWidth).shrn(shiftBy);
@@ -341,4 +335,14 @@ export function sqrtPriceX64ToPrice(
   return fromX64Decimal(new Decimal(sqrtPriceX64.toString()))
     .pow(2)
     .mul(Decimal.pow(10, decimalsA - decimalsB));
+}
+
+export function getPositionAddress(
+  positionMint: PublicKey,
+  programId?: PublicKey
+): PublicKey {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from('position'), positionMint.toBuffer()],
+    programId || whirlpoolProgram
+  )[0];
 }

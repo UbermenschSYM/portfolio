@@ -1,8 +1,6 @@
-import {
-  PortfolioAssetCollectible,
-  PortfolioElement,
-} from '@sonarwatch/portfolio-core';
+import { PortfolioElement } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../Cache';
+import { ParsedAccount, TokenAccountWithMetadata } from '../../utils/solana';
 
 export type TokenData = {
   address: string;
@@ -46,9 +44,9 @@ export type Token = {
   };
 };
 
-export type NftFetcher = (
-  cache: Cache,
-  nfts: PortfolioAssetCollectible[]
+export type TokenFetcher = (
+  potentialTokens: ParsedAccount<TokenAccountWithMetadata>[],
+  cache: Cache
 ) => Promise<PortfolioElement[]>;
 
 export type LlamaPriceResponse = { coins: Record<string, LlamaPrice> };
