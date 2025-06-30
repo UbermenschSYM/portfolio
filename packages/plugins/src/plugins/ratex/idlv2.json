@@ -1,0 +1,4325 @@
+{
+  "address": "7Dprfa5tKDK6XQi9kMHyZSixc6RxEMoVwe7hZhVskDvh",
+  "metadata": {
+    "name": "ratex_contracts",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "accounts": [
+    {
+      "name": "AmmpoolsConfig",
+      "discriminator": [
+        231,
+        149,
+        203,
+        83,
+        71,
+        11,
+        230,
+        197
+      ]
+    },
+    {
+      "name": "EarnVault",
+      "discriminator": [
+        50,
+        118,
+        31,
+        24,
+        200,
+        163,
+        174,
+        156
+      ]
+    },
+    {
+      "name": "FeeTier",
+      "discriminator": [
+        56,
+        75,
+        159,
+        76,
+        142,
+        68,
+        190,
+        105
+      ]
+    },
+    {
+      "name": "Lp",
+      "discriminator": [
+        31,
+        47,
+        62,
+        188,
+        110,
+        128,
+        12,
+        82
+      ]
+    },
+    {
+      "name": "MarginMarket",
+      "discriminator": [
+        239,
+        74,
+        160,
+        96,
+        142,
+        137,
+        58,
+        112
+      ]
+    },
+    {
+      "name": "ObservationState",
+      "discriminator": [
+        122,
+        174,
+        197,
+        53,
+        129,
+        9,
+        165,
+        132
+      ]
+    },
+    {
+      "name": "Oracle",
+      "discriminator": [
+        139,
+        194,
+        131,
+        179,
+        140,
+        179,
+        229,
+        244
+      ]
+    },
+    {
+      "name": "State",
+      "discriminator": [
+        216,
+        146,
+        107,
+        94,
+        104,
+        75,
+        182,
+        177
+      ]
+    },
+    {
+      "name": "TickArray",
+      "discriminator": [
+        69,
+        97,
+        189,
+        190,
+        110,
+        7,
+        66,
+        187
+      ]
+    },
+    {
+      "name": "UnifiedPosition",
+      "discriminator": [
+        182,
+        114,
+        26,
+        146,
+        21,
+        76,
+        138,
+        109
+      ]
+    },
+    {
+      "name": "User",
+      "discriminator": [
+        159,
+        117,
+        95,
+        227,
+        239,
+        151,
+        58,
+        236
+      ]
+    },
+    {
+      "name": "UserStats",
+      "discriminator": [
+        176,
+        223,
+        136,
+        27,
+        122,
+        79,
+        32,
+        227
+      ]
+    },
+    {
+      "name": "YieldMarket",
+      "discriminator": [
+        140,
+        119,
+        210,
+        6,
+        237,
+        21,
+        244,
+        227
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Ammpool",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ammpools_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "liquidity",
+            "type": "u128"
+          },
+          {
+            "name": "sqrt_price",
+            "type": "u128"
+          },
+          {
+            "name": "protocol_fee_owed_a",
+            "type": "u64"
+          },
+          {
+            "name": "protocol_fee_owed_b",
+            "type": "u64"
+          },
+          {
+            "name": "token_mint_base",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_vault_base",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_growth_global_a",
+            "type": "u128"
+          },
+          {
+            "name": "token_mint_quote",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_vault_quote",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_growth_global_b",
+            "type": "u128"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u64",
+                32
+              ]
+            }
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u64",
+                17
+              ]
+            }
+          },
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_current_index",
+            "type": "i32"
+          },
+          {
+            "name": "observation_index",
+            "docs": [
+              "the most-recently updated index of the observations array"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "observation_update_duration",
+            "type": "u16"
+          },
+          {
+            "name": "tick_spacing",
+            "type": "u16"
+          },
+          {
+            "name": "tick_spacing_seed",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "fee_rate",
+            "type": "u16"
+          },
+          {
+            "name": "protocol_fee_rate",
+            "type": "u16"
+          },
+          {
+            "name": "ammpool_bump",
+            "type": {
+              "array": [
+                "u8",
+                1
+              ]
+            }
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "AmmpoolsConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fee_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "collect_protocol_fees_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_emissions_super_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "default_protocol_fee_rate",
+            "type": "u16"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                30
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CancelOrderRecord",
+      "docs": [
+        "cancel_yield_order event"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "order_id",
+            "docs": [
+              "The id for the order. Each users has their own order id space"
+            ],
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClaimYieldRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin_index",
+            "docs": [
+              "margin token index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "amount",
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollectEarnProtocolFeeRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "earn_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollectFeesRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_a",
+            "type": "u64"
+          },
+          {
+            "name": "fee_b",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          },
+          {
+            "name": "tick_lower",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "docs": [
+              "the upper tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "rate_lower",
+            "docs": [
+              "the lower rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rate_upper",
+            "docs": [
+              "the upper rate"
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollectLpYieldFeeRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "lp_margin_market_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollectProtocolFeesRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "yield_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_a",
+            "type": "u64"
+          },
+          {
+            "name": "fee_b",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollectTraderYieldFeeRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin_market_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DecreaseLiquidityEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_array_lower",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_array_upper",
+            "type": "pubkey"
+          },
+          {
+            "name": "liquidity_amount",
+            "type": "u128"
+          },
+          {
+            "name": "token_a",
+            "type": "u64"
+          },
+          {
+            "name": "token_b",
+            "type": "u64"
+          },
+          {
+            "name": "tick_lower_index",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper_index",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeleteLpRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "lp_authority",
+            "docs": [
+              "owner of subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "lp",
+            "docs": [
+              "subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "subaccount id"
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeleteTickArrayEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_array",
+            "type": "pubkey"
+          },
+          {
+            "name": "start_tick_index",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeleteUserOrdersRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "docs": [
+              "owner of subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "docs": [
+              "subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "subaccount id"
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeleteUserRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "docs": [
+              "owner of subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "docs": [
+              "subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "subaccount id"
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositDirection",
+      "docs": [
+        "deposit/withdraw event"
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Deposit"
+          },
+          {
+            "name": "Withdraw"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DepositRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "direction",
+            "docs": [
+              "deposit/withdraw"
+            ],
+            "type": {
+              "defined": {
+                "name": "DepositDirection"
+              }
+            }
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "margin token index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "deposit_record_id",
+            "docs": [
+              "record id, Each users has their own order id space"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "the deposited/withdrawn amount"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "docs": [
+              "total balance"
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EarnDirection",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Invest"
+          },
+          {
+            "name": "Redeem"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EarnRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "earn_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "direction",
+            "type": {
+              "defined": {
+                "name": "EarnDirection"
+              }
+            }
+          },
+          {
+            "name": "base_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_filled",
+            "docs": [
+              "amount of traded vt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "docs": [
+              "amount of held yt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "docs": [
+              "amount of held vt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "pt_amount",
+            "type": "u64"
+          },
+          {
+            "name": "pt_amount_held",
+            "type": "u64"
+          },
+          {
+            "name": "margin_amount",
+            "type": "u64"
+          },
+          {
+            "name": "fee_amount",
+            "type": "u64"
+          },
+          {
+            "name": "rate",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EarnVault",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pt_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pt_total_supply",
+            "type": "u64"
+          },
+          {
+            "name": "margin_position",
+            "docs": [
+              "The user's collateral"
+            ],
+            "type": {
+              "defined": {
+                "name": "MarginPosition"
+              }
+            }
+          },
+          {
+            "name": "yield_position",
+            "type": {
+              "defined": {
+                "name": "YieldPosition"
+              }
+            }
+          },
+          {
+            "name": "protocol_fee",
+            "type": "u64"
+          },
+          {
+            "name": "last_active_slot",
+            "docs": [
+              "The last slot a user was active. Used to"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "user_ratio",
+            "docs": [
+              "user's yield share"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "idle",
+            "docs": [
+              "User is idle if they haven't interacted",
+              "Off-chain keeper bots can ignore users t"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          },
+          {
+            "name": "net_quote_amount_realized",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateAddSocialLossRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lp",
+            "type": "pubkey"
+          },
+          {
+            "name": "debt_covered",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateBeginRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "keeper",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch_start_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "implied_rate",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateChangePriceRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sqrt_price_new",
+            "type": "u128"
+          },
+          {
+            "name": "epoch_start_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "ttm",
+            "type": "i64"
+          },
+          {
+            "name": "yield_market",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateEndRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch_update_end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "total_quote_asset_amount",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateExpiryRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateLpRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "direction",
+            "type": {
+              "defined": {
+                "name": "LPDirection"
+              }
+            }
+          },
+          {
+            "name": "delta_base_asset_amount",
+            "type": "i64"
+          },
+          {
+            "name": "delta_quote_asset_amount",
+            "type": "i64"
+          },
+          {
+            "name": "tick_lower",
+            "docs": [
+              "the lower tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "docs": [
+              "the upper tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "rate_lower",
+            "docs": [
+              "the lower rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rate_upper",
+            "docs": [
+              "the upper rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "liquidity_amount",
+            "docs": [
+              "liquidity amount"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "reserve_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "reserve_quote_amount",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EpochUpdateStatus",
+      "repr": {
+        "kind": "rust"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Begin"
+          },
+          {
+            "name": "Expiry"
+          },
+          {
+            "name": "ExpiryApply"
+          },
+          {
+            "name": "Update"
+          },
+          {
+            "name": "End"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeeTier",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ammpools_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_spacing",
+            "type": "u16"
+          },
+          {
+            "name": "default_fee_rate",
+            "type": "u16"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FillOrderRecord",
+      "docs": [
+        "fill_yield_order event"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "order_id",
+            "docs": [
+              "The id for the order. Each users has their own order id space"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "filler",
+            "docs": [
+              "The keeper"
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "market index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_filled",
+            "docs": [
+              "amount of traded yt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_filled",
+            "docs": [
+              "amount of traded vt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "docs": [
+              "amount of held yt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "docs": [
+              "amount of held vt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "trade_price",
+            "docs": [
+              "the average trading price in quote token"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "fee",
+            "docs": [
+              "transaction fees"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "rate",
+            "docs": [
+              "current oracle rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "realized_pnl",
+            "docs": [
+              "realized pnl"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "order_is_close",
+            "docs": [
+              "is close flag in order params"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "total_balance",
+            "docs": [
+              "user margin balance"
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IncreaseLiquidityEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_array_lower",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_array_upper",
+            "type": "pubkey"
+          },
+          {
+            "name": "liquidity_amount",
+            "type": "u128"
+          },
+          {
+            "name": "token_a",
+            "type": "u64"
+          },
+          {
+            "name": "token_b",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializeConfigEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fee_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "collect_protocol_fees_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_emissions_super_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "default_protocol_fee_rate",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializeFeeTierEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fee_tier",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_spacing",
+            "type": "u16"
+          },
+          {
+            "name": "default_fee_rate",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializeLpEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "yield_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializeMarginMarketRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "margin_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin_market_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin_market_vault",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializePositionEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "yield_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "lower_rate",
+            "type": "u64"
+          },
+          {
+            "name": "upper_rate",
+            "type": "u64"
+          },
+          {
+            "name": "lower_tick_index",
+            "type": "i32"
+          },
+          {
+            "name": "upper_tick_index",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializeTickArrayEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "yield_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "start_tick_index",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitializeYieldMarketRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "lp_margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "order_step_size",
+            "type": "u64"
+          },
+          {
+            "name": "min_order_size",
+            "type": "u64"
+          },
+          {
+            "name": "min_liquidation_size",
+            "type": "u64"
+          },
+          {
+            "name": "start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "expire_ts",
+            "type": "i64"
+          },
+          {
+            "name": "active_ratio_coef",
+            "type": "u64"
+          },
+          {
+            "name": "min_lp_amount",
+            "type": "u64"
+          },
+          {
+            "name": "default_fee_rate",
+            "type": "u16"
+          },
+          {
+            "name": "tick_spacing",
+            "type": "u16"
+          },
+          {
+            "name": "initial_sqrt_price",
+            "type": "u128"
+          },
+          {
+            "name": "yield_market",
+            "docs": [
+              "yield_market"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_asset_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "base_asset_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_asset_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "base_asset_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "observation_state",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InsuranceLiquidationRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "market index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_filled",
+            "docs": [
+              "amount of traded yt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_filled",
+            "docs": [
+              "amount of traded vt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "docs": [
+              "amount of held yt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "docs": [
+              "amount of held vt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "trade_price",
+            "docs": [
+              "the average trading price in quote token"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "realized_pnl",
+            "docs": [
+              "realized pnl"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "docs": [
+              "margin balance"
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InsuranceTransferPositionRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "margin_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "type": "i64"
+          },
+          {
+            "name": "rate",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LPDirection",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "AddLiquidity"
+          },
+          {
+            "name": "RemoveLiquidity"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LPRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "direction",
+            "docs": [
+              "add/remove liquidity"
+            ],
+            "type": {
+              "defined": {
+                "name": "LPDirection"
+              }
+            }
+          },
+          {
+            "name": "margin_index",
+            "docs": [
+              "the margin index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "the yield market index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "delta_base_asset_amount",
+            "docs": [
+              "the change to amm pool, positive for adding liquidity, negative for removing liquidity"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "delta_quote_asset_amount",
+            "type": "i64"
+          },
+          {
+            "name": "tick_lower",
+            "docs": [
+              "the lower tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "docs": [
+              "the upper tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "rate_lower",
+            "docs": [
+              "the lower rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rate_upper",
+            "docs": [
+              "the upper rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "margin_amount",
+            "docs": [
+              "the deposited amount of margin mint"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "minted_quote_amount",
+            "docs": [
+              "minted/burned quote asset amount"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "liquidity_amount",
+            "docs": [
+              "liquidity amount"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "reserve_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "reserve_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "settled_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "settled_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "total_quote_asset_amount",
+            "docs": [
+              "total_minted_quote_amount"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_margin_amount",
+            "docs": [
+              "the total deposited amount of the lp mint;"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "is_active",
+            "type": "bool"
+          },
+          {
+            "name": "social_loss_base_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "social_loss_quote_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "last_rate",
+            "type": "u64"
+          },
+          {
+            "name": "last_liquidity",
+            "type": "u128"
+          },
+          {
+            "name": "last_ratio",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LiquidationRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "market index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_filled",
+            "docs": [
+              "amount of traded yt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_filled",
+            "docs": [
+              "amount of traded vt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "docs": [
+              "amount of held yt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "docs": [
+              "amount of held vt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "trade_price",
+            "docs": [
+              "the average trading price in quote token"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "fee",
+            "docs": [
+              "transaction fees"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "rate",
+            "docs": [
+              "current oracle rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "realized_pnl",
+            "docs": [
+              "realized pnl"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "docs": [
+              "margin balance"
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Lp",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "The owner/authority of the account"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "ammpool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "last_rate",
+            "type": "u64"
+          },
+          {
+            "name": "last_liquidity",
+            "docs": [
+              "The user's liquidity"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "last_ratio",
+            "type": "u64"
+          },
+          {
+            "name": "last_fee_growth_global_a",
+            "type": "u128"
+          },
+          {
+            "name": "fee_owed_a",
+            "type": "u64"
+          },
+          {
+            "name": "last_fee_growth_global_b",
+            "type": "u128"
+          },
+          {
+            "name": "fee_owed_b",
+            "type": "u64"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                48
+              ]
+            }
+          },
+          {
+            "name": "reserve_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "reserve_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "last_active_slot",
+            "docs": [
+              "The last slot a user was active. Used to determine if a user is idle"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "The sub account id for this user"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "idle",
+            "docs": [
+              "User is idle if they haven't interacted with the protocol in 1 week and they have no orders, yield positions or borrows",
+              "Off-chain keeper bots can ignore users that are idle"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u8",
+                72
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "LpRemoveMaxRatioRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ratio",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LpUpdateRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "last_rate",
+            "type": "u64"
+          },
+          {
+            "name": "last_liquidity",
+            "type": "u128"
+          },
+          {
+            "name": "last_ratio",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarginMarket",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pubkey",
+            "docs": [
+              "The address of the margin market. It is a pda of the market index"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "docs": [
+              "The token mint of the margin"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "docs": [
+              "The vault used to store the market's deposits"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "docs": [
+              "The encoded display name for the market e.g. SOL"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "deposit_balance",
+            "docs": [
+              "The sum of the scaled balances for deposits across users and pool balances",
+              "To convert to the deposit token amount, multiply by the cumulative deposit interest",
+              "precision: SPOT_BALANCE_PRECISION"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "next_deposit_record_id",
+            "docs": [
+              "Every deposit has a deposit record id. This is the next id to use"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "flash_loan_amount",
+            "docs": [
+              "For swaps, the amount of token loaned out in the begin_swap ix",
+              "precision: token mint precision"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "flash_loan_initial_token_amount",
+            "docs": [
+              "For swaps, the amount in the users token account in the begin_swap ix",
+              "Used to calculate how much of the token left the system in end_swap ix",
+              "precision: token mint precision"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "decimals",
+            "docs": [
+              "The market's token mint's decimals. To from decimals to a precision, 10^decimals"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "MarketStatus"
+              }
+            }
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarginPosition",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "balance",
+            "docs": [
+              "precision: token mint precision"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "The market index of the corresponding spot market"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "decimals",
+            "type": "u32"
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarginType",
+      "repr": {
+        "kind": "rust"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "NonYieldBearing"
+          },
+          {
+            "name": "YieldBearing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarginValue",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "margin_asset_value",
+            "type": "i64"
+          },
+          {
+            "name": "margin_liability_value",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketStatus",
+      "repr": {
+        "kind": "rust"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Initialized"
+          },
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Paused"
+          },
+          {
+            "name": "ReduceOnly"
+          },
+          {
+            "name": "Updating"
+          },
+          {
+            "name": "Expired"
+          },
+          {
+            "name": "Settlement"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketType",
+      "repr": {
+        "kind": "rust"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Perp"
+          },
+          {
+            "name": "Spot"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NewEarnVaultRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "pt_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "earn_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "user_ratio",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NewLpRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "lp_authority",
+            "docs": [
+              "owner of subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "lp",
+            "docs": [
+              "subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "subaccount id"
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NewUserOrdersRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "docs": [
+              "owner of subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "docs": [
+              "subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "subaccount id"
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NewUserRecord",
+      "docs": [
+        "user init event"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "docs": [
+              "unix_timestamp of action"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "docs": [
+              "owner of subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "docs": [
+              "subaccount"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "subaccount id"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "is_isolated",
+            "docs": [
+              "is_isolated"
+            ],
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Observation",
+      "docs": [
+        "The element of observations in ObservationState"
+      ],
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "rust",
+        "packed": true
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "block_timestamp",
+            "docs": [
+              "The block timestamp of the observation"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "sqrt_price_x64",
+            "docs": [
+              "the price of the observation timestamp, Q64.64"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "cumulative_time_price_x64",
+            "docs": [
+              "the cumulative of price during the duration time, Q64.64"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "padding",
+            "docs": [
+              "padding for feature update"
+            ],
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ObservationState",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "rust",
+        "packed": true
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "initialized",
+            "docs": [
+              "Whether the ObservationState is initialized"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "observations",
+            "docs": [
+              "observation array"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Observation"
+                  }
+                },
+                1000
+              ]
+            }
+          },
+          {
+            "name": "padding",
+            "docs": [
+              "padding for feature update"
+            ],
+            "type": {
+              "array": [
+                "u128",
+                5
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Oracle",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "last_rate",
+            "type": "u64"
+          },
+          {
+            "name": "rate",
+            "type": "u64"
+          },
+          {
+            "name": "market_rate",
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "decimals",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "epoch_start_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "last_epoch_start_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Order",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "slot",
+            "docs": [
+              "The slot the order was placed"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "price_limit",
+            "docs": [
+              "The limit price for the order (can be 0 for market orders)",
+              "For orders with an auction, this price isn't used until the auction is complete",
+              "precision: PRICE_PRECISION"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "base_asset_amount",
+            "docs": [
+              "The size of the order",
+              "precision for yields: BASE_PRECISION"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "base_asset_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "quote_asset_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "expire_ts",
+            "docs": [
+              "The time when the order will expire"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "order_index",
+            "docs": [
+              "The id for the order. Each users has their own order id space"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "order_id",
+            "type": "u32"
+          },
+          {
+            "name": "isolated_margin_amount",
+            "type": "u64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "status",
+            "docs": [
+              "Whether the order is open or unused"
+            ],
+            "type": {
+              "defined": {
+                "name": "OrderStatus"
+              }
+            }
+          },
+          {
+            "name": "order_type",
+            "docs": [
+              "The type of order"
+            ],
+            "type": {
+              "defined": {
+                "name": "OrderType"
+              }
+            }
+          },
+          {
+            "name": "is_close",
+            "type": "bool"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                1
+              ]
+            }
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrderParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "base_asset_amount",
+            "type": "i64"
+          },
+          {
+            "name": "price_limit",
+            "type": "u128"
+          },
+          {
+            "name": "expire_ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "order_type",
+            "type": {
+              "defined": {
+                "name": "OrderType"
+              }
+            }
+          },
+          {
+            "name": "isolated_margin_amount",
+            "type": "u64"
+          },
+          {
+            "name": "is_close",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrderRecord",
+      "docs": [
+        "place_yield_order event"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "order",
+            "docs": [
+              "order struct"
+            ],
+            "type": {
+              "defined": {
+                "name": "Order"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrderStatus",
+      "repr": {
+        "kind": "rust"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Init"
+          },
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Filled"
+          },
+          {
+            "name": "Canceled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OrderType",
+      "repr": {
+        "kind": "rust"
+      },
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Market"
+          },
+          {
+            "name": "Limit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PositionValue",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "position_asset_value",
+            "type": "i64"
+          },
+          {
+            "name": "position_liability_value",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SettleUserRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "market index"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_filled",
+            "docs": [
+              "amount of traded yt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_filled",
+            "docs": [
+              "amount of traded vt"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "docs": [
+              "amount of held yt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "docs": [
+              "amount of held vt after trade"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "rate",
+            "docs": [
+              "current oracle rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "realized_pnl",
+            "docs": [
+              "realized pnl"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "docs": [
+              "margin balance"
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SocialLossChangeRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "margin_filled",
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SocialLossTransferPositionRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "margin_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "State",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "number_of_authorities",
+            "type": "u64"
+          },
+          {
+            "name": "number_of_sub_accounts",
+            "type": "u64"
+          },
+          {
+            "name": "collateral_ratio_initial",
+            "type": "i64"
+          },
+          {
+            "name": "collateral_ratio_maintenance",
+            "type": "i64"
+          },
+          {
+            "name": "collateral_ratio_initial_pre_expiry",
+            "type": "i64"
+          },
+          {
+            "name": "number_of_yield_markets",
+            "type": "u32"
+          },
+          {
+            "name": "number_of_margin_markets",
+            "type": "u32"
+          },
+          {
+            "name": "signer_nonce",
+            "type": "u8"
+          },
+          {
+            "name": "twap_duration",
+            "type": "u32"
+          },
+          {
+            "name": "margin_index_start",
+            "type": "u32"
+          },
+          {
+            "name": "market_index_start",
+            "type": "u32"
+          },
+          {
+            "name": "keepers",
+            "type": {
+              "array": [
+                "pubkey",
+                20
+              ]
+            }
+          },
+          {
+            "name": "keeper_fee_per_tx",
+            "type": "u64"
+          },
+          {
+            "name": "keeper_fee",
+            "type": "u64"
+          },
+          {
+            "name": "padding0",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "SwapEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "yield_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount_a",
+            "type": "i64"
+          },
+          {
+            "name": "amount_b",
+            "type": "i64"
+          },
+          {
+            "name": "a_to_b",
+            "type": "bool"
+          },
+          {
+            "name": "sqrt_price_x64",
+            "type": "u128"
+          },
+          {
+            "name": "tick_current_index",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SwapResult",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount_base_swap",
+            "type": "u64"
+          },
+          {
+            "name": "amount_quote_swap",
+            "type": "u64"
+          },
+          {
+            "name": "sqrt_price_x64",
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tick",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "rust",
+        "packed": true
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "liquidity_net",
+            "type": "i128"
+          },
+          {
+            "name": "liquidity_gross",
+            "type": "u128"
+          },
+          {
+            "name": "fee_growth_outside_a",
+            "type": "u128"
+          },
+          {
+            "name": "fee_growth_outside_b",
+            "type": "u128"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u16",
+                24
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TickArray",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "rust",
+        "packed": true
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "start_tick_index",
+            "type": "i32"
+          },
+          {
+            "name": "ticks",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Tick"
+                  }
+                },
+                88
+              ]
+            }
+          },
+          {
+            "name": "ammpool",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TransferLpRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "direction",
+            "type": {
+              "defined": {
+                "name": "LPDirection"
+              }
+            }
+          },
+          {
+            "name": "delta_base_asset_amount",
+            "type": "i64"
+          },
+          {
+            "name": "delta_quote_asset_amount",
+            "type": "i64"
+          },
+          {
+            "name": "tick_lower",
+            "docs": [
+              "the lower tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "docs": [
+              "the upper tick"
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "rate_lower",
+            "docs": [
+              "the lower rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rate_upper",
+            "docs": [
+              "the upper rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "liquidity_amount",
+            "docs": [
+              "liquidity amount"
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "reserve_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "reserve_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "is_active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TransferPositionRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "user_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "base_amount_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "margin_transfered",
+            "type": "i64"
+          },
+          {
+            "name": "base_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "quote_amount_held",
+            "type": "i64"
+          },
+          {
+            "name": "total_balance",
+            "type": "i64"
+          },
+          {
+            "name": "trade_price",
+            "type": "i64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "rate",
+            "type": "u64"
+          },
+          {
+            "name": "realized_pnl",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UnifiedPosition",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ammpool",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_lower_index",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper_index",
+            "type": "i32"
+          },
+          {
+            "name": "lower_rate",
+            "type": "u64"
+          },
+          {
+            "name": "upper_rate",
+            "type": "u64"
+          },
+          {
+            "name": "ratio",
+            "type": "u64"
+          },
+          {
+            "name": "settled_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "settled_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "UnifiedPositionSettledUpdateRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "settled_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "settled_quote_amount",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UnifiedPositionUpdateRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tick_lower_index",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper_index",
+            "type": "i32"
+          },
+          {
+            "name": "lower_rate",
+            "type": "u64"
+          },
+          {
+            "name": "upper_rate",
+            "type": "u64"
+          },
+          {
+            "name": "ratio",
+            "type": "u64"
+          },
+          {
+            "name": "settled_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "settled_quote_amount",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UpdateOracleRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "rate",
+            "type": "u64"
+          },
+          {
+            "name": "market_rate",
+            "type": "u64"
+          },
+          {
+            "name": "last_rate",
+            "type": "u64"
+          },
+          {
+            "name": "epoch_start_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "last_epoch_start_timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "The owner/authority of the account"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "margin_positions",
+            "docs": [
+              "The user's collateral"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "MarginPosition"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "orders",
+            "docs": [
+              "The user's liquidity"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Order"
+                  }
+                },
+                32
+              ]
+            }
+          },
+          {
+            "name": "yield_positions",
+            "docs": [
+              "The user's yield positions"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "YieldPosition"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "last_active_slot",
+            "docs": [
+              "The last slot a user was active. Used to determine if a user is idle"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "last_order_id",
+            "type": "u32"
+          },
+          {
+            "name": "sub_account_id",
+            "docs": [
+              "The sub account id for this user"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "idle",
+            "docs": [
+              "User is idle if they haven't interacted with the protocol in 1 week and they have no orders, yield positions or borrows",
+              "Off-chain keeper bots can ignore users that are idle"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "padding2",
+            "docs": [
+              "Whether or not the subaccount has been liquidated"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "is_isolated",
+            "docs": [
+              "isolated / cross margin flag"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "is_expiry_on",
+            "type": "bool"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "UserStats",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "The authority for all of a users sub accounts"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "referrer",
+            "docs": [
+              "The address that referred this user"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "number_of_sub_accounts",
+            "docs": [
+              "The current number of sub accounts"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "number_of_sub_accounts_created",
+            "docs": [
+              "The number of sub accounts created. Can be greater than the number of sub accounts if user",
+              "has deleted sub accountsget_margin_position_index"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                52
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultSwapRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "in_margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "out_margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "amount_in",
+            "type": "u64"
+          },
+          {
+            "name": "amount_out",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultTransferRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "lp_margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "other_margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "from_lp_amount",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "YieldMarket",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pubkey",
+            "docs": [
+              "The yield market's address. It is a pda of the market index"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle",
+            "docs": [
+              "the quote asset oracle"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "docs": [
+              "Encoded display name for the yield market e.g. MSOL-2406"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "quote_asset_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "base_asset_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": {
+              "defined": {
+                "name": "Ammpool"
+              }
+            }
+          },
+          {
+            "name": "start_ts",
+            "docs": [
+              "start time"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "expire_ts",
+            "docs": [
+              "expiration time"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "order_step_size",
+            "type": "u64"
+          },
+          {
+            "name": "min_order_size",
+            "type": "u64"
+          },
+          {
+            "name": "min_lp_amount",
+            "type": "u64"
+          },
+          {
+            "name": "min_liquidation_size",
+            "type": "u64"
+          },
+          {
+            "name": "market_index",
+            "type": "u32"
+          },
+          {
+            "name": "margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "lp_margin_index",
+            "type": "u32"
+          },
+          {
+            "name": "margin_type",
+            "type": {
+              "defined": {
+                "name": "MarginType"
+              }
+            }
+          },
+          {
+            "name": "lp_margin_type",
+            "type": {
+              "defined": {
+                "name": "MarginType"
+              }
+            }
+          },
+          {
+            "name": "margin_decimals",
+            "type": "u8"
+          },
+          {
+            "name": "lp_margin_decimals",
+            "type": "u8"
+          },
+          {
+            "name": "collateral_ratio_initial",
+            "type": "i64"
+          },
+          {
+            "name": "collateral_ratio_initial_pre_expiry",
+            "type": "i64"
+          },
+          {
+            "name": "collateral_ratio_maintenance",
+            "type": "i64"
+          },
+          {
+            "name": "active_ratio_coef",
+            "type": "u64"
+          },
+          {
+            "name": "max_open_interest",
+            "docs": [
+              "the max open interest"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "open_interest",
+            "docs": [
+              "current open interest"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "number_of_active_users",
+            "type": "u64"
+          },
+          {
+            "name": "number_of_active_lps",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "MarketStatus"
+              }
+            }
+          },
+          {
+            "name": "market_type",
+            "type": {
+              "defined": {
+                "name": "MarketType"
+              }
+            }
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          },
+          {
+            "name": "net_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "net_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "last_rate",
+            "type": "u64"
+          },
+          {
+            "name": "total_quote_asset_amount",
+            "docs": [
+              "lp stats",
+              "the quote asset amount minted by lps"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_margin_amount",
+            "docs": [
+              "the total deposited amount of the lp mint;"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "net_quote_amount_realized",
+            "docs": [
+              "net realized quote of all traders"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "social_loss_margin_position",
+            "type": {
+              "defined": {
+                "name": "MarginPosition"
+              }
+            }
+          },
+          {
+            "name": "social_loss_yield_position",
+            "type": {
+              "defined": {
+                "name": "YieldPosition"
+              }
+            }
+          },
+          {
+            "name": "tick_lower_index",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper_index",
+            "type": "i32"
+          },
+          {
+            "name": "insurance_margin_position",
+            "docs": [
+              "insurance"
+            ],
+            "type": {
+              "defined": {
+                "name": "MarginPosition"
+              }
+            }
+          },
+          {
+            "name": "insurance_yield_position",
+            "type": {
+              "defined": {
+                "name": "YieldPosition"
+              }
+            }
+          },
+          {
+            "name": "keeper_fee",
+            "docs": [
+              "epoch update"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "lp_position_processed",
+            "type": "u64"
+          },
+          {
+            "name": "implied_rate",
+            "type": "u64"
+          },
+          {
+            "name": "lp_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "lp_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "number_of_processed_users",
+            "type": "u64"
+          },
+          {
+            "name": "expire_update_ts",
+            "docs": [
+              "epoch update expire"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "expire_total_debt",
+            "type": "i64"
+          },
+          {
+            "name": "expire_total_margin",
+            "type": "i64"
+          },
+          {
+            "name": "expire_total_pos_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "expire_total_debt_covered",
+            "type": "i64"
+          },
+          {
+            "name": "effective_reserve_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "liq_fee_rate",
+            "type": "i64"
+          },
+          {
+            "name": "protocol_fee",
+            "type": "i64"
+          },
+          {
+            "name": "epoch_update_status",
+            "type": {
+              "defined": {
+                "name": "EpochUpdateStatus"
+              }
+            }
+          },
+          {
+            "name": "padding3",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          },
+          {
+            "name": "earn_net_quote_amount_realized",
+            "type": "i64"
+          },
+          {
+            "name": "total_sloss_quote_quota",
+            "type": "i64"
+          },
+          {
+            "name": "epoch_update_end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "total_reserve_quote_amount",
+            "type": "i64"
+          },
+          {
+            "name": "sloss_base_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "sloss_quote_amount_filled",
+            "type": "i64"
+          },
+          {
+            "name": "lower_rate_bound",
+            "type": "u64"
+          },
+          {
+            "name": "upper_rate_bound",
+            "type": "u64"
+          },
+          {
+            "name": "sqrt_price_lower_bound",
+            "type": "u128"
+          },
+          {
+            "name": "sqrt_price_upper_bound",
+            "type": "u128"
+          },
+          {
+            "name": "bound_percentage",
+            "type": "u64"
+          },
+          {
+            "name": "epoch_price_gap_x64",
+            "type": "u128"
+          },
+          {
+            "name": "total_reserve_base_amount",
+            "type": "i64"
+          },
+          {
+            "name": "protocol_trader_fee",
+            "type": {
+              "defined": {
+                "name": "YieldPosition"
+              }
+            }
+          },
+          {
+            "name": "protocol_lp_fee",
+            "type": {
+              "defined": {
+                "name": "YieldPosition"
+              }
+            }
+          },
+          {
+            "name": "unified_position_processed",
+            "type": "bool"
+          },
+          {
+            "name": "padding4",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          },
+          {
+            "name": "padding5",
+            "type": {
+              "array": [
+                "u8",
+                90
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "YieldPosition",
+      "serialization": "bytemuckunsafe",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "base_asset_amount",
+            "docs": [
+              "the size of the users yield position",
+              "precision: BASE_PRECISION"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "quote_asset_amount",
+            "docs": [
+              "Used to calculate the users pnl. Upon entry, is equal to base_asset_amount * avg entry price - fees",
+              "Updated when the user open/closes position or settles pnl. Includes fees/funding",
+              "precision: QUOTE_PRECISION"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "last_rate",
+            "docs": [
+              "last cumlative rate"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "market_index",
+            "docs": [
+              "The market index for the yield market"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "padding1",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
+          },
+          {
+            "name": "padding2",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

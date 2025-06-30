@@ -70,7 +70,11 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     const element = elementRegistry.addElementMultiple({
       label: 'Deposit',
       platformId,
-      name,
+      name: `${name}${
+        vaultInfo.apy90d
+          ? ` ${new BigNumber(vaultInfo.apy90d).shiftedBy(2).toFixed(2)}%`
+          : ''
+      }`,
       link:
         link ?? `https://app.drift.trade/vaults/${vaultInfo.pubkey.toString()}`,
       sourceRefs: [
