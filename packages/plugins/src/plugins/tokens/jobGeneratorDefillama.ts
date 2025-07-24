@@ -24,12 +24,11 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
   const llamaNetworkId = llamaIdByNetworkId[networkId];
 
   const executor = async (cache: Cache) => {
-    const tokenListResponse: AxiosResponse<UniTokenList> | null =
-      await axios.get(network.tokenListUrl);
+    const {
+      data: { tokens: uniTokens = [] },
+    } = await axios.get<UniTokenList>(network.tokenListUrl);
 
-    if (!tokenListResponse) return;
-
-    const uniTokens = tokenListResponse.data.tokens;
+    if (!uniTokens.length) return;
 
     const missingPriceTokens: UniTokenInfo[] = [];
     while (uniTokens.length !== 0) {
@@ -74,11 +73,16 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
       }
 
       await cache.setTokenPriceSources(priceSources);
+      //  Free RAM
+      priceSources.length = 0;
+      currTokensDate.length = 0;
+      currentTokenDataMap.clear();
     }
 
     if (missingPriceTokens.length > 0) {
       const tokensData = getTokensData({ tokens: missingPriceTokens });
-      tokenListResponse.data.tokens = []; // Free some RAM
+      missingPriceTokens.length = 0;
+      uniTokens.length = 0; // Free some moar RAM
       const sources = await getCoingeckoSources(networkId, tokensData);
       await cache.setTokenPriceSources(sources);
     }

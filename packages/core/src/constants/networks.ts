@@ -46,7 +46,7 @@ export const bitcoinNetwork: Network = {
   geckoId: 'bitcoin',
   llamaId: 'Bitcoin',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.bitcoin.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.bitcoin.tokenlist.json',
 };
 export const ethereumNetwork: Network = {
   id: NetworkId.ethereum,
@@ -69,7 +69,7 @@ export const ethereumNetwork: Network = {
   geckoId: 'ethereum',
   llamaId: 'Ethereum',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.ethereum.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.ethereum.tokenlist.json',
 };
 export const avalancheNetwork: Network = {
   id: NetworkId.avalanche,
@@ -92,7 +92,7 @@ export const avalancheNetwork: Network = {
   geckoId: 'avalanche',
   llamaId: 'Avalanche',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.avalanche.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.avalanche.tokenlist.json',
 };
 export const polygonNetwork: Network = {
   id: NetworkId.polygon,
@@ -115,7 +115,7 @@ export const polygonNetwork: Network = {
   geckoId: 'polygon-pos',
   llamaId: 'Polygon',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.polygon.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.polygon.tokenlist.json',
 };
 export const solanaNetwork: Network = {
   id: NetworkId.solana,
@@ -134,7 +134,7 @@ export const solanaNetwork: Network = {
   geckoId: 'solana',
   llamaId: 'Solana',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.solana.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.solana.tokenlist.json',
 };
 export const aptosNetwork: Network = {
   id: NetworkId.aptos,
@@ -153,7 +153,7 @@ export const aptosNetwork: Network = {
   geckoId: 'aptos',
   llamaId: 'Aptos',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.aptos.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.aptos.tokenlist.json',
 };
 export const suiNetwork: Network = {
   id: NetworkId.sui,
@@ -172,7 +172,7 @@ export const suiNetwork: Network = {
   geckoId: 'sui',
   llamaId: 'Sui',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.sui.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.sui.tokenlist.json',
 };
 
 export const seiNetwork: Network = {
@@ -192,7 +192,7 @@ export const seiNetwork: Network = {
   geckoId: 'sei',
   llamaId: 'Sei',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.sei.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.sei.tokenlist.json',
 };
 
 export const bnbNetwork: Network = {
@@ -216,7 +216,7 @@ export const bnbNetwork: Network = {
   geckoId: 'binance-smart-chain',
   llamaId: 'BSC',
   tokenListUrl:
-    'https://github.com/sonarwatch/token-lists/releases/latest/download/sonarwatch.bnb.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.bnb.tokenlist.json',
 };
 
 export const fraxtalNetwork: Network = {
@@ -262,7 +262,8 @@ export const baseNetwork: Network = {
   isLive: true,
   geckoId: 'base',
   llamaId: 'Base',
-  tokenListUrl: '',
+  tokenListUrl:
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.base.tokenlist.json',
 };
 
 export const arbitrumNetwork: Network = {
@@ -284,7 +285,8 @@ export const arbitrumNetwork: Network = {
   isLive: true,
   geckoId: 'arbitrum',
   llamaId: 'Arbitrum',
-  tokenListUrl: '',
+  tokenListUrl:
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.arbitrum.tokenlist.json',
 };
 
 export const optimismNetwork: Network = {
