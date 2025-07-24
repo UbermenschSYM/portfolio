@@ -33,17 +33,19 @@ export const jobs: Job[] = [
   // jobGenerator(NetworkId.fraxtal),
 
   // using defillama and fallback to coingecko
-  jobGeneratorDefillama(NetworkId.bitcoin),
   jobGeneratorDefillama(NetworkId.aptos),
-  jobGeneratorDefillama(NetworkId.solana),
-  jobGeneratorDefillama(NetworkId.ethereum),
+  jobGeneratorDefillama(NetworkId.arbitrum),
   jobGeneratorDefillama(NetworkId.avalanche),
-  jobGeneratorDefillama(NetworkId.polygon),
-  jobGeneratorDefillama(NetworkId.sui),
-  jobGeneratorDefillama(NetworkId.sei),
+  jobGeneratorDefillama(NetworkId.base),
+  jobGeneratorDefillama(NetworkId.bitcoin),
   jobGeneratorDefillama(NetworkId.bnb),
+  jobGeneratorDefillama(NetworkId.ethereum),
   jobGeneratorDefillama(NetworkId.fraxtal),
   jobGeneratorDefillama(NetworkId.hyperevm),
+  jobGeneratorDefillama(NetworkId.polygon),
+  jobGeneratorDefillama(NetworkId.sei),
+  jobGeneratorDefillama(NetworkId.solana),
+  jobGeneratorDefillama(NetworkId.sui),
   ...networksAsArray.map((network) => getTokenListsJob(network.id)),
 ];
 
