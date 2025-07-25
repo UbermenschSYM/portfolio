@@ -1,22 +1,24 @@
 import { PublicKey } from '@solana/web3.js';
 import axios, { AxiosResponse } from 'axios';
-import { DatapiAsset, DatapiAssetsResponse } from './types';
+import { PriceDataV3, PriceResponseV3 } from './types';
 import { jupDatapiHeaderKey, jupDatapiHeaderValue } from './constants';
+import sleep from '../../utils/misc/sleep';
 
 const maxIdsPerRequest = 50;
-const jupDatapiAssetsUrl = 'https://datapi.jup.ag/v1/assets';
+const jupDatapiAssetsUrl = 'https://lite-api.jup.ag/price/v3';
 
 export async function getJupiterPrices(mints: PublicKey[]) {
   let res;
-  const pricesData = [];
   let subMints;
   let start = 0;
   let end = maxIdsPerRequest;
   const endpoint = `${jupDatapiAssetsUrl}`;
 
   const uniqueMints = [...new Set(mints.map((m) => m.toString()))];
+  const prices: Map<string, PriceDataV3> = new Map();
 
   do {
+    await sleep(1000); // 60 calls per minute
     subMints = uniqueMints.slice(start, end);
 
     let headers = {};
@@ -25,27 +27,19 @@ export async function getJupiterPrices(mints: PublicKey[]) {
         [jupDatapiHeaderKey]: jupDatapiHeaderValue,
       };
 
-    res = await axios.get<unknown, AxiosResponse<DatapiAssetsResponse>>(
-      endpoint,
-      {
-        params: {
-          ids: subMints.map((m) => m.toString()).join(','),
-        },
-        headers,
-      }
-    );
+    res = await axios.get<unknown, AxiosResponse<PriceResponseV3>>(endpoint, {
+      params: {
+        ids: subMints.map((m) => m.toString()).join(','),
+      },
+      headers,
+    });
 
     start = end;
     end += maxIdsPerRequest;
-    pricesData.push(res.data.assets);
-  } while (uniqueMints.at(start));
-
-  const prices: Map<string, DatapiAsset> = new Map();
-  for (const priceData of pricesData) {
-    for (const [, asset] of Object.entries(priceData)) {
-      if (asset.usdPrice) prices.set(asset.id, asset);
+    for (const [id, asset] of Object.entries(res.data)) {
+      if (asset?.usdPrice) prices.set(id, asset);
     }
-  }
+  } while (uniqueMints.at(start));
 
   return prices;
 }

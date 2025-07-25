@@ -5,8 +5,9 @@ import {
   walletTokensPlatformId,
   TokenPriceSource,
   UniTokenInfo,
+  NetworkId,
 } from '@sonarwatch/portfolio-core';
-import axios, { AxiosResponse } from 'axios';
+import axios from 'axios';
 import {
   getCoingeckoSources,
   getTokensData,
@@ -30,9 +31,20 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
 
     if (!uniTokens.length) return;
 
+    // solana has more than a million tokens now but we only get prices for a few thousand,
+    // we can safely filter by extensions which was how it was filtered with the old job generator
+    // the other prices will be derived from pool prices
+    const filteredTokens =
+      networkId === NetworkId.solana
+        ? uniTokens.filter((uniToken) => !!uniToken.extensions)
+        : [...uniTokens];
+
+    // save ram
+    uniTokens.length = 0;
+
     const missingPriceTokens: UniTokenInfo[] = [];
-    while (uniTokens.length !== 0) {
-      const currTokensDate = uniTokens.splice(0, MAX_TOKENS_PER_CALL);
+    while (filteredTokens.length !== 0) {
+      const currTokensDate = filteredTokens.splice(0, MAX_TOKENS_PER_CALL);
 
       const currentTokenDataMap = new Map(
         currTokensDate.map((token) => [
@@ -82,7 +94,6 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
     if (missingPriceTokens.length > 0) {
       const tokensData = getTokensData({ tokens: missingPriceTokens });
       missingPriceTokens.length = 0;
-      uniTokens.length = 0; // Free some moar RAM
       const sources = await getCoingeckoSources(networkId, tokensData);
       await cache.setTokenPriceSources(sources);
     }

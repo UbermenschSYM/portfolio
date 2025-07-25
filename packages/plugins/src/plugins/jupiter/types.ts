@@ -132,6 +132,14 @@ export type PriceResponse = {
   timeTaken: number;
 };
 
+export type PriceResponseV3 = Record<string, PriceDataV3 | null>;
+
+export type PriceDataV3 = {
+  usdPrice: number;
+  blockId: string;
+  decimals: string;
+};
+
 export type DatapiAsset = {
   id: string;
   chain: string;
