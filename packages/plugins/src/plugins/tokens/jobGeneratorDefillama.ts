@@ -20,7 +20,10 @@ import { LLAMA_PRICE_API_URL } from './constants';
 
 const MAX_TOKENS_PER_CALL = 100;
 
-export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
+export default function jobGeneratorDefillama(
+  networkId: NetworkIdType,
+  onlyWithGeckoExtensions = false
+): Job {
   const network = networks[networkId];
   const llamaNetworkId = llamaIdByNetworkId[networkId];
 
@@ -31,13 +34,12 @@ export default function jobGeneratorDefillama(networkId: NetworkIdType): Job {
 
     if (!uniTokens.length) return;
 
-    // solana has more than a million tokens now but we only get prices for a few thousand,
+    // sol has more than a million tokens now but we only get prices for a few thousand,
     // we can safely filter by extensions which was how it was filtered with the old job generator
     // the other prices will be derived from pool prices
-    const filteredTokens =
-      networkId === NetworkId.solana
-        ? uniTokens.filter((uniToken) => !!uniToken.extensions)
-        : [...uniTokens];
+    const filteredTokens = onlyWithGeckoExtensions
+      ? uniTokens.filter((uniToken) => !!uniToken.extensions)
+      : [...uniTokens];
 
     // save ram
     uniTokens.length = 0;
