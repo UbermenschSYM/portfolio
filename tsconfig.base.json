@@ -20,9 +20,9 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "@octavlabs/tx-parser": ["packages/tx-parser/src/index.ts"],
-      "@octavlabs/portfolio-core": ["packages/core/src/index.ts"],
-      "@octavlabs/portfolio-plugins": ["packages/plugins/src/index.ts"]
+      "@sonarwatch/tx-parser": ["packages/tx-parser/src/index.ts"],
+      "@sonarwatch/portfolio-core": ["packages/core/src/index.ts"],
+      "@sonarwatch/portfolio-plugins": ["packages/plugins/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
