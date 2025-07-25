@@ -4,6 +4,7 @@ import {
   GetMultipleAccountsConfig,
   PublicKey,
 } from '@solana/web3.js';
+import { LogManager } from '@sonarwatch/portfolio-core';
 import { getMultipleAccountsInfoSafe } from './getMultipleAccountsInfoSafe';
 import { GlobalBeetStruct, ParsedAccount } from './types';
 
@@ -19,12 +20,26 @@ export async function getParsedMultipleAccountsInfoSafe<T>(
     publicKeys,
     commitmentOrConfig
   );
-  return accountsInfo.map((accountInfo, i) =>
-    accountInfo && accountInfo.data.length >= minimumAccountSize
-      ? ({
-          pubkey: publicKeys[i],
-          ...beetStruct.deserialize(accountInfo.data)[0],
-        } as ParsedAccount<T>)
-      : null
-  );
+  return accountsInfo.map((accountInfo, i) => {
+    if (!accountInfo || accountInfo.data.length < minimumAccountSize) {
+      return null;
+    }
+
+    try {
+      return {
+        pubkey: publicKeys[i],
+        ...beetStruct.deserialize(accountInfo.data)[0],
+      } as ParsedAccount<T>;
+    } catch (error) {
+      LogManager.getLogger().warn(
+        {
+          fn: 'getParsedMultipleAccountsInfoSafe',
+        },
+        `Failed to deserialize account ${publicKeys[i].toString()}: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+      return null;
+    }
+  });
 }

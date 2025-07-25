@@ -13,6 +13,7 @@ import { getEditionPubkeyOfNft, getMetadataPubkey } from './helpers';
 import { getMultipleAccountsInfoSafe } from '../../utils/solana/getMultipleAccountsInfoSafe';
 import { getTokenAccountsByOwner } from '../../utils/solana/getTokenAccountsByOwner';
 import { ParsedAccount, TokenAccount } from '../../utils/solana';
+import { isSolanaNftAccount } from '../../utils/solana/isSolanaNftAccount';
 
 const resizeExpiration = 1755426940000;
 
@@ -26,6 +27,7 @@ export const getResizableNfts = async (
   const metadataPubkeys: PublicKey[] = [];
   const editionPubkeys: PublicKey[] = [];
   tokenAccounts.forEach((account) => {
+    if (!isSolanaNftAccount(account)) return;
     metadataPubkeys.push(getMetadataPubkey(account.mint));
     editionPubkeys.push(getEditionPubkeyOfNft(account.mint));
   });

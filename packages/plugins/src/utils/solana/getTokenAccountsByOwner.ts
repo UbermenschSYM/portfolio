@@ -11,8 +11,12 @@ import { MemoryCache } from '../misc/MemoryCache';
 import { SolanaClient } from '../clients/types';
 import { getClientSolana } from '../clients';
 import { getMetadataPubkey } from '../../plugins/metaplex/helpers';
-import { getParsedMultipleAccountsInfo } from './getParsedMultipleAccountsInfo';
 import { metadataAccountStruct } from '../../plugins/metaplex/structs';
+import { getParsedMultipleAccountsInfoSafe } from './getParsedMultipleAccountsInfoSafe';
+import { isSolanaNftAccount } from './isSolanaNftAccount';
+
+/* This is still really high, but should be good to process in the timeframe */
+export const MAX_SUPPORTED_TOKEN_ACCOUNTS = 20_000;
 
 export const getTokenAccountsByOwner = async (
   client: SolanaClient,
@@ -45,17 +49,21 @@ export const getTokenAccountsByOwner = async (
     }
   >[];
 
+  if (tokenAccountsInfo.length > MAX_SUPPORTED_TOKEN_ACCOUNTS)
+    return tokenAccountsInfo;
+
   const [metadataAccounts, token2022Accounts] = await Promise.all([
-    getParsedMultipleAccountsInfo(
+    getParsedMultipleAccountsInfoSafe(
       client,
       metadataAccountStruct,
+      0,
       tokenAccountsInfo
-        .filter((t) => !t.isToken2022)
+        .filter((t) => !t.isToken2022 && isSolanaNftAccount(t))
         .map((t) => getMetadataPubkey(t.mint))
     ),
     Promise.all(
       tokenAccountsInfo
-        .filter((t) => t.isToken2022)
+        .filter((t) => t.isToken2022 && isSolanaNftAccount(t))
         .map((t) => getTokenMetadata(client, t.mint))
     ),
   ]);
