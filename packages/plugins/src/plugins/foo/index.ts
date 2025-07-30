@@ -8,5 +8,6 @@ import {
 import positionsSolanaFetcher from './positionsSolanaFetcher';
 
 export const jobs: Job[] = [marketsJob];
-export const fetchers: Fetcher[] = [positionsSolanaFetcher, s1Fetcher];
+export const fetchers: Fetcher[] = [positionsSolanaFetcher];
 export { s1AirdropFetcher };
+export const airdropFetchersAsFetchers: Fetcher[] = [s1Fetcher];

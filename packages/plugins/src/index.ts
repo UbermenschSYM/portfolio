@@ -459,3 +459,12 @@ export const airdropFetchers: AirdropFetcher[] = modules
   .flat();
 export const airdropFetchersByAddressSystem =
   getFetchersByAddressSystem(airdropFetchers);
+
+export const airdropFetchersAsFetchers: Fetcher[] = modules
+  .map((module): Fetcher[] => {
+    if ('airdropFetchersAsFetchers' in module) {
+      return module.airdropFetchersAsFetchers as Fetcher[];
+    }
+    return [];
+  })
+  .flat();

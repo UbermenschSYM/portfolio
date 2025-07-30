@@ -5,6 +5,7 @@ import depositsFetcher from './depositsFetcher';
 import marginFetcher from './marginFetcher';
 import stakingFetcher from './stakingFetcher';
 import { airdropFetcher } from './helpersAirdrop';
+import fetcher from './airdropFetcher';
 
 export const jobs: Job[] = [];
 export const fetchers: Fetcher[] = [
@@ -14,3 +15,4 @@ export const fetchers: Fetcher[] = [
   // airdropFetcher,
 ];
 export const airdropFetchers: AirdropFetcher[] = [airdropFetcher];
+export const airdropFetchersAsFetchers: Fetcher[] = [fetcher];

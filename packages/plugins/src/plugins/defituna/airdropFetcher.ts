@@ -3,9 +3,10 @@ import axios, { AxiosResponse } from 'axios';
 import {
   AirdropFetcher,
   AirdropFetcherExecutor,
+  airdropFetcherToFetcher,
   getAirdropRaw,
 } from '../../AirdropFetcher';
-import { airdropStatics, apiUrl, tunaMint } from './constants';
+import { airdropStatics, apiUrl, platformId, tunaMint } from './constants';
 
 import { AirdropApiResponse } from './types';
 
@@ -57,3 +58,10 @@ export const tunaAirdropFetcher: AirdropFetcher = {
   networkId: NetworkId.solana,
   executor,
 };
+
+export const fetcher = airdropFetcherToFetcher(
+  tunaAirdropFetcher,
+  platformId,
+  tunaAirdropFetcher.id,
+  airdropStatics.claimEnd
+);

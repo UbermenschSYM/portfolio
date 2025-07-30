@@ -142,13 +142,27 @@ export const dis2AirdropFetcherSolana: AirdropFetcher = {
 export const dis1Fetcher = airdropFetcherToFetcher(
   dis1AirdropFetcherSolana,
   platformId,
-  'dis1-debridge-airdrop',
+  dis1AirdropFetcherSolana.id,
+  firstDistribStatics.claimEnd
+);
+
+export const dis1FetcherEVM = airdropFetcherToFetcher(
+  dis1AirdropFetcherEvm,
+  platformId,
+  dis1AirdropFetcherEvm.id,
   firstDistribStatics.claimEnd
 );
 
 export const dis2Fetcher = airdropFetcherToFetcher(
   dis2AirdropFetcherSolana,
   platformId,
-  'dis2-debridge-airdrop',
+  dis2AirdropFetcherSolana.id,
+  secondDistribStatics.claimEnd
+);
+
+export const dis2FetcherEVM = airdropFetcherToFetcher(
+  dis2AirdropFetcherEvm,
+  platformId,
+  dis2AirdropFetcherEvm.id,
   secondDistribStatics.claimEnd
 );

@@ -8,6 +8,7 @@ import { airdropFetcher, fetcher } from './airdropFetcher';
 import poolsYieldJob from './poolsYieldJob';
 
 export const jobs: Job[] = [poolsJob, delegateJob, poolsYieldJob];
-export const fetchers: Fetcher[] = [proofsFetcher, fetcher];
+export const fetchers: Fetcher[] = [proofsFetcher];
 
 export const airdropFetchers: AirdropFetcher[] = [airdropFetcher];
+export const airdropFetchersAsFetchers: Fetcher[] = [fetcher];

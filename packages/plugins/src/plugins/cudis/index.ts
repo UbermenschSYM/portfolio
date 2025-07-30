@@ -9,3 +9,4 @@ export const fetchers: Fetcher[] = [
   // fetcher
 ];
 export const airdropFetchers = [airdropFetcher];
+export const airdropFetchersAsFetchers = [fetcher];

@@ -6,7 +6,7 @@ import { airdropFetcherToFetcher } from '../../AirdropFetcher';
 const fetcher: Fetcher = airdropFetcherToFetcher(
   airdropFetcher,
   platformId,
-  `${platformId}-airdrop`,
+  airdropFetcher.id,
   airdropStatics.claimEnd
 );
 

@@ -4,8 +4,9 @@ import { Job } from '../../Job';
 import lendingFetcher from './lendingFetcher';
 import lendingPoolsJob from './lendingPoolsJob';
 import positionsFetcher from './positionsFetcher';
-import { tunaAirdropFetcher } from './airdropFetcher';
+import { tunaAirdropFetcher, fetcher } from './airdropFetcher';
 
 export const jobs: Job[] = [lendingPoolsJob];
 export const fetchers: Fetcher[] = [lendingFetcher, positionsFetcher];
 export const airdropFetchers: AirdropFetcher[] = [tunaAirdropFetcher];
+export const airdropFetchersAsFetchers: Fetcher[] = [fetcher];

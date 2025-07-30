@@ -14,14 +14,14 @@ import lstsJob from './lstsJob';
 import { asrAirdropFetcher, asrFetcher } from './asrAirdropFetcher';
 
 export const jobs: Job[] = [lstsJob];
-export const fetchers: Fetcher[] = [
-  s1Fetcher,
-  nclbFetcher,
-  stakingFetcher,
-  asrFetcher,
-];
+export const fetchers: Fetcher[] = [stakingFetcher];
 export const airdropFetchers: AirdropFetcher[] = [
   s1AirdropFetcher,
   nclbAirdropFetcher,
   asrAirdropFetcher,
+];
+export const airdropFetchersAsFetchers: Fetcher[] = [
+  s1Fetcher,
+  asrFetcher,
+  nclbFetcher,
 ];

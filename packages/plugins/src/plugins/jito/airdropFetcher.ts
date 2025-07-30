@@ -2,6 +2,7 @@ import { NetworkId } from '@sonarwatch/portfolio-core';
 import {
   AirdropFetcher,
   AirdropFetcherExecutor,
+  airdropFetcherToFetcher,
   getAirdropRaw,
 } from '../../AirdropFetcher';
 import {
@@ -10,6 +11,7 @@ import {
   jtoMint,
   merkleDistributor,
   merkleTree,
+  platformId,
 } from './constants';
 import { getClientSolana } from '../../utils/clients';
 import { getClaimTransactions } from '../../utils/solana/jupiter/getClaimTransactions';
@@ -64,3 +66,10 @@ export const jitoAirdropFetcher: AirdropFetcher = {
   networkId: NetworkId.solana,
   executor,
 };
+
+export const fetcher = airdropFetcherToFetcher(
+  jitoAirdropFetcher,
+  platformId,
+  jitoAirdropFetcher.id,
+  airdropStatics.claimEnd
+);

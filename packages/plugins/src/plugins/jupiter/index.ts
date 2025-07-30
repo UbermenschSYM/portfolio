@@ -12,8 +12,11 @@ import pricingJob from './pricingJob';
 import { AirdropFetcher } from '../../AirdropFetcher';
 import {
   asr1AirdropFetcher,
+  asr1Fetcher,
   asr2AirdropFetcher,
+  asr2Fetcher,
   asr3AirdropFetcher,
+  asr3Fetcher,
   asr4AirdropFetcher,
   asr4Fetcher,
 } from './governance';
@@ -28,8 +31,6 @@ export const fetchers: Fetcher[] = [
   dcaFetcher,
   lockFetcher,
   voteFetcher,
-  asr4Fetcher,
-  ...lfgFetchers,
 ];
 export const airdropFetchers: AirdropFetcher[] = [
   asr1AirdropFetcher,
@@ -46,4 +47,12 @@ export const jupFetcherIds = [
   dcaFetcher.id,
   voteFetcher.id,
   lockFetcher.id,
+];
+
+export const airdropFetchersAsFetchers: Fetcher[] = [
+  asr1Fetcher,
+  asr2Fetcher,
+  asr3Fetcher,
+  asr4Fetcher,
+  ...lfgFetchers,
 ];

@@ -7,8 +7,14 @@ import reservesJob from './reservesJob';
 import marketsJob from './marketsJob';
 import lendsFetcher from './lendsFetcher';
 import farmsFetcher from './farmsFetcher';
-import { airdropFetcher as s1AirdropFetcher } from './s1AirdropFetcher';
-import { airdropFetcher as s2AirdropFetcher } from './s2AirdropFetcher';
+import {
+  airdropFetcher as s1AirdropFetcher,
+  fetcher as s1Fetcher,
+} from './s1AirdropFetcher';
+import {
+  airdropFetcher as s2AirdropFetcher,
+  fetcher as s2Fetcher,
+} from './s2AirdropFetcher';
 import {
   airdropFetcher as s3AirdropFetcher,
   fetcher as s3Fetcher,
@@ -23,14 +29,14 @@ export const jobs: Job[] = [
   marketsJob,
   vaultsJob,
 ];
-export const fetchers: Fetcher[] = [
-  lendsFetcher,
-  farmsFetcher,
-  s3Fetcher,
-  ordersFetcher,
-];
+export const fetchers: Fetcher[] = [lendsFetcher, farmsFetcher, ordersFetcher];
 export const airdropFetchers: AirdropFetcher[] = [
   s1AirdropFetcher,
   s2AirdropFetcher,
   s3AirdropFetcher,
+];
+export const airdropFetchersAsFetchers: Fetcher[] = [
+  s1Fetcher,
+  s2Fetcher,
+  s3Fetcher,
 ];

@@ -5,6 +5,7 @@ import stakingFetcher from './stakingFetcher';
 import { airdropFetcher, fetcher } from './airdropFetcher';
 
 export const jobs: Job[] = [];
-export const fetchers: Fetcher[] = [stakingFetcher, fetcher];
+export const fetchers: Fetcher[] = [stakingFetcher];
 
 export const airdropFetchers: AirdropFetcher[] = [airdropFetcher];
+export const airdropFetchersAsFetchers: Fetcher[] = [fetcher];

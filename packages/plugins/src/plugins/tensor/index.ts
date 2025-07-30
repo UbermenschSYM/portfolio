@@ -12,12 +12,7 @@ import {
 import { s4Fetcher, airdropS4Fetcher } from './season4AirdropFetcher';
 import { AirdropFetcher } from '../../AirdropFetcher';
 
-export const fetchers: Fetcher[] = [
-  bidsFetcher,
-  powerUserFetcher,
-  s4Fetcher,
-  sharedEscrowFetcher,
-];
+export const fetchers: Fetcher[] = [bidsFetcher, sharedEscrowFetcher];
 
 export const airdropFetchers: AirdropFetcher[] = [
   powerUserAirdropFetcher,
@@ -25,3 +20,7 @@ export const airdropFetchers: AirdropFetcher[] = [
 ];
 
 export const jobs: Job[] = [];
+export const airdropFetchersAsFetchers: Fetcher[] = [
+  powerUserFetcher,
+  s4Fetcher,
+];

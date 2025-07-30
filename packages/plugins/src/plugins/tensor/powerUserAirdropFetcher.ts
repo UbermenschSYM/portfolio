@@ -107,6 +107,6 @@ export const powerUserAirdropFetcher: AirdropFetcher = {
 export const powerUserFetcher = airdropFetcherToFetcher(
   powerUserAirdropFetcher,
   platformId,
-  'tensor-s4',
+  powerUserAirdropFetcher.id,
   powerUsersStatics.claimEnd
 );

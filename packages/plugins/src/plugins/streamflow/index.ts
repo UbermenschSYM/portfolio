@@ -6,6 +6,10 @@ import {
   airdropFetcherEthereum,
   airdropFetcherSolana,
   airdropFetcherSui,
+  fetcherAptos,
+  fetcherEthereum,
+  fetcherSolana,
+  fetcherSui,
 } from './airdropFetcher';
 import { AirdropFetcher } from '../../AirdropFetcher';
 import merkleDistirbutorsJob from './merkleDistirbutorsJob';
@@ -24,4 +28,11 @@ export const airdropFetchers: AirdropFetcher[] = [
   airdropFetcherEthereum,
   airdropFetcherSolana,
   airdropFetcherSui,
+];
+
+export const airdropFetchersAsFetchers: Fetcher[] = [
+  fetcherEthereum,
+  fetcherSui,
+  fetcherAptos,
+  fetcherSolana,
 ];

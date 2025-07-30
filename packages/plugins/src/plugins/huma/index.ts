@@ -7,5 +7,6 @@ import stakingFetcher from './stakingFetcher';
 import pstYieldJob from './pstYieldJob';
 
 export const jobs: Job[] = [mpstPricingJob, pstYieldJob];
-export const fetchers: Fetcher[] = [fetcher, stakingFetcher];
+export const fetchers: Fetcher[] = [stakingFetcher];
 export const airdropFetchers: AirdropFetcher[] = [airdropFetcher];
+export const airdropFetchersAsFetchers: Fetcher[] = [fetcher];

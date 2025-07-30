@@ -8,10 +8,8 @@ import poolsV3Job from './v3/poolsJob';
 import depositsV3Fetcher from './v3/depositsFetcher';
 
 export const jobs: Job[] = [poolsV2Job, poolsV3Job];
-export const fetchers: Fetcher[] = [
-  depositsV2Fetcher,
-  depositsV3Fetcher,
-  s1Fetcher,
-];
+export const fetchers: Fetcher[] = [depositsV2Fetcher, depositsV3Fetcher];
 export { airdropFetcher };
 export const airdropFetchers: AirdropFetcher[] = [airdropFetcher];
+
+export const airdropFetchersAsFetchers: Fetcher[] = [s1Fetcher];

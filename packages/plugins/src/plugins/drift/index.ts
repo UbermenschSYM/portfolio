@@ -9,5 +9,6 @@ import driftAirdropFetcher from './airdropFetcher';
 import { airdropFetcher } from './helpersAirdrop';
 
 export const jobs: Job[] = [spotMarketsJob, premarketJob, perpMarketsJob];
-export const fetchers: Fetcher[] = [depositsFetcher, driftAirdropFetcher];
+export const fetchers: Fetcher[] = [depositsFetcher];
 export const airdropFetchers: AirdropFetcher[] = [airdropFetcher];
+export const airdropFetchersAsFetchers: Fetcher[] = [driftAirdropFetcher];
