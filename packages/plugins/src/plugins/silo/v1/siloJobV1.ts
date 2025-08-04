@@ -1,27 +1,27 @@
 import { EvmNetworkIdType, LogManager } from '@sonarwatch/portfolio-core';
-import { Cache } from '../../Cache';
-import { Job, JobExecutor } from '../../Job';
-import { getEvmClient } from '../../utils/clients';
-import { poolAbi } from './abis';
+import { Cache } from '../../../Cache';
+import { Job, JobExecutor } from '../../../Job';
+import { getEvmClient } from '../../../utils/clients';
+import { poolAbi } from '../abis';
 import {
   PLATFORM_ID,
   SILOS_POOLS_KEY,
   SILOS_REWARD_VAULTS_KEY,
-} from './constants';
+} from '../constants';
+import { AssetsWithStateResult } from '../types';
+import { mapToSuccess } from '../../../utils/octav/mapToSuccess';
 import {
-  fetchSubgraphVaultsAndRewards,
-  processAssetsWithState,
   fetchAndUpdatePoolDetails,
-} from './helper';
-import { AssetsWithStateResult } from './types';
-import { mapToSuccess } from '../../utils/octav/mapToSuccess';
+  fetchSubgraphVaultsDataV1,
+  processAssetsWithState,
+} from './helperV1';
 
-export const getSiloJob = (networkId: EvmNetworkIdType): Job => {
+export const getSiloJobV1 = (networkId: EvmNetworkIdType): Job => {
   const client = getEvmClient(networkId);
 
   const executor: JobExecutor = async (cache: Cache) => {
     // Fetch Vaults and Reward Vault addresses from Subgraph
-    const { vaults, rewardVaults } = await fetchSubgraphVaultsAndRewards();
+    const { vaults, rewardVaults } = await fetchSubgraphVaultsDataV1(networkId);
 
     if (!vaults || vaults.length === 0) {
       console.info(

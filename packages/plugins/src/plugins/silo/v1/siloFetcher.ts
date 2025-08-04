@@ -1,19 +1,19 @@
 import { EvmNetworkIdType, PortfolioElement } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { Address, ContractFunctionConfig, getAddress } from 'viem';
-import { Cache } from '../../Cache';
-import { Fetcher, FetcherExecutor } from '../../Fetcher';
-import { getEvmClient } from '../../utils/clients';
+import { Cache } from '../../../Cache';
+import { Fetcher, FetcherExecutor } from '../../../Fetcher';
+import { getEvmClient } from '../../../utils/clients';
 import {
   PLATFORM_ID,
   SILOS_POOLS_KEY,
   LEGACY_LENS_ADDRESS,
   MISSING_TOKEN_PRICE_ADDRESSES,
-} from './constants';
-import { balanceAbi } from './abis';
-import { SiloPool } from './types';
-import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
-import { executeAndSplitMulticall } from '../../utils/octav/splitMulticallResult';
+} from '../constants';
+import { balanceAbi } from '../abis';
+import { SiloPoolV1 } from '../types';
+import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
+import { executeAndSplitMulticall } from '../../../utils/octav/splitMulticallResult';
 
 function fetcher(networkId: EvmNetworkIdType): Fetcher {
   const executor: FetcherExecutor = async (
@@ -21,7 +21,7 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
     cache: Cache
   ): Promise<PortfolioElement[]> => {
     const ownerAddress = getAddress(owner);
-    const pools = await cache.getItem<SiloPool[]>(SILOS_POOLS_KEY, {
+    const pools = await cache.getItem<SiloPoolV1[]>(SILOS_POOLS_KEY, {
       prefix: PLATFORM_ID,
       networkId,
     });

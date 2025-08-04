@@ -128,3 +128,54 @@ export const conversionRateAbi = [
     type: 'function',
   },
 ] as const;
+
+export const lensV2Abi = [
+  {
+    inputs: [
+      {
+        internalType: 'contract ISilo',
+        name: '_silo',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: '_borrower',
+        type: 'address',
+      },
+    ],
+    name: 'collateralBalanceOfUnderlying',
+    outputs: [
+      {
+        internalType: 'uint256',
+        name: 'borrowerCollateral',
+        type: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'contract ISilo',
+        name: '_silo',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: '_borrower',
+        type: 'address',
+      },
+    ],
+    name: 'debtBalanceOfUnderlying',
+    outputs: [
+      {
+        internalType: 'uint256',
+        name: '',
+        type: 'uint256',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+] as const;

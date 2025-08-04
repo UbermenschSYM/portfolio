@@ -1,22 +1,27 @@
 import axios from 'axios';
-import { BigNumber } from 'bignumber.js';
 import { Address, PublicClient } from 'viem';
-import { formatEvmAddress, LogManager } from '@sonarwatch/portfolio-core';
-
 import {
-  SILOS_GRAPH_ENDPOINT_1,
-  SILOS_GRAPH_ENDPOINT_2,
-  SILOS_GRAPH_ENDPOINT_3,
-  MISSING_TOKEN_PRICE_ADDRESSES,
+  formatEvmAddress,
+  LogManager,
+  NetworkIdType,
+} from '@sonarwatch/portfolio-core';
+
+import BigNumber from 'bignumber.js';
+import {
   DEPRECATED_SILO_ID,
-} from './constants';
-import { AssetsWithStateResult, SiloPool, SiloVaultsResponse } from './types';
-import { conversionRateAbi, poolAbi } from './abis';
-import { mapToSuccess } from '../../utils/octav/mapToSuccess';
+  MISSING_TOKEN_PRICE_ADDRESSES,
+  SUBGRAPH_NETWORK_ID_MAP,
+} from '../constants';
+import {
+  AssetsWithStateResult,
+  SiloPoolV1,
+  SiloVaultsResponseV1,
+} from '../types';
+import { conversionRateAbi, poolAbi } from '../abis';
+import { CONVERSION_RATE_DIVISOR } from '../../spark/constants';
+import { mapToSuccess } from '../../../utils/octav/mapToSuccess';
 
-const CONVERSION_RATE_DIVISOR = 1e18;
-
-const subgraphQuery = {
+const subgraphQueryV1 = {
   query: `{
       silos(where: {id_not: "${DEPRECATED_SILO_ID}"}) {
         id
@@ -38,26 +43,22 @@ const subgraphQuery = {
  * Fetches vault and reward addresses from Silo subgraphs.
  * @returns An object containing unique vault addresses and reward vault addresses.
  */
-export const fetchSubgraphVaultsAndRewards = async (): Promise<{
+export const fetchSubgraphVaultsDataV1 = async (
+  networkId: NetworkIdType
+): Promise<{
   vaults: Address[];
   rewardVaults: Address[];
 }> => {
-  const [data1, data2, data3] = await Promise.all([
-    fetchVaults(SILOS_GRAPH_ENDPOINT_1),
-    fetchVaults(SILOS_GRAPH_ENDPOINT_2),
-    fetchVaults(SILOS_GRAPH_ENDPOINT_3),
-  ]);
+  const subgraphUrls = SUBGRAPH_NETWORK_ID_MAP.get(networkId);
 
-  const uniqueVaults = [
-    ...new Set([...data1.vaults, ...data2.vaults, ...data3.vaults]),
-  ] as Address[];
+  if (!subgraphUrls) throw new Error(`No subgraph urls found for ${networkId}`);
+
+  const data = await Promise.all(subgraphUrls.map((url) => fetchVaults(url)));
+
+  const uniqueVaults = [...new Set(...data.map((d) => d.vaults))] as Address[];
 
   const uniqueRewardVaults = [
-    ...new Set([
-      ...data1.rewardVaults,
-      ...data2.rewardVaults,
-      ...data3.rewardVaults,
-    ]),
+    ...new Set(...data.map((d) => d.rewardVaults)),
   ] as Address[];
 
   return { vaults: uniqueVaults, rewardVaults: uniqueRewardVaults };
@@ -65,9 +66,9 @@ export const fetchSubgraphVaultsAndRewards = async (): Promise<{
 
 const fetchVaults = async (endpoint: string) => {
   try {
-    const { data: response } = await axios.post<{ data: SiloVaultsResponse }>(
+    const { data: response } = await axios.post<{ data: SiloVaultsResponseV1 }>(
       endpoint,
-      subgraphQuery,
+      subgraphQueryV1,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -120,8 +121,8 @@ const fetchVaults = async (endpoint: string) => {
 export const processAssetsWithState = (
   assetsWithStatesRes: AssetsWithStateResult[],
   vaults: Address[]
-): SiloPool[] => {
-  const pools: SiloPool[] = [];
+): SiloPoolV1[] => {
+  const pools: SiloPoolV1[] = [];
 
   assetsWithStatesRes.forEach((result, i) => {
     if (!result) return; // Skip if the result was an error
@@ -165,8 +166,8 @@ export const processAssetsWithState = (
  */
 export const fetchAndUpdatePoolDetails = async (
   client: PublicClient,
-  initialPools: SiloPool[]
-): Promise<SiloPool[]> => {
+  initialPools: SiloPoolV1[]
+): Promise<SiloPoolV1[]> => {
   const contracts = [
     // Get assets for all pools
     ...initialPools.map(
