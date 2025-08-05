@@ -1,7 +1,12 @@
 import { NetworkIdType } from '../Network';
 import { AddressSystem, AddressSystemType } from '../Address';
 import { bitcoinNativeAddress, networks } from '../constants';
-import { isEvmAddress, isMoveAddress, isSolanaAddress } from './validAddress';
+import {
+  isEvmAddress,
+  isMoveAddress,
+  isSolanaAddress,
+  isStarknetAddress,
+} from './validAddress';
 import { TokenAddressIsNotValideError } from '../errors';
 import { parseTypeString } from './move';
 
@@ -60,12 +65,21 @@ export function assertSeiTokenAddress(address: string): void {
     throw new TokenAddressIsNotValideError(address, AddressSystem.sei);
 }
 
+export function isStarknetTokenAddress(address: string): boolean {
+  return isStarknetAddress(address);
+}
+export function assertStarknetTokenAddress(address: string): void {
+  if (!isStarknetAddress(address))
+    throw new TokenAddressIsNotValideError(address, AddressSystem.starknet);
+}
+
 const validators: Record<AddressSystemType, (address: string) => boolean> = {
   [AddressSystem.solana]: isSolanaTokenAddress,
   [AddressSystem.evm]: isEvmTokenAddress,
   [AddressSystem.bitcoin]: isBitcoinTokenAddress,
   [AddressSystem.move]: isMoveTokenAddress,
   [AddressSystem.sei]: isSeiTokenAddress,
+  [AddressSystem.starknet]: isStarknetTokenAddress,
 };
 
 export function isTokenAddressValid(

@@ -6,10 +6,12 @@ import {
   assertMoveAddress,
   assertSeiAddress,
   assertSolanaAddress,
+  assertStarknetAddress,
 } from './validAddress';
 import { NetworkIdType } from '../Network';
 import { AddressSystem, AddressSystemType } from '../Address';
 import { networks } from '../constants';
+import { format32ByteHexAddress } from './format32ByteHexAddress';
 
 export function formatBitcoinAddress(address: string) {
   assertBitcoinAddress(address);
@@ -18,26 +20,7 @@ export function formatBitcoinAddress(address: string) {
 
 export function formatMoveAddress(address: string) {
   assertMoveAddress(address);
-  let fAddress = address.toLowerCase();
-  if (!fAddress.startsWith('0x')) {
-    fAddress = `0x${fAddress}`;
-  }
-  if (hexValue(fAddress) === '0x1') return '0x1';
-
-  // Ensure the address has an even length (excluding the '0x' prefix)
-  if (fAddress.length % 2 !== 0) {
-    fAddress = `0x0${fAddress.slice(2)}`;
-  }
-
-  // Convert the address to a byte array
-  let addressBytes = arrayify(fAddress);
-  // If the byte length is less than 32 bytes, pad the beginning with zeros
-  if (addressBytes.length < 32) {
-    const padding = new Uint8Array(32 - addressBytes.length);
-    addressBytes = new Uint8Array([...padding, ...addressBytes]);
-  }
-  fAddress = hexlify(addressBytes);
-  return fAddress;
+  return format32ByteHexAddress(address, true);
 }
 
 export function formatEvmAddress(address: string) {
@@ -55,12 +38,18 @@ export function formatSeiAddress(address: string) {
   return address.toLowerCase();
 }
 
+export function formatStarknetAddress(address: string) {
+  assertStarknetAddress(address);
+  return format32ByteHexAddress(address, false);
+}
+
 const formatters: Record<AddressSystemType, (address: string) => string> = {
   [AddressSystem.solana]: formatSolanaAddress,
   [AddressSystem.bitcoin]: formatBitcoinAddress,
   [AddressSystem.evm]: formatEvmAddress,
   [AddressSystem.move]: formatMoveAddress,
   [AddressSystem.sei]: formatSeiAddress,
+  [AddressSystem.starknet]: formatStarknetAddress,
 };
 
 export function formatAddress(

@@ -17,10 +17,12 @@ export const avalancheNativeAddress = ethereumNativeAddress;
 export const bnbNativeAddress = ethereumNativeAddress;
 export const fraxtalNativeAddress = ethereumNativeAddress;
 export const baseNativeAddress = ethereumNativeAddress;
-export const aributrumNativeAddress = ethereumNativeAddress;
+export const arbitrumNativeAddress = ethereumNativeAddress;
 export const optimismNativeAddress = ethereumNativeAddress;
 export const hyperevmNativeAddress = ethereumNativeAddress;
 export const everclearNativeAddress = ethereumNativeAddress;
+export const starknetNativeAddress =
+  '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
 
 export const solanaNativeWrappedAddress =
   'So11111111111111111111111111111111111111112';

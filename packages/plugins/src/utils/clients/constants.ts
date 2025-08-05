@@ -61,6 +61,9 @@ export function getUrlEndpoints(): Record<NetworkIdType, string> {
     everclear:
       process.env['PORTFOLIO_EVERCLEAR_RPC'] ||
       'https://rpc.everclear.raas.gelato.cloud',
+    starknet:
+      process.env['PORTFOLIO_STARKNET_RPC'] ||
+      'https://starknet-mainnet.public.blastapi.io',
   };
 }
 

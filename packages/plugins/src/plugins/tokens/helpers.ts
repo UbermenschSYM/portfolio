@@ -172,4 +172,5 @@ export const llamaIdByNetworkId: Record<NetworkIdType, string> = {
   [NetworkId.base]: 'base',
   [NetworkId.hyperevm]: 'hyperliquid',
   [NetworkId.everclear]: '', // doesnt exist on llama
+  [NetworkId.starknet]: 'starknet',
 } as const;

@@ -1,5 +1,10 @@
 import { solanaNativeAddress, solanaNativeWrappedAddress } from '../constants';
-import { isEvmAddress, isMoveAddress, isSolanaAddress } from './validAddress';
+import {
+  isEvmAddress,
+  isMoveAddress,
+  isSolanaAddress,
+  isStarknetAddress,
+} from './validAddress';
 import { isSolanaTokenAddress } from './validTokenAddress';
 
 describe('validAddress', () => {
@@ -96,5 +101,78 @@ describe('validAddress', () => {
         '671b1fa2a124f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88'
       )
     ).toBeTruthy();
+    expect(
+      isMoveAddress(
+        '0xda114221cb83fa859dbdb4c44beeaa0bb37c7537ad5ae66fe5e0efd20e6eb3'
+      )
+    ).toBeTruthy();
+  });
+
+  it('should isStarknetAddress', async () => {
+    expect(
+      isStarknetAddress(
+        '0x0123456789123456789123456789123456789123456789123456789123456789'
+      )
+    ).toBeTruthy();
+
+    expect(
+      isStarknetAddress(
+        '0x00671b1fa2a124f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88'
+      )
+    ).toBeTruthy();
+    expect(
+      isStarknetAddress(
+        '0x671b1fa2a124f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88'
+      )
+    ).toBeTruthy();
+
+    expect(
+      isStarknetAddress(
+        '0x166b12e98c51d86f0823c39b5555c557d6044822abe5cdb68f0fe761e5bffed08'
+      )
+    ).toBeFalsy();
+    expect(
+      isStarknetAddress(
+        '0x111111111111111111111111111111111111111111111111166b12e98c51d86f0823c39b5555c557d6044822abe5cdb68f0fe761e5bffed08'
+      )
+    ).toBeFalsy();
+
+    expect(
+      isStarknetAddress(
+        '0123456789123456789123456789123456789123456789123456789123456789'
+      )
+    ).toBeTruthy();
+    expect(
+      isStarknetAddress(
+        '0x123456789123456789123456789123456789123456789123456789123456789'
+      )
+    ).toBeTruthy();
+    expect(
+      isStarknetAddress(
+        '123456789123456789123456789123456789123456789123456789123456789'
+      )
+    ).toBeTruthy();
+    expect(
+      isStarknetAddress(
+        '0x671b1fa2a124f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88'
+      )
+    ).toBeTruthy();
+    expect(
+      isStarknetAddress(
+        '671b1fa2a124f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88'
+      )
+    ).toBeTruthy();
+    expect(
+      isStarknetAddress(
+        '0xda114221cb83fa859dbdb4c44beeaa0bb37c7537ad5ae66fe5e0efd20e6eb3'
+      )
+    ).toBeTruthy();
+
+    // special case for starknet > 2**256
+    expect(
+      isStarknetAddress(
+        '0x800000000000000000000000000000000000000000000000000000000000000'
+      )
+    ).toBeFalsy();
   });
 });

@@ -8,7 +8,11 @@ import {
   assertSeiTokenAddress,
   assertSolanaTokenAddress,
 } from './validTokenAddress';
-import { uniformMoveTokenAddress } from './uniformTokenAddress';
+import {
+  uniformMoveTokenAddress,
+  uniformStarknetTokenAddress,
+} from './uniformTokenAddress';
+import { assertStarknetAddress } from './validAddress';
 
 export function formatBitcoinTokenAddress(address: string) {
   assertBitcoinTokenAddress(address);
@@ -34,12 +38,18 @@ export function formatSeiTokenAddress(address: string) {
   return address.replace(/\//g, '_');
 }
 
+export function formatStarknetTokenAddress(address: string) {
+  assertStarknetAddress(address);
+  return uniformStarknetTokenAddress(address);
+}
+
 const formatters: Record<AddressSystemType, (address: string) => string> = {
   [AddressSystem.solana]: formatSolanaTokenAddress,
   [AddressSystem.bitcoin]: formatBitcoinTokenAddress,
   [AddressSystem.evm]: formatEvmTokenAddress,
   [AddressSystem.move]: formatMoveTokenAddress,
   [AddressSystem.sei]: formatSeiTokenAddress,
+  [AddressSystem.starknet]: formatStarknetTokenAddress,
 };
 
 export function formatTokenAddress(address: string, networkId: NetworkIdType) {

@@ -26,7 +26,7 @@ export function isMoveAddress(address: string): boolean {
   if (!fAddress.startsWith('0x')) {
     fAddress = `0x${fAddress}`;
   }
-  if ((address.length - 2) % 2 !== 0) {
+  if ((fAddress.length - 2) % 2 !== 0) {
     fAddress = `0x0${fAddress.slice(2)}`;
   }
 
@@ -63,6 +63,7 @@ export function isSolanaAddress(address: string): boolean {
     return false;
   }
 }
+
 export function assertSolanaAddress(address: string): void {
   if (!isSolanaAddress(address))
     throw new AddressIsNotValidError(address, AddressSystem.solana);
@@ -76,12 +77,44 @@ export function assertSeiAddress(address: string): void {
     throw new AddressIsNotValidError(address, AddressSystem.sei);
 }
 
+/** 2^251 (upper-exclusive bound for Starknet addresses) */
+const TWO_POW_251 = 2n ** 251n;
+export function isStarknetAddress(address: string): boolean {
+  let fAddress = address.toLowerCase();
+  if (!fAddress.startsWith('0x')) {
+    fAddress = `0x${fAddress}`;
+  }
+  if ((fAddress.length - 2) % 2 !== 0) {
+    fAddress = `0x0${fAddress.slice(2)}`;
+  }
+
+  const isHex = isHexString(fAddress);
+  const hexLength = hexDataLength(fAddress);
+  if (!isHex || !hexLength || hexLength > 32) return false;
+
+  // Starknet range: 0 ≤ value < 2^251
+  try {
+    const value = BigInt(fAddress);
+    if (value >= TWO_POW_251) return false;
+  } catch {
+    return false;
+  }
+
+  return true;
+}
+
+export function assertStarknetAddress(address: string): void {
+  if (!isStarknetAddress(address))
+    throw new AddressIsNotValidError(address, AddressSystem.starknet);
+}
+
 const validators: Record<AddressSystemType, (address: string) => boolean> = {
   [AddressSystem.solana]: isSolanaAddress,
   [AddressSystem.evm]: isEvmAddress,
   [AddressSystem.move]: isMoveAddress,
   [AddressSystem.bitcoin]: isBitcoinAddress,
   [AddressSystem.sei]: isSeiAddress,
+  [AddressSystem.starknet]: isStarknetAddress,
 };
 
 export function getAddressSystem(address: string): AddressSystemType | null {

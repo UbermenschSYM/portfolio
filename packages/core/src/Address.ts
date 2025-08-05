@@ -7,6 +7,7 @@ export const AddressSystem = {
   evm: 'evm',
   move: 'move',
   sei: 'sei',
+  starknet: 'starknet',
 } as const;
 
 /**

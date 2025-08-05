@@ -19,6 +19,7 @@ export const NetworkId = {
   optimism: 'optimism',
   base: 'base',
   everclear: 'everclear',
+  starknet: 'starknet',
 } as const;
 
 /**

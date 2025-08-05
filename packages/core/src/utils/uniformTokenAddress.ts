@@ -10,6 +10,7 @@ import {
   uniformEvmAddress,
   uniformMoveAddress,
   uniformSolanaAddress,
+  uniformStarknetAddress,
 } from './uniformAddress';
 
 export type UniTokenAddress = string;
@@ -39,6 +40,10 @@ export function uniformSeiTokenAddress(address: string): UniTokenAddress {
   return address;
 }
 
+export function uniformStarknetTokenAddress(address: string): UniTokenAddress {
+  return uniformStarknetAddress(address);
+}
+
 const uniformers: Record<
   AddressSystemType,
   (address: string) => UniTokenAddress
@@ -48,6 +53,7 @@ const uniformers: Record<
   [AddressSystem.evm]: uniformEvmTokenAddress,
   [AddressSystem.move]: uniformMoveTokenAddress,
   [AddressSystem.sei]: uniformSeiTokenAddress,
+  [AddressSystem.starknet]: uniformStarknetTokenAddress,
 };
 
 export function uniformTokenAddress(

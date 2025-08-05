@@ -1,4 +1,4 @@
-import { formatMoveAddress } from './formatAddress';
+import { formatMoveAddress, formatStarknetAddress } from './formatAddress';
 
 describe('formatAddress', () => {
   it('should formatMoveAddress', () => {
@@ -53,6 +53,62 @@ describe('formatAddress', () => {
       '0x0000000000000000000000000000000000000000000000000000000000000002'
     );
     expect(formatMoveAddress('2')).toBe(
+      '0x0000000000000000000000000000000000000000000000000000000000000002'
+    );
+  });
+
+  it('should formatStarknetAddress', () => {
+    expect(
+      formatStarknetAddress(
+        '0123456789012345678901234567890123456789012345678901234567890123'
+      )
+    ).toBe(
+      '0x0123456789012345678901234567890123456789012345678901234567890123'
+    );
+    expect(
+      formatStarknetAddress(
+        '6864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+      )
+    ).toBe(
+      '0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+    );
+    expect(
+      formatStarknetAddress(
+        '06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+      )
+    ).toBe(
+      '0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+    );
+    expect(
+      formatStarknetAddress(
+        '0x6864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+      )
+    ).toBe(
+      '0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+    );
+    expect(
+      formatStarknetAddress(
+        '0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+      )
+    ).toBe(
+      '0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b'
+    );
+    expect(formatStarknetAddress('0x1')).not.toBe('0x1');
+    expect(formatStarknetAddress('0x01')).not.toBe('0x1');
+    expect(formatStarknetAddress('0x001')).not.toBe('0x1');
+    expect(formatStarknetAddress('0x00000001')).not.toBe('0x1');
+    expect(formatStarknetAddress('1')).not.toBe('0x1');
+
+    expect(formatStarknetAddress('0x2')).toBe(
+      '0x0000000000000000000000000000000000000000000000000000000000000002'
+    );
+    expect(formatStarknetAddress('0x0000002')).toBe(
+      '0x0000000000000000000000000000000000000000000000000000000000000002'
+    );
+    expect(formatStarknetAddress('0x00000002')).toBe(
+      '0x0000000000000000000000000000000000000000000000000000000000000002'
+    );
+    expect(formatStarknetAddress('2')).toBe(
       '0x0000000000000000000000000000000000000000000000000000000000000002'
     );
   });

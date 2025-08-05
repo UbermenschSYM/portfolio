@@ -3,7 +3,7 @@ import { Network, NetworkId, NetworkIdType } from '../Network';
 import {
   aptosNativeAddress,
   arbitrumNativeWrappedAddress,
-  aributrumNativeAddress,
+  arbitrumNativeAddress,
   avalancheNativeAddress,
   avalancheNativeWrappedAddress,
   baseNativeAddress,
@@ -25,6 +25,7 @@ import {
   seiNativeAddress,
   solanaNativeAddress,
   solanaNativeDecimals,
+  starknetNativeAddress,
   suiNativeAddress,
   suiNativeDecimals,
 } from './addresses';
@@ -273,7 +274,7 @@ export const arbitrumNetwork: Network = {
   addressSystem: AddressSystem.evm,
   chainId: 42161,
   native: {
-    address: aributrumNativeAddress,
+    address: arbitrumNativeAddress,
     decimals: 18,
     coingeckoId: 'ethereum',
   },
@@ -352,6 +353,25 @@ export const everclearNetwork: Network = {
   tokenListUrl: '',
 };
 
+export const starknetNetwork: Network = {
+  id: NetworkId.starknet,
+  name: 'Starknet',
+  image:
+    'https://assets.coingecko.com/coins/images/26433/standard/starknet.png',
+  addressSystem: AddressSystem.starknet,
+  chainId: 234485, // trimmed from 23448594291968336 to represent integer,
+  native: {
+    address: starknetNativeAddress,
+    decimals: 18,
+    coingeckoId: 'starknet',
+  },
+  nativeWrapped: null,
+  isLive: true,
+  geckoId: 'starknet-ecosystem',
+  llamaId: 'starknet',
+  tokenListUrl: '', // coming soon
+};
+
 export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.aptos]: aptosNetwork,
   [NetworkId.arbitrum]: arbitrumNetwork,
@@ -367,6 +387,7 @@ export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.polygon]: polygonNetwork,
   [NetworkId.sei]: seiNetwork,
   [NetworkId.solana]: solanaNetwork,
+  [NetworkId.starknet]: starknetNetwork,
   [NetworkId.sui]: suiNetwork,
 };
 
@@ -380,6 +401,7 @@ export const networksByAddressSystem: Record<AddressSystemType, Network[]> =
       sei: [],
       evm: [],
       move: [],
+      starknet: [],
     };
     for (const network of networksAsArray) {
       res[network.addressSystem].push(network);
