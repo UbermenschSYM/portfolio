@@ -202,6 +202,7 @@ import * as spice from './plugins/spice';
 import * as everclear from './plugins/everclear';
 import * as cudis from './plugins/cudis';
 import * as wasabi from './plugins/wasabi';
+import * as infinifi from './plugins/infinifi'
 import { solanaSimpleFetcher } from './plugins/tokens';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
@@ -416,6 +417,7 @@ const modules = [
   everclear,
   cudis,
   wasabi,
+  infinifi
 ];
 
 // JOBS //
