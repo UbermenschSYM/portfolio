@@ -369,7 +369,8 @@ export const starknetNetwork: Network = {
   isLive: true,
   geckoId: 'starknet-ecosystem',
   llamaId: 'starknet',
-  tokenListUrl: '', // coming soon
+  tokenListUrl:
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.starknet.tokenlist.json',
 };
 
 export const networks: Record<NetworkIdType, Network> = {

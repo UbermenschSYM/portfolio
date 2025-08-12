@@ -45,6 +45,7 @@ export const jobs: Job[] = [
   jobGeneratorDefillama(NetworkId.polygon),
   jobGeneratorDefillama(NetworkId.sei),
   jobGeneratorDefillama(NetworkId.solana, true),
+  jobGeneratorDefillama(NetworkId.starknet),
   jobGeneratorDefillama(NetworkId.sui),
   ...networksAsArray.map((network) => getTokenListsJob(network.id)),
 ];

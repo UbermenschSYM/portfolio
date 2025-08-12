@@ -112,3 +112,15 @@ export function sqrtPriceX64ToPrice(
     .pow(2)
     .mul(Decimal.pow(10, decimalsA - decimalsB));
 }
+
+const fromX128Decimal = (num: Decimal) => num.times(Decimal.pow(2, -128));
+
+export function sqrtPriceX128ToPrice(
+  sqrtPriceX128: BigNumber,
+  decimalsA: number,
+  decimalsB: number
+): Decimal {
+  return fromX128Decimal(new Decimal(sqrtPriceX128.toString()))
+    .pow(2)
+    .mul(Decimal.pow(10, decimalsA - decimalsB));
+}
