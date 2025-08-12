@@ -205,7 +205,7 @@ import * as wasabi from './plugins/wasabi';
 import * as infinifi from './plugins/infinifi';
 import * as ekubo from './plugins/ekubo';
 import * as vesu from './plugins/vesu';
-
+import * as lagoon from './plugins/lagoon';
 import { solanaSimpleFetcher } from './plugins/tokens';
 
 export { getFetchersByAddressSystem } from './utils/misc/getFetchersByAddressSystem';
@@ -423,6 +423,7 @@ const modules = [
   infinifi,
   ekubo,
   vesu,
+  lagoon,
 ];
 
 // JOBS //
