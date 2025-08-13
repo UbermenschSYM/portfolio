@@ -204,6 +204,7 @@ import * as cudis from './plugins/cudis';
 import * as wasabi from './plugins/wasabi';
 import * as infinifi from './plugins/infinifi';
 import * as ekubo from './plugins/ekubo';
+import * as resolv from './plugins/resolv';
 
 import { solanaSimpleFetcher } from './plugins/tokens';
 
@@ -421,6 +422,7 @@ const modules = [
   wasabi,
   infinifi,
   ekubo,
+  resolv,
 ];
 
 // JOBS //
