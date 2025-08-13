@@ -1,1 +1,1 @@
-export * from './vault';
+export { vaultAbi } from './vault';

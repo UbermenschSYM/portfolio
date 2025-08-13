@@ -5,11 +5,7 @@ import { Job, JobExecutor } from '../../Job';
 import { Cache } from '../../Cache';
 import { getEvmClient } from '../../utils/clients';
 import { isSuccessful } from '../../utils/octav/isSuccessful';
-import {
-  ONE_ETHER_IN_WEI,
-  PLATFORM_ID,
-  VAULT_POSITIONS_CACHE_KEY,
-} from './constant';
+import { PLATFORM_ID, VAULT_POSITIONS_CACHE_KEY } from './constant';
 import { getVaultAddresses } from './vaultAddressHelper';
 import { vaultAbi } from './abis';
 import { LagoonVaultAppToken } from './types';
@@ -22,17 +18,17 @@ export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
     const vaultAddresses = await getVaultAddresses(networkId);
 
     const vaultPositionsRaw = await Promise.all(
-      vaultAddresses.map(async (vaultAddresses) => {
+      vaultAddresses.map(async (vaultAddress) => {
         const [underlyingAsset, conversionRateRaw] = await client.multicall({
           contracts: [
             {
               abi: vaultAbi,
-              address: vaultAddresses,
+              address: vaultAddress,
               functionName: 'asset',
             },
             {
               abi: vaultAbi,
-              address: vaultAddresses,
+              address: vaultAddress,
               functionName: 'convertToAssets',
               args: [BigInt(ethFactorBigInt)],
             },
@@ -43,7 +39,7 @@ export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
           return null;
 
         return {
-          appTokenAddress: vaultAddresses,
+          appTokenAddress: vaultAddress,
           underlyingAsset: underlyingAsset.result,
           conversionRate: new BigNumber(conversionRateRaw.result.toString()),
         };

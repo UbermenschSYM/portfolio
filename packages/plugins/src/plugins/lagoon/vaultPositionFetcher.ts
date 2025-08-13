@@ -111,18 +111,6 @@ export default function getVaultPositionFetcher(
         .multipliedBy(conversionRateRaw)
         .dividedBy(10 ** underlyingAsset.decimals);
 
-      if (
-        vaultPositions[i].appTokenAddress ==
-        '0x58126ea908ee01caaa2c9e52ca67a69220fe4089'
-      ) {
-        console.log(
-          'wtf',
-          underlyingAmount.toString(),
-          claimableDepositRequestAmount.toString(),
-          claimableRedeemRequestAmount.toString()
-        );
-      }
-
       const element = registry
         .addElementLiquidity({
           label: 'Vault',
