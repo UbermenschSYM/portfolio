@@ -8,9 +8,8 @@ import { PLATFORM_ID, VAULT_POSITIONS_CACHE_KEY } from './constant';
 import { LagoonVaultAppToken } from './types';
 import { getEvmClient } from '../../utils/clients';
 import { vaultAbi } from './abis';
-import { balanceOfErc20ABI } from '../../utils/evm/erc20Abi';
 import { isSuccessful } from '../../utils/octav/isSuccessful';
-import { getAddress } from 'viem';
+import { ContractFunctionConfig, getAddress } from 'viem';
 
 export default function getVaultPositionFetcher(
   networkId: EvmNetworkIdType,
@@ -36,54 +35,67 @@ export default function getVaultPositionFetcher(
 
     const registry = new ElementRegistry(networkId, platformId);
 
-    const [balancesRes, pendingDepositRes, pendingRedeemRes] =
-      await Promise.all([
-        client.multicall({
-          contracts: vaultPositions.map(
-            (vault) =>
-              ({
-                abi: balanceOfErc20ABI,
-                address: vault.appTokenAddress,
-                functionName: 'balanceOf',
-                args: [getAddress(owner)],
-              } as const)
-          ),
-        }),
-        client.multicall({
-          contracts: vaultPositions.map(
-            (vault) =>
-              ({
-                abi: vaultAbi,
-                address: vault.appTokenAddress,
-                functionName: 'claimableDepositRequest',
-                args: [0n, getAddress(owner)],
-              } as const)
-          ),
-        }),
-        client.multicall({
-          contracts: vaultPositions.map(
-            (vault) =>
-              ({
-                abi: vaultAbi,
-                address: vault.appTokenAddress,
-                functionName: 'claimableRedeemRequest',
-                args: [0n, getAddress(owner)],
-              } as const)
-          ),
-        }),
-      ]);
+    const vaultCalls = vaultPositions.flatMap<
+      ContractFunctionConfig<typeof vaultAbi>
+    >((vault) => [
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'claimableDepositRequest',
+        args: [0n, getAddress(owner)],
+      } as const,
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'maxMint',
+        args: [getAddress(owner)],
+      } as const,
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'balanceOf',
+        args: [getAddress(owner)],
+      } as const,
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'claimableRedeemRequest',
+        args: [0n, getAddress(owner)],
+      } as const,
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'maxRedeem',
+        args: [getAddress(owner)],
+      } as const,
+    ]);
+
+    const multicallResponse = await client.multicall({
+      contracts: vaultCalls,
+    });
 
     for (let i = 0; i < vaultPositions.length; i++) {
-      const [balanceRaw, pendingDepositRaw, pendingRedeemRaw] = [
-        balancesRes[i],
-        pendingDepositRes[i],
-        pendingRedeemRes[i],
+      const baseIndex = i * 3;
+      const [
+        pendingDepositRaw,
+        maxMintRaw,
+        balanceRaw,
+        pendingRedeemRaw,
+        maxRedeemRaw,
+      ] = [
+        multicallResponse[baseIndex],
+        multicallResponse[baseIndex + 1],
+        multicallResponse[baseIndex + 2],
+        multicallResponse[baseIndex + 3],
+        multicallResponse[baseIndex + 4],
       ];
 
       if (
-        !isSuccessful(balanceRaw) ||
         !isSuccessful(pendingDepositRaw) ||
-        !isSuccessful(pendingRedeemRaw)
+        !isSuccessful(maxMintRaw) ||
+        !isSuccessful(balanceRaw) ||
+        !isSuccessful(pendingRedeemRaw) ||
+        !isSuccessful(maxRedeemRaw)
       )
         continue;
 
