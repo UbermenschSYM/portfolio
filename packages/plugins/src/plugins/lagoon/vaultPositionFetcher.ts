@@ -4,7 +4,7 @@ import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
-import { PLATFORM_ID, VAULT_POSITIONS_CACHE_KEY } from './constant';
+import { VAULT_POSITIONS_CACHE_KEY } from './constant';
 import { LagoonVaultAppToken } from './types';
 import { getEvmClient } from '../../utils/clients';
 import { vaultAbi } from './abis';
@@ -21,7 +21,7 @@ export default function getVaultPositionFetcher(
     const vaultPositions = await cache.getItem<LagoonVaultAppToken[]>(
       VAULT_POSITIONS_CACHE_KEY,
       {
-        prefix: PLATFORM_ID,
+        prefix: platformId,
         networkId,
       }
     );
@@ -74,8 +74,14 @@ export default function getVaultPositionFetcher(
       contracts: vaultCalls,
     });
 
+    if (multicallResponse.length !== vaultCalls.length) {
+      throw new Error(
+        `Multicall response length (${multicallResponse.length}) does not match request (${vaultCalls.length}).`
+      );
+    }
+
     for (let i = 0; i < vaultPositions.length; i++) {
-      const baseIndex = i * 3;
+      const baseIndex = i * 5;
       const [
         pendingDepositRaw,
         maxMintRaw,
@@ -107,56 +113,84 @@ export default function getVaultPositionFetcher(
       const underlyingAsset = underlyingAssetPrices.get(underlyingAddress);
       if (!underlyingAsset) continue;
 
-      const underlyingAmount = new BigNumber(balanceRaw.result.toString())
-        .multipliedBy(conversionRateRaw)
-        .dividedBy(10 ** underlyingAsset.decimals);
+      const decimalsFactor = 10 ** underlyingAsset.decimals;
+      const [
+        depositRequestAmount,
+        maxMintAmount,
+        balanceAmount,
+        redeemRequestAmount,
+        maxRedeemAmount,
+      ] = [
+        new BigNumber(pendingDepositRaw.result.toString())
+          .multipliedBy(conversionRateRaw)
+          .dividedBy(decimalsFactor),
+        new BigNumber(maxMintRaw.result.toString())
+          .multipliedBy(conversionRateRaw)
+          .dividedBy(decimalsFactor),
+        new BigNumber(balanceRaw.result.toString())
+          .multipliedBy(conversionRateRaw)
+          .dividedBy(decimalsFactor),
+        new BigNumber(pendingRedeemRaw.result.toString())
+          .multipliedBy(conversionRateRaw)
+          .dividedBy(decimalsFactor),
+        new BigNumber(maxRedeemRaw.result.toString())
+          .multipliedBy(conversionRateRaw)
+          .dividedBy(decimalsFactor),
+      ];
 
-      const claimableDepositRequestAmount = new BigNumber(
-        pendingDepositRaw.result.toString()
-      )
-        .multipliedBy(conversionRateRaw)
-        .dividedBy(10 ** underlyingAsset.decimals);
-
-      const claimableRedeemRequestAmount = new BigNumber(
-        pendingRedeemRaw.result.toString()
-      )
-        .multipliedBy(conversionRateRaw)
-        .dividedBy(10 ** underlyingAsset.decimals);
-
-      const element = registry
-        .addElementLiquidity({
-          label: 'Vault',
-          name: 'Vault',
-        })
-        .addLiquidity();
-
-      element.addAsset({
-        address: underlyingAddress,
-        amount: underlyingAmount.toString(),
-      });
-
-      const depositElement = registry
+      const depositRequestElement = registry
         .addElementLiquidity({
           label: 'Deposit',
           name: 'Deposit Request',
         })
         .addLiquidity();
-
-      depositElement.addAsset({
+      depositRequestElement.addAsset({
         address: underlyingAddress,
-        amount: claimableDepositRequestAmount.toString(),
+        amount: depositRequestAmount.toString(),
       });
 
-      const redeemElement = registry
+      const maxMintElement = registry
         .addElementLiquidity({
           label: 'Staked',
+          name: 'Claimable Deposit Request',
+        })
+        .addLiquidity();
+      maxMintElement.addAsset({
+        address: underlyingAddress,
+        amount: maxMintAmount.toString(),
+      });
+
+      const balanceElement = registry
+        .addElementLiquidity({
+          label: 'Vault',
+          name: 'Vault',
+        })
+        .addLiquidity();
+      balanceElement.addAsset({
+        address: underlyingAddress,
+        amount: balanceAmount.toString(),
+      });
+
+      const redeemRequestElement = registry
+        .addElementLiquidity({
+          label: 'Farming',
           name: 'Redeem Request',
         })
         .addLiquidity();
-
-      redeemElement.addAsset({
+      redeemRequestElement.addAsset({
         address: underlyingAddress,
-        amount: claimableRedeemRequestAmount.toString(),
+        amount: redeemRequestAmount.toString(),
+      });
+
+      const maxRedeemElement = registry
+        .addElementLiquidity({
+          label: 'Yield',
+          name: 'Claimable Redeem Request',
+        })
+        .addLiquidity();
+      maxRedeemElement.addAsset({
+        address: underlyingAddress,
+        amount: maxRedeemAmount.toString(),
       });
     }
 
@@ -164,7 +198,7 @@ export default function getVaultPositionFetcher(
   };
 
   return {
-    id: `${PLATFORM_ID}-${networkId}-vault-positions`,
+    id: `${platformId}-${networkId}-vault-positions`,
     executor,
     networkId,
   };
