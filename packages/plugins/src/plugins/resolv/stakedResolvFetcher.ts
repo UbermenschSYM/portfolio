@@ -6,11 +6,7 @@ import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getBalances } from '../../utils/evm/getBalances';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
-import {
-  PLATFORM_ID,
-  STAKED_POSITIONS_CACHE_KEY,
-  stakingHelperAddress,
-} from './constant';
+import { STAKED_POSITIONS_CACHE_KEY, stakingHelperAddress } from './constant';
 import { StakedResolvAppTokens } from './types';
 import { getEvmClient } from '../../utils/clients';
 import { stakingHelperAbi } from './abis';
@@ -25,11 +21,11 @@ export default function getStakedResolvFetcher(
     const stakedPosition = await cache.getItem<StakedResolvAppTokens>(
       STAKED_POSITIONS_CACHE_KEY,
       {
-        prefix: PLATFORM_ID,
+        prefix: platformId,
         networkId,
       }
     );
-    if (!stakedPosition) throw new Error('No stakedposition found');
+    if (!stakedPosition) throw new Error('No staked position found');
 
     const registry = new ElementRegistry(networkId, platformId);
 
@@ -74,7 +70,7 @@ export default function getStakedResolvFetcher(
   };
 
   return {
-    id: `${PLATFORM_ID}-${networkId}-staked-positions`,
+    id: `${platformId}-${networkId}-staked-positions`,
     executor,
     networkId,
   };
