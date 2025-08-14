@@ -2,7 +2,7 @@ import { ContractBatchProvider } from '@argent/x-multicall';
 
 import { getClientStarknet } from './index';
 
-export const STARKNET_MULTICALL_BATCH_SIZE = 20;
+export const STARKNET_MULTICALL_BATCH_SIZE = 100;
 
 /**
  * Warning: if one call fails, the whole batch will fail
