@@ -10,6 +10,7 @@ import { getEvmClient } from '../../utils/clients';
 import { vaultAbi } from './abis';
 import { isSuccessful } from '../../utils/octav/isSuccessful';
 import { ContractFunctionConfig, getAddress } from 'viem';
+import { zeroBigInt } from '../../utils/misc/constants';
 
 export default function getVaultPositionFetcher(
   networkId: EvmNetworkIdType,
@@ -105,6 +106,16 @@ export default function getVaultPositionFetcher(
       )
         continue;
 
+      if (
+        pendingDepositRaw.result === zeroBigInt &&
+        maxMintRaw.result === zeroBigInt &&
+        balanceRaw.result === zeroBigInt &&
+        pendingRedeemRaw.result === zeroBigInt &&
+        maxRedeemRaw.result === zeroBigInt
+      ) {
+        continue;
+      }
+
       const [underlyingAddress, conversionRateRaw] = [
         vaultPositions[i].underlyingAsset,
         vaultPositions[i].conversionRate,
@@ -121,9 +132,7 @@ export default function getVaultPositionFetcher(
         redeemRequestAmount,
         maxRedeemAmount,
       ] = [
-        new BigNumber(pendingDepositRaw.result.toString())
-          .multipliedBy(conversionRateRaw)
-          .dividedBy(decimalsFactor),
+        new BigNumber(pendingDepositRaw.result.toString()),
         new BigNumber(maxMintRaw.result.toString())
           .multipliedBy(conversionRateRaw)
           .dividedBy(decimalsFactor),
@@ -151,8 +160,8 @@ export default function getVaultPositionFetcher(
 
       const maxMintElement = registry
         .addElementLiquidity({
-          label: 'Staked',
-          name: 'Claimable Deposit Request',
+          label: 'Deposit',
+          name: 'Claimable Deposit',
         })
         .addLiquidity();
       maxMintElement.addAsset({
@@ -173,7 +182,7 @@ export default function getVaultPositionFetcher(
 
       const redeemRequestElement = registry
         .addElementLiquidity({
-          label: 'Farming',
+          label: 'Deposit',
           name: 'Redeem Request',
         })
         .addLiquidity();
@@ -184,7 +193,7 @@ export default function getVaultPositionFetcher(
 
       const maxRedeemElement = registry
         .addElementLiquidity({
-          label: 'Yield',
+          label: 'Deposit',
           name: 'Claimable Redeem Request',
         })
         .addLiquidity();
