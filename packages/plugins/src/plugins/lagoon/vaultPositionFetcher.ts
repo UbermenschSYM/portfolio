@@ -124,7 +124,7 @@ export default function getVaultPositionFetcher(
       const underlyingAsset = underlyingAssetPrices.get(underlyingAddress);
       if (!underlyingAsset) continue;
 
-      const decimalsFactor = 10 ** underlyingAsset.decimals;
+      const decimalsFactor = new BigNumber(10).pow(underlyingAsset.decimals);
       const [
         depositRequestAmount,
         maxMintAmount,
