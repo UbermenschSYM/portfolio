@@ -1,5 +1,3 @@
-import BigNumber from 'bignumber.js';
-
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { Address } from 'viem';
 import { Job, JobExecutor } from '../../Job';
@@ -9,7 +7,6 @@ import { getEvmClient } from '../../utils/clients';
 import { StakedResolvAppTokens } from './types';
 import { stakingAbi } from './abis';
 import { isSuccessful } from '../../utils/octav/isSuccessful';
-import { ethFactorBigInt } from '../../utils/evm/constants';
 
 export default function getStakedResolvJob(
   networkId: EvmNetworkIdType,

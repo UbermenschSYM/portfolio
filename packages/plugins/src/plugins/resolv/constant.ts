@@ -10,4 +10,4 @@ export const stakingHelperAddress =
   '0x948AdEd191e90B94fCB94E0e2Aa6775786f17970';
 
 export const stakedResolvAddresses =
-  '0xfe4bce4b3949c35fb17691d8b03c3cadbe2e5e23';
+  '0xFE4BCE4b3949c35fB17691D8b03c3caDBE2E5E23';

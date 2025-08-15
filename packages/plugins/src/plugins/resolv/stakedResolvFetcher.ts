@@ -4,12 +4,13 @@ import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
-import { getBalances } from '../../utils/evm/getBalances';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { STAKED_POSITIONS_CACHE_KEY, stakingHelperAddress } from './constant';
 import { StakedResolvAppTokens } from './types';
 import { getEvmClient } from '../../utils/clients';
-import { stakingHelperAbi } from './abis';
+import { stakingAbi, stakingHelperAbi } from './abis';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
+import { zeroBigInt } from '../../utils/misc/constants';
 
 export default function getStakedResolvFetcher(
   networkId: EvmNetworkIdType,
@@ -27,29 +28,33 @@ export default function getStakedResolvFetcher(
     );
     if (!stakedPosition) throw new Error('No staked position found');
 
-    const registry = new ElementRegistry(networkId, platformId);
+    const [balancesRes, rewardRes] = await client.multicall({
+      contracts: [
+        {
+          abi: stakingAbi,
+          address: stakedPosition.appTokenAddress,
+          functionName: 'balanceOf',
+          args: [getAddress(owner)],
+        },
+        {
+          abi: stakingHelperAbi,
+          address: stakingHelperAddress,
+          functionName: 'getPendingClaimableReward',
+          args: [getAddress(owner), stakedPosition.rewardToken],
+        },
+      ],
+    });
+    if (!isSuccessful(balancesRes) || !isSuccessful(rewardRes)) return [];
 
-    const [[balancesRes], rewardRes] = await Promise.all([
-      getBalances(
-        getAddress(owner),
-        [stakedPosition.appTokenAddress],
-        networkId
-      ),
-      client.readContract({
-        abi: stakingHelperAbi,
-        address: stakingHelperAddress,
-        functionName: 'getPendingClaimableReward',
-        args: [getAddress(owner), stakedPosition.rewardToken],
-      }),
-    ]);
-
-    if (!balancesRes || !rewardRes) return [];
+    if (balancesRes.result === zeroBigInt && rewardRes.result === zeroBigInt)
+      return [];
 
     const underlyingAddress = stakedPosition.underlyingAsset;
     // The exchange rate is 1:1, so we can use the balance of the underlying asset
     const stakedUnderlyingAmount = new BigNumber(balancesRes.toString());
     const rewardAmount = new BigNumber(rewardRes.toString());
 
+    const registry = new ElementRegistry(networkId, platformId);
     const element = registry
       .addElementLiquidity({
         label: 'Staked',
