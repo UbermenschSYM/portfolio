@@ -10,6 +10,7 @@ import seiFetcher from './fetchers/sei';
 import bitcoinFetcher from './fetchers/bitcoin';
 import solanaNativeFetcher from './fetchers/solana-native';
 import solanaTokens from './fetchers/solana';
+import starknetFetcher from './fetchers/starknet';
 import { fetchers as evmFetchers } from './fetchers/evms';
 import getTokenListsJob from './getTokenListsJob';
 
@@ -58,6 +59,7 @@ export const fetchers: Fetcher[] = [
   suiNftsFetcher,
   seiFetcher,
   bitcoinFetcher,
+  starknetFetcher,
   ...evmFetchers,
 ];
 
