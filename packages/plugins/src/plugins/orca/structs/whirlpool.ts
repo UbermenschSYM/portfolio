@@ -148,6 +148,21 @@ export const tickStruct = new BeetStruct<Tick>(
   (args) => args as Tick
 );
 
+type DynamicTick = Omit<Tick, 'initialized'>;
+
+export const dynamicTickStruct = new BeetStruct<DynamicTick>(
+  [
+    ['liquidityNet', i128],
+    ['liquidityGross', u128],
+    ['feeGrowthOutsideA', u128],
+    ['feeGrowthOutsideB', u128],
+    ['rewardGrowthsOutside1', u128],
+    ['rewardGrowthsOutside2', u128],
+    ['rewardGrowthsOutside3', u128],
+  ],
+  (x) => x as DynamicTick
+);
+
 export type TickArray = {
   padding: Buffer;
   startTickIndex: number;

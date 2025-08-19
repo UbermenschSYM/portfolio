@@ -2,6 +2,7 @@ import { PublicKey } from '@solana/web3.js';
 import BN from 'bn.js';
 import BigNumber from 'bignumber.js';
 import {
+  dynamicTickStruct,
   Position,
   Tick,
   TickArray,
@@ -9,13 +10,12 @@ import {
   Whirlpool,
   WhirlpoolRewardInfo,
 } from './structs/whirlpool';
-import {
-  getParsedMultipleAccountsInfo,
-  ParsedAccount,
-} from '../../utils/solana';
+import { ParsedAccount } from '../../utils/solana';
 import { whirlpoolProgram } from './constants';
 import { getClientSolana } from '../../utils/clients';
 import { toBN } from '../../utils/misc/toBN';
+import { arraysEqual } from '../../utils/misc/arraysEqual';
+import { createEmptyTick } from './helpers';
 
 const TWO = new BN(2);
 const U128 = TWO.pow(new BN(128));
@@ -24,13 +24,24 @@ const MAX_TICK_INDEX = 443636;
 const MIN_TICK_INDEX = -443636;
 const NUM_REWARDS = 3;
 
+const FIXED_TICK_DISCRIMINATOR = Uint8Array.from([
+  69, 97, 189, 190, 110, 7, 66, 187,
+]);
+const DYNAMIC_TICK_DISCRIMINIATOR = Uint8Array.from([
+  17, 216, 246, 142, 225, 199, 218, 56,
+]);
+const DYNAMIC_START_TICK_OFFSET = 8; // i32 LE
+const DYNAMIC_WHIRLPOOL_OFFSET = 12; // Pubkey
+const DYNAMIC_BITMAP_OFFSET = 44; // u128 LE (88 useful bits)
+const DYNAMIC_TICKS_OFFSET = 60; // compact bodies start
+
 export const getTickArraysAsMap = async (
   positionsInfo: (ParsedAccount<Position> | null)[],
   whirlpoolMap: Map<string, Whirlpool>
 ): Promise<Map<string, TickArray>> => {
   const client = getClientSolana();
 
-  const tickArrayAddresses = [];
+  const tickArrayAddresses: PublicKey[] = [];
 
   for (let index = 0; index < positionsInfo.length; index++) {
     const positionInfo = positionsInfo[index];
@@ -59,20 +70,94 @@ export const getTickArraysAsMap = async (
     );
   }
 
-  const tickArrays = await getParsedMultipleAccountsInfo(
-    client,
-    tickArrayStruct,
+  const tickArraysRaw = await client.getMultipleAccountsInfo(
     tickArrayAddresses
   );
 
   const tickArraysAsMap = new Map<string, TickArray>();
 
-  tickArrays.forEach((ta) => {
-    if (ta) tickArraysAsMap.set(ta.pubkey.toString(), ta);
+  tickArraysRaw.forEach((tickArrayRaw, i) => {
+    if (!tickArrayRaw?.data) return;
+    const data = tickArrayRaw.data as Buffer;
+    const discriminator = data.subarray(0, 8);
+
+    let parsedTickArray: TickArray | null = null;
+
+    // process fixed ticks normally
+    if (arraysEqual(discriminator, FIXED_TICK_DISCRIMINATOR)) {
+      const [tickArray] = tickArrayStruct.deserialize(data);
+      parsedTickArray = tickArray;
+    }
+
+    // process dynamic ticks with some gymnastics
+    if (arraysEqual(discriminator, DYNAMIC_TICK_DISCRIMINIATOR)) {
+      parsedTickArray = parseDynamicTickArrayWithBeet(data);
+    }
+
+    if (parsedTickArray)
+      tickArraysAsMap.set(tickArrayAddresses[i].toString(), parsedTickArray);
   });
 
   return tickArraysAsMap;
 };
+
+/**
+ * https://orcaso.notion.site/Dynamic-Tick-Arrays-19f228f9f08880dba9ecce2be85799c5
+ * Fixed ticks have 88 length and all populated
+ * Dynamic ticks have 88 length and some populated
+ * We basically loop all 88 lengths.
+ * 1. No tick -> make an empty placeholder tick
+ * 2. Tick is initialized -> parse the tick as standard tick
+ *
+ * Layout (from Orca Dynamic Tick Arrays spec)
+ *
+ * [0-7] - 8 bytes - account discriminator
+ * [8-11] - 4 bytes - start_index (i32 LE)
+ * [12-43] - 32 bytes - whirlpool Pubkey
+ * [44-59] - 16 bytes - tick bitmap (u128 LE) — only the lowest 88 bits are used
+ * [60-] - dynamic length - ticks:
+ * for each set tick (0-87): 1-byte tag (0x00 = Uninitialized, 0x01 = Initialized) + 112-byte tick body
+ */
+function parseDynamicTickArrayWithBeet(data: Buffer): TickArray {
+  const startTickIndex = data.readInt32LE(DYNAMIC_START_TICK_OFFSET);
+  const whirlpool = new PublicKey(
+    data.subarray(DYNAMIC_WHIRLPOOL_OFFSET, DYNAMIC_WHIRLPOOL_OFFSET + 32)
+  );
+
+  const bitmap = new BN(
+    data.subarray(DYNAMIC_BITMAP_OFFSET, DYNAMIC_BITMAP_OFFSET + 16),
+    'le'
+  );
+
+  const ticks: Tick[] = new Array(TICK_ARRAY_SIZE);
+
+  let cursor = DYNAMIC_TICKS_OFFSET;
+  for (let i = 0; i < TICK_ARRAY_SIZE; i++) {
+    if (!bitmap.testn(i)) {
+      ticks[i] = createEmptyTick();
+      continue;
+    }
+
+    // DynamicTick enum tag: 0x00 (Uninitialized) | 0x01 (Initialized)
+    const tag = data.readUInt8(cursor);
+    cursor += 1;
+    if (tag !== 1) {
+      ticks[i] = createEmptyTick();
+      continue;
+    }
+
+    const [body, next] = dynamicTickStruct.deserialize(data, cursor);
+    cursor = next;
+    ticks[i] = { initialized: true, ...body };
+  }
+
+  return {
+    padding: Buffer.alloc(8),
+    startTickIndex,
+    ticks,
+    whirlpool,
+  } as TickArray;
+}
 
 export const calcFeesAndRewards = (
   whirlpool: Whirlpool,
@@ -343,7 +428,7 @@ export function getCollectRewardsQuoteInternal(param: {
   const tickUpperRewardGrowthsOutside = [
     tickUpper.rewardGrowthsOutside1,
     tickUpper.rewardGrowthsOutside2,
-    tickLower.rewardGrowthsOutside3,
+    tickUpper.rewardGrowthsOutside3,
   ];
 
   for (const i of range) {

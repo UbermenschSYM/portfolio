@@ -5,6 +5,7 @@ import Decimal from 'decimal.js';
 
 import { PublicKey } from '@solana/web3.js';
 import { whirlpoolProgram } from './constants';
+import { zeroBigNumber } from '../../utils/misc/constants';
 
 export function signedShiftRight(n0: BN, shiftBy: number, bitWidth: number) {
   const twoN0 = n0.toTwos(bitWidth).shrn(shiftBy);
@@ -345,4 +346,17 @@ export function getPositionAddress(
     [Buffer.from('position'), positionMint.toBuffer()],
     programId || whirlpoolProgram
   )[0];
+}
+
+export function createEmptyTick() {
+  return {
+    initialized: false,
+    liquidityNet: zeroBigNumber,
+    liquidityGross: zeroBigNumber,
+    feeGrowthOutsideA: zeroBigNumber,
+    feeGrowthOutsideB: zeroBigNumber,
+    rewardGrowthsOutside1: zeroBigNumber,
+    rewardGrowthsOutside2: zeroBigNumber,
+    rewardGrowthsOutside3: zeroBigNumber,
+  };
 }
