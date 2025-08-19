@@ -1,0 +1,1 @@
+export { vaultAbi } from './vault';
