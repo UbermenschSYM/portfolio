@@ -81,7 +81,7 @@ export default function getVaultPositionFetcher(
       );
     }
 
-    for (let i = 0; i < vaultPositions.length; i++) {
+    vaultPositions.forEach((_call, i) => {
       const baseIndex = i * 5;
       const [
         pendingDepositRaw,
@@ -104,7 +104,7 @@ export default function getVaultPositionFetcher(
         !isSuccessful(pendingRedeemRaw) ||
         !isSuccessful(maxRedeemRaw)
       )
-        continue;
+        return;
 
       if (
         pendingDepositRaw.result === zeroBigInt &&
@@ -112,9 +112,8 @@ export default function getVaultPositionFetcher(
         balanceRaw.result === zeroBigInt &&
         pendingRedeemRaw.result === zeroBigInt &&
         maxRedeemRaw.result === zeroBigInt
-      ) {
-        continue;
-      }
+      )
+        return;
 
       const [underlyingAddress, conversionRateRaw] = [
         vaultPositions[i].underlyingAsset,
@@ -122,7 +121,7 @@ export default function getVaultPositionFetcher(
       ];
 
       const underlyingAsset = underlyingAssetPrices.get(underlyingAddress);
-      if (!underlyingAsset) continue;
+      if (!underlyingAsset) return;
 
       const decimalsFactor = new BigNumber(10).pow(underlyingAsset.decimals);
       const [
@@ -201,7 +200,7 @@ export default function getVaultPositionFetcher(
         address: underlyingAddress,
         amount: maxRedeemAmount.toString(),
       });
-    }
+    });
 
     return registry.getElements(cache);
   };
