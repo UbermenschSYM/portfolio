@@ -207,6 +207,7 @@ import * as ekubo from './plugins/ekubo';
 import * as vesu from './plugins/vesu';
 import * as lagoon from './plugins/lagoon';
 import * as resolv from './plugins/resolv';
+import * as velvetV3 from './plugins/velvet-v3';
 
 import { solanaSimpleFetcher } from './plugins/tokens';
 
@@ -427,6 +428,7 @@ const modules = [
   vesu,
   lagoon,
   resolv,
+  velvetV3,
 ];
 
 // JOBS //
