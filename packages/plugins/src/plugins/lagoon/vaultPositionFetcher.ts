@@ -42,7 +42,7 @@ export default function getVaultPositionFetcher(
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
-        functionName: 'claimableDepositRequest',
+        functionName: 'pendingDepositRequest',
         args: [0n, getAddress(owner)],
       } as const,
       {
@@ -60,7 +60,7 @@ export default function getVaultPositionFetcher(
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
-        functionName: 'claimableRedeemRequest',
+        functionName: 'pendingRedeemRequest',
         args: [0n, getAddress(owner)],
       } as const,
       {
@@ -68,6 +68,11 @@ export default function getVaultPositionFetcher(
         address: vault.appTokenAddress,
         functionName: 'maxRedeem',
         args: [getAddress(owner)],
+      } as const,
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'decimals',
       } as const,
     ]);
 
@@ -82,19 +87,21 @@ export default function getVaultPositionFetcher(
     }
 
     vaultPositions.forEach((_call, i) => {
-      const baseIndex = i * 5;
+      const baseIndex = i * 6;
       const [
         pendingDepositRaw,
         maxMintRaw,
         balanceRaw,
         pendingRedeemRaw,
         maxRedeemRaw,
+        decimalsRaw,
       ] = [
         multicallResponse[baseIndex],
         multicallResponse[baseIndex + 1],
         multicallResponse[baseIndex + 2],
         multicallResponse[baseIndex + 3],
         multicallResponse[baseIndex + 4],
+        multicallResponse[baseIndex + 5],
       ];
 
       if (
@@ -102,7 +109,8 @@ export default function getVaultPositionFetcher(
         !isSuccessful(maxMintRaw) ||
         !isSuccessful(balanceRaw) ||
         !isSuccessful(pendingRedeemRaw) ||
-        !isSuccessful(maxRedeemRaw)
+        !isSuccessful(maxRedeemRaw) ||
+        !isSuccessful(decimalsRaw)
       )
         return;
 
@@ -123,27 +131,29 @@ export default function getVaultPositionFetcher(
       const underlyingAsset = underlyingAssetPrices.get(underlyingAddress);
       if (!underlyingAsset) return;
 
-      const decimalsFactor = new BigNumber(10).pow(underlyingAsset.decimals);
+      const vaultDecimalsFactor = new BigNumber(10).pow(
+        decimalsRaw.result.toString()
+      );
       const [
-        depositRequestAmount,
+        pendingDepositAmount,
         maxMintAmount,
         balanceAmount,
-        redeemRequestAmount,
+        pendingRedeemAmount,
         maxRedeemAmount,
       ] = [
         new BigNumber(pendingDepositRaw.result.toString()),
         new BigNumber(maxMintRaw.result.toString())
           .multipliedBy(conversionRateRaw)
-          .dividedBy(decimalsFactor),
+          .dividedBy(vaultDecimalsFactor),
         new BigNumber(balanceRaw.result.toString())
           .multipliedBy(conversionRateRaw)
-          .dividedBy(decimalsFactor),
+          .dividedBy(vaultDecimalsFactor),
         new BigNumber(pendingRedeemRaw.result.toString())
           .multipliedBy(conversionRateRaw)
-          .dividedBy(decimalsFactor),
+          .dividedBy(vaultDecimalsFactor),
         new BigNumber(maxRedeemRaw.result.toString())
           .multipliedBy(conversionRateRaw)
-          .dividedBy(decimalsFactor),
+          .dividedBy(vaultDecimalsFactor),
       ];
 
       const depositRequestElement = registry
@@ -154,13 +164,13 @@ export default function getVaultPositionFetcher(
         .addLiquidity();
       depositRequestElement.addAsset({
         address: underlyingAddress,
-        amount: depositRequestAmount.toString(),
+        amount: pendingDepositAmount.toString(),
       });
 
       const maxMintElement = registry
         .addElementLiquidity({
           label: 'Deposit',
-          name: 'Claimable Deposit',
+          name: 'Claimable Shares',
         })
         .addLiquidity();
       maxMintElement.addAsset({
@@ -187,7 +197,7 @@ export default function getVaultPositionFetcher(
         .addLiquidity();
       redeemRequestElement.addAsset({
         address: underlyingAddress,
-        amount: redeemRequestAmount.toString(),
+        amount: pendingRedeemAmount.toString(),
       });
 
       const maxRedeemElement = registry

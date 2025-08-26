@@ -1,5 +1,8 @@
-import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { SUBGRAPH_NETWORK_ID_MAP } from './constant';
+import { EvmNetworkIdType, formatEvmAddress } from '@sonarwatch/portfolio-core';
+import {
+  IGNORED_VAULTS_BY_NETWORK_ID,
+  SUBGRAPH_NETWORK_ID_MAP,
+} from './constant';
 import axios from 'axios';
 import { InitializedVaultsResponse } from './types';
 import { Address } from 'viem';
@@ -32,7 +35,13 @@ export async function getVaultAddresses(
         'Unexpected subgraph response shape (initializeds missing)'
       );
     }
-    return items.map((v) => v.vault);
+    const formatted = items.map((v) => formatEvmAddress(v.vault)) as Address[];
+    const unique = Array.from(new Set(formatted));
+    const vaultsToIgnore =
+      IGNORED_VAULTS_BY_NETWORK_ID[networkId] ??
+      ([].map((a) => formatEvmAddress(a)) as Address[]);
+
+    return unique.filter((v) => !vaultsToIgnore.includes(v));
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);
     throw new Error(
