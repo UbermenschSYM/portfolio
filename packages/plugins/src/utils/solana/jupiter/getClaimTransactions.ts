@@ -6,13 +6,14 @@ import {
 } from '@sonarwatch/tx-parser';
 import { Claim } from '@sonarwatch/portfolio-core';
 import { getClientSolana } from '../../clients';
+import getClientSolanaDas from '../../clients/getClientSolanaDas';
 
 export const getClaimTransactions = async (
   owner: PublicKey | string,
   claimStatusPk: PublicKey | string,
   mint: PublicKey | string
 ): Promise<Claim[]> => {
-  const client = getClientSolana();
+  const client = getClientSolanaDas();
 
   const signatures = await getSignatures(client, claimStatusPk.toString());
   const transactions = await getTransactions(

@@ -10,6 +10,7 @@ import { getClientAptos, getClientSolana, getEvmClient } from '../clients';
 import { hasTransactionsAptos } from './hasTransactionsAptos';
 import { hasTransactionsEvm } from './hasTransactionsEvm';
 import { hasTransactionsSolana } from './hasTransactionsSolana';
+import getClientSolanaDas from '../clients/getClientSolanaDas';
 
 export async function hasTransactions(
   address: string,
@@ -27,7 +28,7 @@ export async function hasTransactions(
     case NetworkId.aptos:
       return hasTransactionsAptos(address, getClientAptos());
     case NetworkId.solana:
-      return hasTransactionsSolana(address, getClientSolana());
+      return hasTransactionsSolana(address, getClientSolanaDas());
     default:
       throw new Error(`Network ${networkId} not supported`);
   }
