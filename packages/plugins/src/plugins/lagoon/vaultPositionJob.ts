@@ -32,6 +32,11 @@ export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
         functionName: 'convertToAssets',
         args: [BigInt(ethFactorBigInt)],
       } as const,
+      {
+        abi: vaultAbi,
+        address: vaultAddress,
+        functionName: 'totalSupply',
+      } as const,
     ]);
 
     const multicallResponse = await client.multicall({
@@ -46,14 +51,17 @@ export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
 
     const vaultPositions = vaultAddresses
       .map((vaultAddress, i) => {
-        const baseIndex = i * 2;
-        const [underlyingAsset, conversionRateRaw] = [
+        const baseIndex = i * 3;
+        const [underlyingAsset, conversionRateRaw, totalSupplyRaw] = [
           multicallResponse[baseIndex],
           multicallResponse[baseIndex + 1],
+          multicallResponse[baseIndex + 2],
         ];
 
-        if (!isSuccessful(underlyingAsset) || !isSuccessful(conversionRateRaw))
+        if (!isSuccessful(underlyingAsset) || !isSuccessful(conversionRateRaw) || !isSuccessful(totalSupplyRaw))
           return null;
+
+        if (totalSupplyRaw.result.toString() === '0') return null;
 
         return {
           appTokenAddress: formatEvmAddress(vaultAddress),
