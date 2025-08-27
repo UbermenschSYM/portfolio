@@ -74,6 +74,12 @@ export default function getVaultPositionFetcher(
         address: vault.appTokenAddress,
         functionName: 'decimals',
       } as const,
+      {
+        abi: vaultAbi,
+        address: vault.appTokenAddress,
+        functionName: 'claimableDepositRequest',
+        args: [0n, getAddress(owner)],
+      } as const,
     ]);
 
     const multicallResponse = await client.multicall({
@@ -87,7 +93,7 @@ export default function getVaultPositionFetcher(
     }
 
     vaultPositions.forEach((_call, i) => {
-      const baseIndex = i * 6;
+      const baseIndex = i * 7;
       const [
         pendingDepositRaw,
         maxMintRaw,
@@ -95,6 +101,7 @@ export default function getVaultPositionFetcher(
         pendingRedeemRaw,
         maxRedeemRaw,
         decimalsRaw,
+        claimableDepositRequestRaw,
       ] = [
         multicallResponse[baseIndex],
         multicallResponse[baseIndex + 1],
@@ -102,6 +109,7 @@ export default function getVaultPositionFetcher(
         multicallResponse[baseIndex + 3],
         multicallResponse[baseIndex + 4],
         multicallResponse[baseIndex + 5],
+        multicallResponse[baseIndex + 6],
       ];
 
       if (
@@ -110,7 +118,8 @@ export default function getVaultPositionFetcher(
         !isSuccessful(balanceRaw) ||
         !isSuccessful(pendingRedeemRaw) ||
         !isSuccessful(maxRedeemRaw) ||
-        !isSuccessful(decimalsRaw)
+        !isSuccessful(decimalsRaw) ||
+        !isSuccessful(claimableDepositRequestRaw)
       )
         return;
 
@@ -140,6 +149,7 @@ export default function getVaultPositionFetcher(
         balanceAmount,
         pendingRedeemAmount,
         maxRedeemAmount,
+        claimableDepositRequest,
       ] = [
         new BigNumber(pendingDepositRaw.result.toString()),
         new BigNumber(maxMintRaw.result.toString())
@@ -154,6 +164,7 @@ export default function getVaultPositionFetcher(
         new BigNumber(maxRedeemRaw.result.toString())
           .multipliedBy(conversionRateRaw)
           .dividedBy(vaultDecimalsFactor),
+        new BigNumber(claimableDepositRequestRaw.result.toString())
       ];
 
       const depositRequestElement = registry
@@ -167,16 +178,18 @@ export default function getVaultPositionFetcher(
         amount: pendingDepositAmount.toString(),
       });
 
-      const maxMintElement = registry
-        .addElementLiquidity({
-          label: 'Deposit',
-          name: 'Claimable Shares',
-        })
-        .addLiquidity();
-      maxMintElement.addAsset({
-        address: underlyingAddress,
-        amount: maxMintAmount.toString(),
-      });
+      if (maxMintAmount.isGreaterThan(0) && claimableDepositRequest.isGreaterThan(0)) {     
+        const maxMintElement = registry
+               .addElementLiquidity({
+                 label: 'Deposit',
+                 name: 'Claimable Shares',
+               })
+               .addLiquidity();
+             maxMintElement.addAsset({
+               address: underlyingAddress,
+               amount: maxMintAmount.toString(),
+             }); 
+       }
 
       const balanceElement = registry
         .addElementLiquidity({

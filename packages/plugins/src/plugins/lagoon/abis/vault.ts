@@ -14,9 +14,26 @@ export const vaultAbi = [
     type: 'function',
   },
   {
+    inputs: [],
+    name: 'totalSupply',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
     inputs: [{ internalType: 'uint256', name: 'shares', type: 'uint256' }],
     name: 'convertToAssets',
     outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'requestId', type: 'uint256' },
+      { internalType: 'address', name: 'controller', type: 'address' },
+    ],
+    name: 'claimableDepositRequest',
+    outputs: [{ internalType: 'uint256', name: 'assets', type: 'uint256' }],
     stateMutability: 'view',
     type: 'function',
   },
