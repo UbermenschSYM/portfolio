@@ -20,6 +20,7 @@ export const NetworkId = {
   base: 'base',
   everclear: 'everclear',
   starknet: 'starknet',
+  plume: 'plume',
 } as const;
 
 /**
@@ -45,6 +46,7 @@ export type EvmNetworkIdType =
   | typeof NetworkId.fraxtal
   | typeof NetworkId.hyperevm
   | typeof NetworkId.optimism
+  | typeof NetworkId.plume
   | typeof NetworkId.polygon;
 
 /**

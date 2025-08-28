@@ -157,20 +157,21 @@ export function parseLpTag(tag: string): {
 }
 
 export const llamaIdByNetworkId: Record<NetworkIdType, string> = {
-  [NetworkId.bitcoin]: 'bitcoin',
-  [NetworkId.solana]: 'solana',
-  [NetworkId.ethereum]: 'ethereum',
-  [NetworkId.avalanche]: 'avax',
-  [NetworkId.polygon]: 'polygon',
   [NetworkId.aptos]: 'aptos',
-  [NetworkId.sui]: 'sui',
-  [NetworkId.sei]: 'sei',
-  [NetworkId.bnb]: 'bsc',
-  [NetworkId.fraxtal]: 'fraxtal',
   [NetworkId.arbitrum]: 'arbitrum',
-  [NetworkId.optimism]: 'optimism',
+  [NetworkId.avalanche]: 'avax',
   [NetworkId.base]: 'base',
-  [NetworkId.hyperevm]: 'hyperliquid',
+  [NetworkId.bitcoin]: 'bitcoin',
+  [NetworkId.bnb]: 'bsc',
+  [NetworkId.ethereum]: 'ethereum',
   [NetworkId.everclear]: '', // doesnt exist on llama
+  [NetworkId.fraxtal]: 'fraxtal',
+  [NetworkId.hyperevm]: 'hyperliquid',
+  [NetworkId.optimism]: 'optimism',
+  [NetworkId.plume]: 'plume',
+  [NetworkId.polygon]: 'polygon',
+  [NetworkId.sei]: 'sei',
+  [NetworkId.solana]: 'solana',
   [NetworkId.starknet]: 'starknet',
+  [NetworkId.sui]: 'sui',
 } as const;

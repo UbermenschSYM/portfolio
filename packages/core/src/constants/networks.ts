@@ -28,6 +28,8 @@ import {
   starknetNativeAddress,
   suiNativeAddress,
   suiNativeDecimals,
+  plumeNativeAddress,
+  plumeNativeWrappedAddress,
 } from './addresses';
 
 export const bitcoinNetwork: Network = {
@@ -312,6 +314,30 @@ export const optimismNetwork: Network = {
   tokenListUrl: '',
 };
 
+export const plumeNetwork: Network = {
+  id: NetworkId.plume,
+  name: 'Plume',
+  image: 'https://images.octav.fi/chains/plume_icon.svg',
+  addressSystem: AddressSystem.evm,
+  chainId: 98866,
+  native: {
+    address: plumeNativeAddress,
+    decimals: 18,
+    coingeckoId: 'plume',
+  },
+  nativeWrapped: {
+    address: plumeNativeWrappedAddress,
+    decimals: 18,
+    coingeckoId: 'plume',
+  },
+  isLive: true,
+  geckoId: 'plume',
+  llamaId: 'Plume Mainnet',
+  // TODO: Update this after the token list job has run
+  tokenListUrl:
+    'https://gist.githubusercontent.com/wpoulin/fa186191bde971a7dd54c3708e72cb2d/raw/2270f24b0653d1c6fced82b4181b4c5901a0e744/sonarwatch.plume.tokenlist.json',
+};
+
 export const hyperevmNetwork: Network = {
   id: NetworkId.hyperevm,
   name: 'HyperEVM',
@@ -385,6 +411,7 @@ export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.fraxtal]: fraxtalNetwork,
   [NetworkId.hyperevm]: hyperevmNetwork,
   [NetworkId.optimism]: optimismNetwork,
+  [NetworkId.plume]: plumeNetwork,
   [NetworkId.polygon]: polygonNetwork,
   [NetworkId.sei]: seiNetwork,
   [NetworkId.solana]: solanaNetwork,

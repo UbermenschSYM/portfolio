@@ -77,11 +77,42 @@ export const everclear = defineChain({
   blockExplorers: {
     etherscan: {
       name: 'Blockscout',
-      url: 'https://scan.everclear.org/',
+      url: 'https://scan.everclear.org',
     },
     default: {
       name: 'Blockscout',
-      url: 'https://scan.everclear.org/',
+      url: 'https://scan.everclear.org',
+    },
+  },
+});
+
+export const plume = defineChain({
+  id: 98866,
+  network: 'plume',
+  name: 'Plume',
+  nativeCurrency: { name: 'Plume', symbol: 'PLUME', decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: ['https://rpc.plume.org'],
+    },
+    public: {
+      http: ['https://rpc.plume.org'],
+    },
+  },
+  blockExplorers: {
+    etherscan: {
+      name: 'Blockscout',
+      url: 'https://explorer.plume.org',
+    },
+    default: {
+      name: 'Blockscout',
+      url: 'https://explorer.plume.org',
+    },
+  },
+  contracts: {
+    multicall3: {
+      // https://www.multicall3.com/deployments
+      address: '0xcA11bde05977b3631167028862bE2a173976CA11',
     },
   },
 });

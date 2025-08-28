@@ -15,7 +15,7 @@ import {
 } from 'viem/chains';
 import process from 'node:process';
 import urlToRpcEndpoint from './urlToRpcEndpoint';
-import { everclear, fraxtal, hyperevm } from './customViemChains';
+import { everclear, fraxtal, hyperevm, plume } from './customViemChains';
 
 export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   ethereum: mainnet,
@@ -28,6 +28,7 @@ export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   base,
   hyperevm,
   everclear,
+  plume,
 };
 
 export function getUrlEndpoints(): Record<NetworkIdType, string> {
@@ -64,6 +65,7 @@ export function getUrlEndpoints(): Record<NetworkIdType, string> {
     starknet:
       process.env['PORTFOLIO_STARKNET_RPC'] ||
       'https://starknet-mainnet.public.blastapi.io',
+    plume: process.env['PORTFOLIO_PLUME_RPC'] || 'https://rpc.plume.org',
   };
 }
 
