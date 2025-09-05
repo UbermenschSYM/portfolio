@@ -50,7 +50,7 @@ const executor: JobExecutor = async (cache: Cache) => {
       `https://web-api.exponent.finance/api/market-history/${ptToken.marketAddress}`
     );
 
-    if (marketHistory.data.data?.ptYield?.week) {
+    if (marketHistory.data.data?.ptYield?.week?.length) {
       const priceHistoryDatum = marketHistory.data.data.ptYield.week.reduce(
         (max, item) => (item.t > max.t ? item : max)
       );
