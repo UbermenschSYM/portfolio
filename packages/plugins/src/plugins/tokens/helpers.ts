@@ -168,7 +168,7 @@ export const llamaIdByNetworkId: Record<NetworkIdType, string> = {
   [NetworkId.fraxtal]: 'fraxtal',
   [NetworkId.hyperevm]: 'hyperliquid',
   [NetworkId.optimism]: 'optimism',
-  [NetworkId.plume]: 'plume',
+  [NetworkId.plume]: 'plume_mainnet',
   [NetworkId.polygon]: 'polygon',
   [NetworkId.sei]: 'sei',
   [NetworkId.solana]: 'solana',

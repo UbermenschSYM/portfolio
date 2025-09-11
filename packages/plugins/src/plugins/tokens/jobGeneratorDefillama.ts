@@ -5,7 +5,6 @@ import {
   walletTokensPlatformId,
   TokenPriceSource,
   UniTokenInfo,
-  NetworkId,
 } from '@sonarwatch/portfolio-core';
 import axios from 'axios';
 import {

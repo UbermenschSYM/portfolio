@@ -333,9 +333,8 @@ export const plumeNetwork: Network = {
   isLive: true,
   geckoId: 'plume',
   llamaId: 'Plume Mainnet',
-  // TODO: Update this after the token list job has run
   tokenListUrl:
-    'https://gist.githubusercontent.com/wpoulin/fa186191bde971a7dd54c3708e72cb2d/raw/2270f24b0653d1c6fced82b4181b4c5901a0e744/sonarwatch.plume.tokenlist.json',
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.plume.tokenlist.json',
 };
 
 export const hyperevmNetwork: Network = {

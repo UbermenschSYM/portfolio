@@ -33,7 +33,7 @@ export const jobs: Job[] = [
   // jobGenerator(NetworkId.sei),
 
   // TODO: Replace with jobGeneratorDefillama once token prices are fixed (e.g plume price)
-  jobGenerator(NetworkId.plume),
+  // jobGenerator(NetworkId.plume),
   // jobGenerator(NetworkId.bnb),
   // jobGenerator(NetworkId.fraxtal),
 
@@ -47,7 +47,7 @@ export const jobs: Job[] = [
   jobGeneratorDefillama(NetworkId.ethereum),
   jobGeneratorDefillama(NetworkId.fraxtal),
   jobGeneratorDefillama(NetworkId.hyperevm),
-  //jobGeneratorDefillama(NetworkId.plume),
+  jobGeneratorDefillama(NetworkId.plume),
   jobGeneratorDefillama(NetworkId.polygon),
   jobGeneratorDefillama(NetworkId.sei),
   jobGeneratorDefillama(NetworkId.solana, true),
