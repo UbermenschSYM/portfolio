@@ -1,8 +1,8 @@
 import {
   Address,
-  ContractFunctionConfig,
-  MulticallResult,
+  ContractFunctionParameters,
   getAddress,
+  MulticallResponse,
   zeroAddress,
 } from 'viem';
 import { GearboxNetworkIdType } from '../constants';
@@ -11,6 +11,7 @@ import { creditManagerV301ABI } from '../abis';
 import { CreditAccountInfoResponse, CreditManagerInfo } from '../types';
 import { zeroBigInt } from '../../../utils/misc/constants';
 import { balanceOfErc20ABI } from '../../../utils/evm/erc20Abi';
+import { isSuccessful } from '../../../utils/octav/isSuccessful';
 
 export async function getCreditManagersInfo(
   creditManagers: Address[],
@@ -19,12 +20,11 @@ export async function getCreditManagersInfo(
   const MAX_ENABLED_BITS = 255;
   const client = getEvmClient(networkId);
 
-  const underlyingCalls: ContractFunctionConfig<typeof creditManagerV301ABI>[] =
-    creditManagers.map((cm) => ({
-      address: cm,
-      abi: creditManagerV301ABI,
-      functionName: 'underlying',
-    }));
+  const underlyingCalls = creditManagers.map((cm) => ({
+    address: cm,
+    abi: creditManagerV301ABI,
+    functionName: 'underlying',
+  }));
 
   const underlyingResults = await client.multicall({
     contracts: underlyingCalls,
@@ -46,14 +46,15 @@ export async function getCreditManagersInfo(
    * This loop builds the full list of these calls for all credit managers,
    * resulting in MAX_ENABLED_BITS × creditManagers.length total calls.
    */
-  const collateralCalls: ContractFunctionConfig<typeof creditManagerV301ABI>[] =
-    [];
+  const collateralCalls: ContractFunctionParameters<
+    typeof creditManagerV301ABI
+  >[] = [];
   for (const cm of creditManagers) {
     for (let bit = 0; bit < MAX_ENABLED_BITS; bit++) {
       // eslint-disable-next-line no-bitwise
       const tokenMask = 1n << BigInt(bit);
       collateralCalls.push({
-        address: cm,
+        address: getAddress(cm),
         abi: creditManagerV301ABI,
         functionName: 'collateralTokenByMask',
         args: [tokenMask],
@@ -123,7 +124,7 @@ export async function getCreditAccountsForManagers(
   const creditAccountsToCreditManager: Record<string, CreditManagerInfo> = {};
 
   for (let i = 0; i < responses.length; i++) {
-    const res = responses[i] as MulticallResult<Address[]>;
+    const res = responses[i] as MulticallResponse<Address[]>;
     const cmInfo = creditManagersWithInfo[i];
 
     if (res.error || !res.result) continue;
@@ -147,9 +148,7 @@ export async function getOwnersCreditAccounts(
   const ownerAddress = getAddress(owner);
 
   const creditAccountsInfoResponses = await client.multicall({
-    contracts: creditAccounts.map<
-      ContractFunctionConfig<typeof creditManagerV301ABI>
-    >((creditAccount) => ({
+    contracts: creditAccounts.map((creditAccount) => ({
       abi: creditManagerV301ABI,
       address: creditAccountsToCreditManager[creditAccount].address,
       functionName: 'creditAccountInfo',
@@ -160,7 +159,7 @@ export async function getOwnersCreditAccounts(
   return creditAccounts.filter((creditAccount, i) => {
     const response = creditAccountsInfoResponses[
       i
-    ] as MulticallResult<CreditAccountInfoResponse>;
+    ] as MulticallResponse<CreditAccountInfoResponse>;
     if (response.error) return false;
 
     const [, , , , , , , accountOwner] = response.result;
@@ -181,9 +180,7 @@ export async function getCreditAccountPositions(
 > {
   const client = getEvmClient(networkId);
 
-  const calcDebtCalls = ownersCreditAccounts.map<
-    ContractFunctionConfig<typeof creditManagerV301ABI>
-  >((creditAccount) => ({
+  const calcDebtCalls = ownersCreditAccounts.map((creditAccount) => ({
     abi: creditManagerV301ABI,
     address: creditAccountsToCreditManager[creditAccount].address,
     functionName: 'calcDebtAndCollateral',
@@ -195,7 +192,7 @@ export async function getCreditAccountPositions(
   const calls: {
     creditAccount: Address;
     token: Address;
-    call: ContractFunctionConfig<typeof balanceOfErc20ABI>;
+    call: ContractFunctionParameters<typeof balanceOfErc20ABI>;
   }[] = [];
 
   for (const creditAccount of ownersCreditAccounts) {
@@ -249,14 +246,14 @@ export async function getCreditAccountPositions(
   for (let i = 0; i < ownersCreditAccounts.length; i++) {
     const creditAccount = ownersCreditAccounts[i];
     const cmInfo = creditAccountsToCreditManager[creditAccount];
-    const debtCall = calcDebtResults[i];
-    if (debtCall.error || !debtCall.result) continue;
-
-    const { debt, accruedInterest, accruedFees } = debtCall.result as {
+    const debtCall = calcDebtResults[i] as MulticallResponse<{
       debt: bigint;
       accruedInterest: bigint;
       accruedFees: bigint;
-    };
+    }>;
+    if (!isSuccessful(debtCall) || !debtCall.result) continue;
+
+    const { debt, accruedInterest, accruedFees } = debtCall.result;
 
     finalResult.push({
       address: creditAccount,

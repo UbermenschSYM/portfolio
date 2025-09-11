@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js';
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import request, { gql } from 'graphql-request';
-import { Address, ContractFunctionResult, MulticallResult } from 'viem';
+import { Address, MulticallResponse } from 'viem';
 import { TheGraphUniV2Pair, UniV2Pair } from './types';
 import { getEvmClient } from '../../utils/clients';
 import { abi } from './abis';
@@ -70,87 +70,77 @@ export async function getPairsDetails(
 ): Promise<UniV2Pair[]> {
   const client = getEvmClient(networkId);
 
-  const decimalsBase = {
-    abi: [abi.decimals],
-    functionName: abi.decimals.name,
-  } as const;
+  const pairContracts = contracts.flatMap(
+    (contract) =>
+      [
+        {
+          abi: abi,
+          functionName: 'token0',
+          address: contract,
+        },
+        {
+          abi: abi,
+          functionName: 'token1',
+          address: contract,
+        },
+        {
+          abi: abi,
+          functionName: 'getReserves',
+          address: contract,
+        },
+        {
+          abi: abi,
+          functionName: 'totalSupply',
+          address: contract,
+        },
+        {
+          abi: abi,
+          functionName: 'decimals',
+          address: contract,
+        },
+      ] as const
+  );
 
-  const responses = await client.multicall({
-    contracts: contracts.flatMap((contract) => [
-      {
-        abi: [abi.token0],
-        functionName: abi.token0.name,
-        address: contract,
-      },
-      {
-        abi: [abi.token1],
-        functionName: abi.token1.name,
-        address: contract,
-      },
-      {
-        abi: [abi.reserves],
-        functionName: abi.reserves.name,
-        address: contract,
-      },
-      {
-        abi: [abi.totalSupply],
-        functionName: abi.totalSupply.name,
-        address: contract,
-      },
-      {
-        ...decimalsBase,
-        address: contract,
-      },
-    ]),
-  });
+  const responses = await client.multicall({ contracts: pairContracts });
 
   const tokenAddressesSet = new Set<Address>();
   for (let i = 0; i < responses.length; i += 5) {
-    const token0 = responses[i] as MulticallResult<
-      ContractFunctionResult<[typeof abi.token0]>
-    >;
-    const token1 = responses[i + 1] as MulticallResult<
-      ContractFunctionResult<[typeof abi.token1]>
-    >;
+    const token0 = responses[i] as MulticallResponse<Address>;
+    const token1 = responses[i + 1] as MulticallResponse<Address>;
     if (isSuccessful(token0)) tokenAddressesSet.add(token0.result);
     if (isSuccessful(token1)) tokenAddressesSet.add(token1.result);
   }
 
   const tokenAddrArr = Array.from(tokenAddressesSet);
 
-  const decimalResponses = await client.multicall({
-    contracts: tokenAddrArr.map((addr) => ({
-      ...decimalsBase,
-      address: addr,
-    })),
-  });
+  const decimalContracts = tokenAddrArr.map((addr) => ({
+    abi: abi,
+    functionName: 'decimals',
+    address: addr,
+  }));
 
+  const decimalResponses = await client.multicall({
+    contracts: decimalContracts,
+  });
   const decimalMap = new Map<Address, number>();
 
   decimalResponses.forEach((resp, i) => {
-    if (isSuccessful(resp)) decimalMap.set(tokenAddrArr[i], resp.result);
+    if (isSuccessful(resp))
+      decimalMap.set(tokenAddrArr[i], resp.result as number);
   });
 
   const pairs: UniV2Pair[] = [];
   for (let i = 0; i < contracts.length; i++) {
     const contract = contracts[i];
-
     const baseIndex = i * 5;
-    const token0 = responses[baseIndex] as MulticallResult<
-      ContractFunctionResult<[typeof abi.token0]>
+
+    const token0 = responses[baseIndex] as MulticallResponse<Address>;
+    const token1 = responses[baseIndex + 1] as MulticallResponse<Address>;
+    const reserves = responses[baseIndex + 2] as MulticallResponse<
+      [bigint, bigint, number]
     >;
-    const token1 = responses[baseIndex + 1] as MulticallResult<
-      ContractFunctionResult<[typeof abi.token1]>
-    >;
-    const reserves = responses[baseIndex + 2] as MulticallResult<
-      ContractFunctionResult<[typeof abi.reserves]>
-    >;
-    const totalSupply = responses[baseIndex + 3] as MulticallResult<
-      ContractFunctionResult<[typeof abi.totalSupply]>
-    >;
-    const lpDecimals = responses[baseIndex + 4] as MulticallResult<
-      ContractFunctionResult<[typeof abi.decimals]>
-    >;
+    const totalSupply = responses[baseIndex + 3] as MulticallResponse<bigint>;
+    const lpDecimals = responses[baseIndex + 4] as MulticallResponse<number>;
 
     if (
       !isSuccessful(token0) ||
@@ -165,9 +155,7 @@ export async function getPairsDetails(
     const token0Decimals = decimalMap.get(token0.result);
     const token1Decimals = decimalMap.get(token1.result);
 
-    if (token0Decimals == null || token1Decimals == null) {
-      continue;
-    }
+    if (token0Decimals == null || token1Decimals == null) continue;
 
     pairs.push({
       id: contract,

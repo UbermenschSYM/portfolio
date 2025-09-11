@@ -11,6 +11,8 @@ export const chaiDecimals = 18;
 export const potAddress = '0x197E90f9FAD81970bA7976f33CbD77088E5D7cf7';
 export const proxyRegAddress: Address =
   '0x4678f0a6958e4D2Bc4F1BAF7Bc52E8F3564f3fE4';
-export const cdpManagerAddress = '0x5ef30b9986345249bc32d8928b7ee64de9435e39';
-export const vatAddress = '0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b';
-export const ilkRegAddress = '0x5a464c28d19848f44199d003bef5ecc87d090f87';
+export const cdpManagerAddress: Address =
+  '0x5ef30b9986345249bc32d8928B7ee64DE9435E39';
+export const vatAddress: Address = '0x35D1b3F3D7966A1DFe207aa4514C12a259A0492B';
+export const ilkRegAddress: Address =
+  '0x5a464C28D19848f44199D003BeF5ecc87d090F87';

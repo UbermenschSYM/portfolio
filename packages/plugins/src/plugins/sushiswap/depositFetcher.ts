@@ -13,6 +13,7 @@ import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { TokenConversion } from './types';
 import { zeroBigInt } from '../../utils/misc/constants';
 import { ethFactorBigInt } from '../../utils/evm/constants';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 /**
  * Fetcher using (a special two input) balanceOf on all tokens with the userAddress and converts with cached rate.
@@ -50,7 +51,7 @@ function getDepositFetcher(networkId: EvmNetworkIdType): Fetcher {
 
     // Process results and convert amounts
     balanceResults.forEach((result, index) => {
-      if (result.status === 'success' && result.result) {
+      if (isSuccessful(result) && result.result) {
         const share = result.result;
         if (!share || share === zeroBigInt) return;
         const { address, conversionRate } = tokenConversions[index];

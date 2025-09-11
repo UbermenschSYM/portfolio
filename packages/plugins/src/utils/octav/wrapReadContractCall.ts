@@ -1,5 +1,7 @@
 import {
   Abi,
+  AbiStateMutability,
+  ContractFunctionName,
   PublicClient,
   ReadContractParameters,
   ReadContractReturnType,
@@ -10,7 +12,7 @@ import { AbiCallsContext } from './types/abiCallsContext';
 
 export const wrapReadContractCall = async <
   const TAbi extends Abi | readonly unknown[],
-  TFunctionName extends string
+  TFunctionName extends ContractFunctionName<TAbi, AbiStateMutability>
 >(
   client: PublicClient,
   readContractParams: ReadContractParameters<TAbi, TFunctionName>,

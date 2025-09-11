@@ -1,6 +1,6 @@
 import { EvmNetworkIdType, PortfolioElement } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
-import { Address, ContractFunctionConfig, getAddress } from 'viem';
+import { Address, getAddress } from 'viem';
 import { Cache } from '../../../Cache';
 import { Fetcher, FetcherExecutor } from '../../../Fetcher';
 import { getEvmClient } from '../../../utils/clients';
@@ -13,7 +13,7 @@ import {
 import { balanceAbi } from '../abis';
 import { SiloPoolV1 } from '../types';
 import { ElementRegistry } from '../../../utils/elementbuilder/ElementRegistry';
-import { executeAndSplitMulticall } from '../../../utils/octav/splitMulticallResult';
+import { isSuccessful } from '../../../utils/octav/isSuccessful';
 
 function fetcher(networkId: EvmNetworkIdType): Fetcher {
   const executor: FetcherExecutor = async (
@@ -30,35 +30,33 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
     const client = getEvmClient(networkId);
     const elementRegistry = new ElementRegistry(networkId, PLATFORM_ID);
 
-    const poolCalls = pools.flatMap<ContractFunctionConfig<typeof balanceAbi>>(
-      (pool) => [
-        {
-          address: LEGACY_LENS_ADDRESS,
-          abi: balanceAbi,
-          functionName: 'collateralBalanceOfUnderlying',
-          args: [pool.vault, pool.asset as Address, ownerAddress],
-        } as const,
-        {
-          address: LEGACY_LENS_ADDRESS,
-          abi: balanceAbi,
-          functionName: 'debtBalanceOfUnderlying',
-          args: [pool.vault, pool.asset as Address, ownerAddress],
-        } as const,
-      ]
-    );
+    const poolCalls = pools.flatMap((pool) => [
+      {
+        address: LEGACY_LENS_ADDRESS,
+        abi: balanceAbi,
+        functionName: 'collateralBalanceOfUnderlying',
+        args: [pool.vault, pool.asset as Address, ownerAddress],
+      } as const,
+      {
+        address: LEGACY_LENS_ADDRESS,
+        abi: balanceAbi,
+        functionName: 'debtBalanceOfUnderlying',
+        args: [pool.vault, pool.asset as Address, ownerAddress],
+      } as const,
+    ]);
 
-    const [collateralBalances, debtBalances] = await executeAndSplitMulticall(
-      client,
-      poolCalls
-    );
+    const multicallResponse = await client.multicall({
+      contracts: poolCalls,
+    });
 
     // Process balances and create assets
     const assets = await Promise.all(
       pools.map(async (pool, i) => {
-        const collateralRes = collateralBalances[i];
-        const debtRes = debtBalances[i];
+        const baseIndex = i * 2;
+        const collateralRes = multicallResponse[baseIndex];
+        const debtRes = multicallResponse[baseIndex + 1];
 
-        if (collateralRes.status !== 'success' || debtRes.status !== 'success')
+        if (!isSuccessful(collateralRes) || !isSuccessful(debtRes))
           return undefined;
 
         // Handle missing token prices by getting price from underlying asset

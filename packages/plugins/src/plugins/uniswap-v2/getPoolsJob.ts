@@ -31,9 +31,9 @@ export default function getPoolsJob(
       const contract = contractOrTheGraphUrl as `0x${string}`;
 
       const allPairsLength = await client.readContract({
-        abi: [abi.allPairsLength],
+        abi,
         address: contract,
-        functionName: abi.allPairsLength.name,
+        functionName: 'allPairsLength',
       });
 
       const end = Math.min(maxPairsToFetch, Number(allPairsLength));
@@ -41,8 +41,8 @@ export default function getPoolsJob(
       const allPairsRes = await client.multicall({
         contracts: Array.from({ length: Number(end) }, (_, i) => ({
           address: contract,
-          abi: [abi.allPairs],
-          functionName: abi.allPairs.name,
+          abi: abi,
+          functionName: 'allPairs',
           args: [BigInt(i)],
         })),
       });
@@ -53,7 +53,7 @@ export default function getPoolsJob(
 
       if (forcedPools) contracts.push(...forcedPools);
 
-      pairs = await getPairsDetails(contracts, networkId);
+      pairs = await getPairsDetails(contracts as `0x${string}`[], networkId);
     } else if (
       contractOrTheGraphUrl.startsWith('https://gateway.thegraph.com/')
     ) {

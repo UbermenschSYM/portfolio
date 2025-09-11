@@ -1,5 +1,5 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { ContractFunctionConfig, toHex, zeroAddress } from 'viem';
+import { toHex, zeroAddress } from 'viem';
 import { Job, JobExecutor } from '../../Job';
 import { getEvmClient } from '../../utils/clients';
 import { Cache } from '../../Cache';
@@ -11,6 +11,7 @@ import {
 import { managerAbi } from './abi';
 import { zeroBigInt } from '../../utils/misc/constants';
 import { DepositsByAddress } from './types';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 const PLATFORM_ID = platformId;
 /**
@@ -39,20 +40,22 @@ export default function getSubscriptionJob(networkId: EvmNetworkIdType): Job {
     );
 
     const deposits = await client.multicall({
-      contracts: indices.map<
-        ContractFunctionConfig<typeof managerAbi, 'depositIdToDepositor'>
-      >((index) => ({
-        address: configs.usdyManager,
-        abi: managerAbi,
-        functionName: 'depositIdToDepositor',
-        args: [toHex(index, { size: 32 })], // convert index to bytes32 hex string
-      })),
+      contracts: indices.map(
+        (index) =>
+          ({
+            address: configs.usdyManager,
+            abi: managerAbi,
+            functionName: 'depositIdToDepositor',
+            args: [toHex(index, { size: 32 })], // convert index to bytes32 hex string
+          } as const)
+      ),
     });
 
     const depositsByAddress: DepositsByAddress = {};
 
     for (const deposit of deposits) {
-      if (deposit.status === 'failure') continue;
+      if (!isSuccessful(deposit)) continue;
+
       const [address, amountDepositedMinusFees] = deposit.result;
 
       // claimed deposits get set to zero, so we skip them

@@ -1,4 +1,4 @@
-import { Address, ContractFunctionConfig } from 'viem';
+import { Address } from 'viem';
 import { Job, JobExecutor } from '../../Job';
 import { Cache } from '../../Cache';
 import {
@@ -25,9 +25,7 @@ export function creditManagersJob(networkId: GearboxNetworkIdType): Job {
     })) as Address[];
 
     const versions = await client.multicall({
-      contracts: allCreditManagers.map<
-        ContractFunctionConfig<typeof versionABI>
-      >((creditManager) => ({
+      contracts: allCreditManagers.map((creditManager) => ({
         abi: versionABI,
         address: creditManager,
         functionName: 'version',

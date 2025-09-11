@@ -1,10 +1,10 @@
 {
   "name": "@sonarwatch/portfolio-plugins",
-  "version": "0.15.21",
+  "version": "0.16.0",
   "type": "commonjs",
   "types": "./src/index.d.ts",
   "peerDependencies": {
-    "@sonarwatch/portfolio-core": "^0.15.0"
+    "@sonarwatch/portfolio-core": "^0.16.0"
   },
   "dependencies": {
     "@aave/contract-helpers-v2": "npm:@aave/contract-helpers@1.28.2",
@@ -51,7 +51,7 @@
     "reflect-metadata": "^0.1.13",
     "starknet": "^7.1.0",
     "unstorage": "^1.10.2",
-    "viem": "^1.16.5",
+    "viem": "^2.35.0",
     "web3-v1": "npm:web3@^1.5.0"
   }
 }

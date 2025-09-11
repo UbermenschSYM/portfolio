@@ -3,7 +3,7 @@ import {
   TokenPriceSource,
   UniTokenInfo,
 } from '@sonarwatch/portfolio-core';
-import { Address, ContractFunctionConfig, getAddress } from 'viem';
+import { Address, getAddress } from 'viem';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import {
@@ -106,9 +106,7 @@ export default function getMarketsJob(networkId: EvmNetworkIdType): Job {
     );
 
     const rewardResults = await client.multicall({
-      contracts: rewardBearingAssets.map<
-        ContractFunctionConfig<typeof rewardTokensAbi>
-      >(([address]) => ({
+      contracts: rewardBearingAssets.map(([address]) => ({
         abi: rewardTokensAbi,
         address,
         functionName: 'getRewardTokens',

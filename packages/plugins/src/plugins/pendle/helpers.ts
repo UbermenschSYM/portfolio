@@ -6,7 +6,7 @@ import {
   UniTokenInfo,
 } from '@sonarwatch/portfolio-core';
 import axios from 'axios';
-import { Address, ContractFunctionConfig, getAddress } from 'viem';
+import { Address, getAddress } from 'viem';
 import {
   BASE_API_URL,
   MERKLE_TREE_GITHUB_REPO_URL,
@@ -97,7 +97,7 @@ export function mapAssetTypeToLabel(
 function generateYTContractConfig(
   ownerAddress: Address,
   contractAddress: Address
-): ContractFunctionConfig<typeof ytAbi> {
+) {
   return {
     abi: ytAbi,
     address: contractAddress,
@@ -109,7 +109,7 @@ function generateYTContractConfig(
 function generateSYContractConfig(
   ownerAddress: Address,
   contractAddress: Address
-): ContractFunctionConfig<typeof syAbi> {
+) {
   return {
     abi: syAbi,
     address: contractAddress,
@@ -121,7 +121,7 @@ function generateSYContractConfig(
 function generateLPContractConfig(
   ownerAddress: Address,
   contractAddress: Address
-): ContractFunctionConfig<typeof lpAbi> {
+) {
   return {
     abi: lpAbi,
     address: contractAddress,
@@ -138,9 +138,7 @@ export async function getRewards(
   const client = getEvmClient(networkId);
 
   const rewardsResponse = await client.multicall({
-    contracts: assets.map<
-      ContractFunctionConfig<typeof lpAbi | typeof syAbi | typeof ytAbi>
-    >((asset) => {
+    contracts: assets.map((asset) => {
       if (asset.baseType === 'YT')
         return generateYTContractConfig(owner, getAddress(asset.address));
       if (asset.baseType === 'SY')

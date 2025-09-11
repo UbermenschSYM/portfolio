@@ -1,4 +1,4 @@
-import { ContractFunctionConfig, getAddress } from 'viem';
+import { getAddress, MulticallResponse, ReadContractReturnType } from 'viem';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 
 import { getEvmClient } from '../../utils/clients';
@@ -13,6 +13,7 @@ import {
 } from './constants';
 import { MorphoMarketRes } from './types';
 import { morphoContractABI } from './abis';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export function getLendingFetcher(networkId: MorphoNetworkIdType): Fetcher {
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
@@ -29,33 +30,33 @@ export function getLendingFetcher(networkId: MorphoNetworkIdType): Fetcher {
 
     const client = getEvmClient(networkId);
     const multicallResponse = await client.multicall({
-      contracts: markets.flatMap<
-        ContractFunctionConfig<typeof morphoContractABI>
-      >((market) => [
+      contracts: markets.flatMap((market) => [
         {
           address: getAddress(networkIdToMorphoContract[networkId]),
           functionName: 'position',
           abi: morphoContractABI,
           args: [market.uniqueKey, getAddress(owner)],
-        },
+        } as const,
         {
           address: getAddress(networkIdToMorphoContract[networkId]),
           functionName: 'market',
           abi: morphoContractABI,
           args: [market.uniqueKey],
-        },
+        } as const,
       ]),
     });
 
     const elementRegistry = new ElementRegistry(networkId, platformId);
     for (let i = 0; i < markets.length; i++) {
       const partialMarket = markets[i];
-      const userPosition = multicallResponse[i * 2];
-      const marketData = multicallResponse[i * 2 + 1];
+      const userPosition = multicallResponse[i * 2] as MulticallResponse<
+        ReadContractReturnType<typeof morphoContractABI, 'position'>
+      >;
+      const marketData = multicallResponse[i * 2 + 1] as MulticallResponse<
+        ReadContractReturnType<typeof morphoContractABI, 'market'>
+      >;
 
-      if (userPosition.error || marketData.error) {
-        continue;
-      }
+      if (!isSuccessful(userPosition) || !isSuccessful(marketData)) continue;
 
       const [supplyShares, borrowShares, collateral] = userPosition.result;
 

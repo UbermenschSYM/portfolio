@@ -1,12 +1,6 @@
 import request, { gql } from 'graphql-request';
 import BigNumber from 'bignumber.js';
-import {
-  Address,
-  ContractFunctionConfig,
-  MulticallResult,
-  PublicClient,
-  zeroAddress,
-} from 'viem';
+import { Address, MulticallResponse, PublicClient, zeroAddress } from 'viem';
 import {
   EvmNetworkIdType,
   TokenPriceUnderlying,
@@ -20,10 +14,9 @@ import {
   SUSHISWAP_TOKEN_LIST_URL,
   SUSHISWAP_TOKEN_PRICE_LIST_URL,
 } from './constants';
-import { mapToSuccess } from '../../utils/octav/mapToSuccess';
 import { farmingAbi, farmingAbiV1, pairAbi } from './abis';
-import { executeAndSplitMulticall } from '../../utils/octav/splitMulticallResult';
 import { Cache } from '../../Cache';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export const SUSHISWAP_TOKEN_PRICES_KEY = 'sushiswap-token-prices';
 
@@ -102,22 +95,29 @@ export async function getV1Pools(
 
   const indices = Array.from({ length: Number(poolLength) }, (_, i) => i);
 
-  // For V1, we get LP tokens from poolInfo
   const poolInfosRes = await client.multicall({
-    contracts: indices.map((idx) => ({
-      address: masterChefAddress,
-      abi: farmingAbiV1,
-      functionName: 'poolInfo',
-      args: [BigInt(idx)],
-    })),
+    contracts: indices.map(
+      (idx) =>
+        ({
+          address: masterChefAddress,
+          abi: farmingAbiV1,
+          functionName: 'poolInfo',
+          args: [BigInt(idx)],
+        } as const)
+    ),
   });
 
-  return mapToSuccess(poolInfosRes).map((poolInfo, idx) => ({
-    pid: idx,
-    masterChefAddress,
-    lpToken: poolInfo[0] as Address,
-    rewarder: undefined,
-  }));
+  return poolInfosRes
+    .map((poolInfo, idx) => {
+      if (!isSuccessful(poolInfo)) return null;
+
+      return {
+        pid: idx,
+        masterChefAddress,
+        lpToken: poolInfo.result[0],
+      };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
 }
 
 export async function getV2Pools(
@@ -132,38 +132,44 @@ export async function getV2Pools(
 
   const indices = Array.from({ length: Number(poolLength) }, (_, i) => i);
 
-  const calls = indices.flatMap<ContractFunctionConfig<typeof farmingAbi>>(
-    (idx) => [
-      {
-        address: masterChefAddress,
-        abi: farmingAbi,
-        functionName: 'lpToken',
-        args: [BigInt(idx)],
-      },
-      {
-        address: masterChefAddress,
-        abi: farmingAbi,
-        functionName: 'rewarder',
-        args: [BigInt(idx)],
-      },
-    ]
-  );
+  const calls = indices.flatMap((idx) => [
+    {
+      address: masterChefAddress,
+      abi: farmingAbi,
+      functionName: 'lpToken',
+      args: [BigInt(idx)],
+    },
+    {
+      address: masterChefAddress,
+      abi: farmingAbi,
+      functionName: 'rewarder',
+      args: [BigInt(idx)],
+    },
+  ]);
 
-  const [lpTokensRes, rewardersRes] = await executeAndSplitMulticall(
-    client,
-    calls
-  );
-
-  return mapToSuccess(lpTokensRes).map((lpToken, idx) => {
-    const rewarder = mapToSuccess(rewardersRes)[idx] as Address;
-
-    return {
-      pid: idx,
-      masterChefAddress,
-      lpToken: lpToken as Address,
-      rewarder: rewarder === zeroAddress ? undefined : rewarder,
-    };
+  const v2poolsRes = await client.multicall({
+    contracts: calls,
   });
+
+  return indices
+    .map((idx) => {
+      const baseIndex = idx * 2;
+      const [lpToken, rewarder] = [
+        v2poolsRes[baseIndex],
+        v2poolsRes[baseIndex + 1],
+      ];
+      if (!isSuccessful(lpToken) || !isSuccessful(rewarder)) return null;
+
+      return {
+        pid: idx,
+        masterChefAddress,
+        lpToken: lpToken.result as Address,
+        ...(rewarder.result.toString() !== zeroAddress && {
+          rewarder: rewarder.result as Address,
+        }),
+      };
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
 }
 
 export async function getTokenPrices(
@@ -210,10 +216,10 @@ export async function getLpTokenPrice(
 
   const [token0Result, token1Result, reservesResult, supplyResult] =
     pairResults as [
-      MulticallResult<Address>,
-      MulticallResult<Address>,
-      MulticallResult<[bigint, bigint, number]>,
-      MulticallResult<bigint>
+      MulticallResponse<Address>,
+      MulticallResponse<Address>,
+      MulticallResponse<[bigint, bigint, number]>,
+      MulticallResponse<bigint>
     ];
 
   if (

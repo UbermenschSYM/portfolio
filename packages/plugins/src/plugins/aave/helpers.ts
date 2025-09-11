@@ -25,7 +25,7 @@ import {
   formatUserSummaryAndIncentives,
   UserIncentiveDict,
 } from '@aave/math-utils-v2';
-import { Address, ContractFunctionConfig } from 'viem';
+import { Address } from 'viem';
 import {
   FormattedReserve,
   LendingConfig,
@@ -432,7 +432,7 @@ export async function getBalancesAndTotalRewards(
 ): Promise<(bigint | undefined)[]> {
   const client = getEvmClient(networkId);
   const balances = await client.multicall({
-    contracts: addresses.flatMap<ContractFunctionConfig<typeof stkAbi>>((a) => [
+    contracts: addresses.flatMap((a) => [
       {
         abi: stkAbi,
         address: a,

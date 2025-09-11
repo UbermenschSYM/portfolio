@@ -1,4 +1,4 @@
-import { ContractFunctionConfig, MulticallResult, getAddress } from 'viem';
+import { getAddress, MulticallResponse } from 'viem';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 
 import { Cache } from '../../Cache';
@@ -13,6 +13,7 @@ import { zeroBigInt } from '../../utils/misc/constants';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { EnrichedFarmingPool } from './types';
 import { ethFactorBigInt } from '../../utils/evm/constants';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export function farmingFetcher(networkId: GearboxNetworkIdType): Fetcher {
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
@@ -30,9 +31,7 @@ export function farmingFetcher(networkId: GearboxNetworkIdType): Fetcher {
     const ownerAddress = getAddress(owner);
 
     const farmingResponses = await client.multicall({
-      contracts: farmingPools.flatMap<
-        ContractFunctionConfig<typeof farmingPoolABI>
-      >((pool) => [
+      contracts: farmingPools.flatMap((pool) => [
         {
           abi: farmingPoolABI,
           address: pool.poolAddress,
@@ -52,10 +51,10 @@ export function farmingFetcher(networkId: GearboxNetworkIdType): Fetcher {
 
     for (let i = 0; i < farmingResponses.length; i += 2) {
       const pool = farmingPools[i / 2];
-      const balanceRes = farmingResponses[i] as MulticallResult<bigint>;
-      const farmedRes = farmingResponses[i + 1] as MulticallResult<bigint>;
+      const balanceRes = farmingResponses[i] as MulticallResponse<bigint>;
+      const farmedRes = farmingResponses[i + 1] as MulticallResponse<bigint>;
 
-      if (balanceRes.error || farmedRes.error) continue;
+      if (!isSuccessful(balanceRes) || !isSuccessful(farmedRes)) continue;
 
       const shares = balanceRes.result;
       const rewardBalance = farmedRes.result;

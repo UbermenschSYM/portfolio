@@ -1,4 +1,4 @@
-import { Address, ContractFunctionConfig, MulticallResult } from 'viem';
+import { Address, MulticallResponse } from 'viem';
 import { EvmClient } from '../../../utils/clients/types';
 import { lpPoolABI } from '../abis';
 import { V1PoolInfo } from '../types';
@@ -13,25 +13,23 @@ export async function getV1PoolsInfo(
   v1Pools: Address[]
 ): Promise<V1PoolInfo[]> {
   const poolInfoResponses = await client.multicall({
-    contracts: v1Pools.flatMap<ContractFunctionConfig<typeof lpPoolABI>>(
-      (poolAddress) => [
-        {
-          abi: lpPoolABI,
-          address: poolAddress,
-          functionName: 'dieselToken',
-        },
-        {
-          abi: lpPoolABI,
-          address: poolAddress,
-          functionName: 'getDieselRate_RAY',
-        },
-        {
-          abi: lpPoolABI,
-          address: poolAddress,
-          functionName: 'underlyingToken',
-        },
-      ]
-    ),
+    contracts: v1Pools.flatMap((poolAddress) => [
+      {
+        abi: lpPoolABI,
+        address: poolAddress,
+        functionName: 'dieselToken',
+      },
+      {
+        abi: lpPoolABI,
+        address: poolAddress,
+        functionName: 'getDieselRate_RAY',
+      },
+      {
+        abi: lpPoolABI,
+        address: poolAddress,
+        functionName: 'underlyingToken',
+      },
+    ]),
   });
 
   const poolsWithInfo = [];
@@ -39,9 +37,9 @@ export async function getV1PoolsInfo(
   for (let i = 0; i < poolInfoResponses.length; i += 3) {
     const poolIndex = i / 3;
     const [dieselTokenRes, dieselRateRes, underlyingTokenRes] = [
-      poolInfoResponses[i] as MulticallResult<Address>,
-      poolInfoResponses[i + 1] as MulticallResult<bigint>,
-      poolInfoResponses[i + 2] as MulticallResult<Address>,
+      poolInfoResponses[i] as MulticallResponse<Address>,
+      poolInfoResponses[i + 1] as MulticallResponse<bigint>,
+      poolInfoResponses[i + 2] as MulticallResponse<Address>,
     ];
 
     if (dieselTokenRes.error || dieselRateRes.error || underlyingTokenRes.error)

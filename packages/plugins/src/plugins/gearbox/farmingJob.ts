@@ -1,4 +1,4 @@
-import { Address, ContractFunctionConfig, MulticallResult } from 'viem';
+import { Address, MulticallResponse } from 'viem';
 import { Job, JobExecutor } from '../../Job';
 import { Cache } from '../../Cache';
 import {
@@ -11,15 +11,14 @@ import {
 import { getEvmClient } from '../../utils/clients';
 import { farmingPoolABI, yieldPoolV3ABI } from './abis';
 import { EnrichedFarmingPool } from './types';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export function farmingJob(networkId: GearboxNetworkIdType): Job {
   const executor: JobExecutor = async (cache: Cache) => {
     const client = getEvmClient(networkId);
 
     const farmingPoolResponses = await client.multicall({
-      contracts: FARMING_POOLS.flatMap<
-        ContractFunctionConfig<typeof farmingPoolABI>
-      >((pool) => [
+      contracts: FARMING_POOLS.flatMap((pool) => [
         { abi: farmingPoolABI, address: pool, functionName: 'stakingToken' },
         { abi: farmingPoolABI, address: pool, functionName: 'name' },
         { abi: farmingPoolABI, address: pool, functionName: 'rewardsToken' },
@@ -36,12 +35,16 @@ export function farmingJob(networkId: GearboxNetworkIdType): Job {
     for (let i = 0; i < farmingPoolResponses.length; i += 3) {
       const poolIndex = i / 3;
       const [stakingTokenRes, nameRes, rewardsTokenRes] = [
-        farmingPoolResponses[i] as MulticallResult<Address>,
-        farmingPoolResponses[i + 1] as MulticallResult<string>,
-        farmingPoolResponses[i + 2] as MulticallResult<Address>,
+        farmingPoolResponses[i] as MulticallResponse<Address>,
+        farmingPoolResponses[i + 1] as MulticallResponse<string>,
+        farmingPoolResponses[i + 2] as MulticallResponse<Address>,
       ];
 
-      if (stakingTokenRes.error || nameRes.error || rewardsTokenRes.error)
+      if (
+        !isSuccessful(stakingTokenRes) ||
+        !isSuccessful(nameRes) ||
+        !isSuccessful(rewardsTokenRes)
+      )
         continue;
 
       rawFarmingData.push({
@@ -53,9 +56,7 @@ export function farmingJob(networkId: GearboxNetworkIdType): Job {
     }
 
     const stakingTokenResponses = await client.multicall({
-      contracts: rawFarmingData.flatMap<
-        ContractFunctionConfig<typeof yieldPoolV3ABI>
-      >((pool) => [
+      contracts: rawFarmingData.flatMap((pool) => [
         {
           abi: yieldPoolV3ABI,
           address: pool.stakingToken,
@@ -75,10 +76,12 @@ export function farmingJob(networkId: GearboxNetworkIdType): Job {
       const poolIndex = i / 2;
       const convertRateRes = stakingTokenResponses[
         i
-      ] as MulticallResult<bigint>;
-      const assetRes = stakingTokenResponses[i + 1] as MulticallResult<Address>;
+      ] as MulticallResponse<bigint>;
+      const assetRes = stakingTokenResponses[
+        i + 1
+      ] as MulticallResponse<Address>;
 
-      if (convertRateRes.error || assetRes.error) continue;
+      if (!isSuccessful(convertRateRes) || !isSuccessful(assetRes)) continue;
 
       enrichedFarmingPools.push({
         ...rawFarmingData[poolIndex],

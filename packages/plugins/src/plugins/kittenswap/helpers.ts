@@ -1,4 +1,4 @@
-import { Address, MulticallResult } from 'viem';
+import { Address, MulticallResponse } from 'viem';
 import BigNumber from 'bignumber.js';
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import { v2PairAbi, v3PoolAbi, v3PoolFactoryAbi } from './abis';
@@ -54,12 +54,15 @@ export async function getV3Pools(
 
   const allPoolAddresses = (
     await client.multicall({
-      contracts: Array.from({ length: Number(numPools) }, (_, i) => ({
-        address: poolFactory,
-        abi: v3PoolFactoryAbi,
-        functionName: 'allPools',
-        args: [BigInt(i)],
-      })),
+      contracts: Array.from({ length: Number(numPools) + 1 }, (_, i) => i).map(
+        (i) =>
+          ({
+            address: poolFactory,
+            abi: v3PoolFactoryAbi,
+            functionName: 'allPools',
+            args: [BigInt(i)],
+          } as const)
+      ),
     })
   )
     .filter(isSuccessful)
@@ -143,12 +146,12 @@ export async function getV3Pools(
 
   const poolsWithTokenBalances = [];
   for (let i = 0; i < poolInfoWithDecimals.length; i++) {
-    const token0Balance = balanceResults[i * 2] as MulticallResult<bigint>;
-    const token1Balance = balanceResults[i * 2 + 1] as MulticallResult<bigint>;
+    const token0Balance = balanceResults[i * 2] as MulticallResponse<bigint>;
+    const token1Balance = balanceResults[
+      i * 2 + 1
+    ] as MulticallResponse<bigint>;
 
-    if (!isSuccessful(token0Balance) || !isSuccessful(token1Balance)) {
-      continue;
-    }
+    if (!isSuccessful(token0Balance) || !isSuccessful(token1Balance)) continue;
 
     poolsWithTokenBalances.push({
       ...poolInfoWithDecimals[i],
@@ -263,7 +266,7 @@ const getNearestInitializedTick = async (
 
     if (!isSuccessful(result) || result.result === zeroBigInt) continue;
 
-    const word = BigInt(result.result);
+    const word = BigInt(result.result as bigint);
     const searchRange = [...Array(BITMAP_WORD_SIZE).keys()];
     const searchIndices =
       direction === 'down'
@@ -367,7 +370,7 @@ async function handleFallbackTicks({
       abi: v3PoolAbi,
       functionName: 'ticks',
       args: [fallbackLower],
-    });
+    } as const);
   }
 
   if (needsUpperFallback) {
@@ -376,7 +379,7 @@ async function handleFallbackTicks({
       abi: v3PoolAbi,
       functionName: 'ticks',
       args: [fallbackUpper],
-    });
+    } as const);
   }
 
   const fallbackResults = (await client.multicall({

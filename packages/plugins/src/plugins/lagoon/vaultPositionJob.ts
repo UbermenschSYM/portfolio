@@ -10,7 +10,6 @@ import { getVaultAddresses } from './vaultAddressHelper';
 import { vaultAbi } from './abis';
 import { LagoonVaultAppToken } from './types';
 import { ethFactorBigInt } from '../../utils/evm/constants';
-import { ContractFunctionConfig } from 'viem';
 
 export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
   const executor: JobExecutor = async (cache: Cache) => {
@@ -18,9 +17,7 @@ export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
 
     const vaultAddresses = await getVaultAddresses(networkId);
 
-    const vaultCalls = vaultAddresses.flatMap<
-      ContractFunctionConfig<typeof vaultAbi>
-    >((vaultAddress) => [
+    const vaultCalls = vaultAddresses.flatMap((vaultAddress) => [
       {
         abi: vaultAbi,
         address: vaultAddress,
@@ -58,7 +55,11 @@ export default function getVaultPositionJob(networkId: EvmNetworkIdType): Job {
           multicallResponse[baseIndex + 2],
         ];
 
-        if (!isSuccessful(underlyingAsset) || !isSuccessful(conversionRateRaw) || !isSuccessful(totalSupplyRaw))
+        if (
+          !isSuccessful(underlyingAsset) ||
+          !isSuccessful(conversionRateRaw) ||
+          !isSuccessful(totalSupplyRaw)
+        )
           return null;
 
         if (totalSupplyRaw.result.toString() === '0') return null;

@@ -1,4 +1,4 @@
-import { getAddress } from 'viem';
+import { getAddress, MulticallResponse } from 'viem';
 import { ethereumNativeAddress } from '@sonarwatch/portfolio-core';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 
@@ -15,6 +15,7 @@ import { ethFactorBigInt } from '../../utils/evm/constants';
 import { zeroBigInt } from '../../utils/misc/constants';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { StakewiseVault } from './types';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export function getLendingFetcher(
   networkId: StakewiseSupportedNetworkIds
@@ -30,9 +31,7 @@ export function getLendingFetcher(
         prefix: STAKEWISE_VAULTS_CACHE_PREFIX,
       }
     );
-    if (!enrichedVaults?.length) {
-      return [];
-    }
+    if (!enrichedVaults?.length) return [];
 
     const userVaultPositionResponses = await client.multicall({
       contracts: enrichedVaults.flatMap((vault) => [
@@ -54,10 +53,14 @@ export function getLendingFetcher(
     const elementRegistry = new ElementRegistry(networkId, PLATFORM_ID);
     for (let i = 0; i < userVaultPositionResponses.length; i += 2) {
       const vault = enrichedVaults[i / 2];
-      const getSharesResult = userVaultPositionResponses[i];
-      const osTokenPosResult = userVaultPositionResponses[i + 1];
+      const getSharesResult = userVaultPositionResponses[
+        i
+      ] as MulticallResponse<bigint>;
+      const osTokenPosResult = userVaultPositionResponses[
+        i + 1
+      ] as MulticallResponse<bigint>;
 
-      if (getSharesResult.error || osTokenPosResult.error) {
+      if (!isSuccessful(getSharesResult) || !isSuccessful(osTokenPosResult)) {
         continue;
       }
 

@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Address, ContractFunctionConfig } from 'viem';
+import { Address } from 'viem';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
 import {
@@ -35,9 +35,7 @@ const executor: JobExecutor = async (cache: Cache) => {
       prefix: yieldAssetsPrefix,
     });
 
-    const calls = staticAssets.flatMap<
-      ContractFunctionConfig<typeof stataTokenAbi>
-    >((a) => [
+    const calls = staticAssets.flatMap((a) => [
       {
         address: a,
         abi: stataTokenAbi,
@@ -68,7 +66,7 @@ const executor: JobExecutor = async (cache: Cache) => {
       }
 
       const assetAddress = assetInfo.result as Address;
-      const conversionRate = conversionInfo.result as bigint;
+      const conversionRate = BigInt(conversionInfo.result);
 
       await cache.setItem<YieldData>(
         asset,

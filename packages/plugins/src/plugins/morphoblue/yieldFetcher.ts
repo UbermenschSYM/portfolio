@@ -1,6 +1,6 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 
-import { ContractFunctionConfig, getAddress } from 'viem';
+import { getAddress, MulticallResponse } from 'viem';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 
 import { getEvmClient } from '../../utils/clients';
@@ -10,6 +10,7 @@ import { zeroBigInt } from '../../utils/misc/constants';
 import { MorphoVaultRes } from './types';
 import { morphoVaultsCachePrefix, platformId } from './constants';
 import { morphoVaultABI } from './abis';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export function getYieldFetcher(networkId: EvmNetworkIdType): Fetcher {
   const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
@@ -20,21 +21,17 @@ export function getYieldFetcher(networkId: EvmNetworkIdType): Fetcher {
         prefix: morphoVaultsCachePrefix,
       }
     );
-    if (!vaults || vaults.length === 0) {
-      return [];
-    }
+    if (!vaults || vaults.length === 0) return [];
 
     const client = getEvmClient(networkId);
 
     const vaultSharesRes = await client.multicall({
-      contracts: vaults.map<ContractFunctionConfig<typeof morphoVaultABI>>(
-        (vault) => ({
-          abi: morphoVaultABI,
-          address: getAddress(vault.address),
-          functionName: 'balanceOf',
-          args: [getAddress(owner)],
-        })
-      ),
+      contracts: vaults.map((vault) => ({
+        abi: morphoVaultABI,
+        address: getAddress(vault.address),
+        functionName: 'balanceOf',
+        args: [getAddress(owner)],
+      })),
     });
 
     const vaultsWithShares = [];
@@ -42,9 +39,8 @@ export function getYieldFetcher(networkId: EvmNetworkIdType): Fetcher {
       const vault = vaults[i];
       const vaultBalance = vaultSharesRes[i];
 
-      if (vaultBalance.error || vaultBalance.result === zeroBigInt) {
+      if (!isSuccessful(vaultBalance) || vaultBalance.result === zeroBigInt)
         continue;
-      }
       vaultsWithShares.push({
         ...vault,
         shares: vaultBalance.result,
@@ -56,9 +52,7 @@ export function getYieldFetcher(networkId: EvmNetworkIdType): Fetcher {
     }
 
     const vaultBalanceRes = await client.multicall({
-      contracts: vaultsWithShares.map<
-        ContractFunctionConfig<typeof morphoVaultABI>
-      >((vault) => ({
+      contracts: vaultsWithShares.map((vault) => ({
         abi: morphoVaultABI,
         address: getAddress(vault.address),
         functionName: 'convertToAssets',
@@ -69,12 +63,10 @@ export function getYieldFetcher(networkId: EvmNetworkIdType): Fetcher {
     const elementRegistry = new ElementRegistry(networkId, platformId);
 
     for (let i = 0; i < vaultsWithShares.length; i++) {
-      const vaultRes = vaultBalanceRes[i];
+      const vaultRes = vaultBalanceRes[i] as MulticallResponse<bigint>;
       const vault = vaultsWithShares[i];
 
-      if (vaultRes.error) {
-        continue;
-      }
+      if (!isSuccessful(vaultRes)) continue;
 
       const element = elementRegistry.addElementMultiple({
         label: 'Yield',

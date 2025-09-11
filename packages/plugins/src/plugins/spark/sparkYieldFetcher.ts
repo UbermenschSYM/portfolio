@@ -1,4 +1,8 @@
-import { EvmNetworkIdType, LogManager, PortfolioElement } from '@sonarwatch/portfolio-core';
+import {
+  EvmNetworkIdType,
+  LogManager,
+  PortfolioElement,
+} from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
 import { getAddress } from 'viem';
 import { Cache } from '../../Cache';
@@ -11,6 +15,7 @@ import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
 import { SparkYieldPool } from './types';
 import { getBalances } from '../../utils/evm/getBalances';
+import { zeroBigInt } from '../../utils/misc/constants';
 
 export default function getSparkYieldFetcher(
   networkId: EvmNetworkIdType
@@ -49,10 +54,10 @@ export default function getSparkYieldFetcher(
     );
 
     balances.forEach((balanceRaw, index) => {
-      const pool = yieldPools[index];
-      const amount = new BigNumber(balanceRaw?.toString() ?? '0');
+      if (!balanceRaw || balanceRaw === zeroBigInt) return;
 
-      if (amount.isZero()) return;
+      const pool = yieldPools[index];
+      const amount = new BigNumber(balanceRaw.toString());
 
       const { conversionRate } = pool;
 

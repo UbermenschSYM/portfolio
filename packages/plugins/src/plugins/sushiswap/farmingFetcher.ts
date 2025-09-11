@@ -1,5 +1,10 @@
 import { EvmNetworkIdType, PortfolioElement } from '@sonarwatch/portfolio-core';
-import { Address, getAddress, MulticallResult } from 'viem';
+import {
+  Address,
+  getAddress,
+  MulticallResponse,
+  ReadContractReturnType,
+} from 'viem';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
@@ -70,15 +75,19 @@ export function getFarmingFetcher(networkId: EvmNetworkIdType): Fetcher {
 
       for (let i = 0; i < masterChefPools.length; i++) {
         const pool = masterChefPools[i];
-        const userInfoRes = results[i] as MulticallResult<[bigint, bigint]>;
+        const userInfoRes = results[i] as MulticallResponse<
+          ReadContractReturnType<typeof farmingAbi, 'userInfo'>
+        >;
         const pendingSushiRes = results[
           i + masterChefPools.length
-        ] as MulticallResult<bigint>;
+        ] as MulticallResponse<bigint>;
         const pendingTokensRes = pool.rewarder
           ? (results[
               2 * masterChefPools.length +
                 poolsWithRewarders.findIndex((r) => r.pid === pool.pid)
-            ] as MulticallResult<readonly [Address[], bigint[]]>)
+            ] as MulticallResponse<
+              ReadContractReturnType<typeof farmingAbi, 'pendingTokens'>
+            >)
           : null;
 
         if (

@@ -1,5 +1,5 @@
 import { EvmNetworkIdType, PortfolioElement } from '@sonarwatch/portfolio-core';
-import { ContractFunctionConfig, getAddress } from 'viem';
+import { getAddress } from 'viem';
 import { Cache } from '../../../Cache';
 import { Fetcher, FetcherExecutor } from '../../../Fetcher';
 import { SiloMarketV2 } from '../types';
@@ -35,34 +35,32 @@ function fetcher(networkId: EvmNetworkIdType): Fetcher {
       throw new Error(`Lens address not found for network ${networkId}`);
     }
 
-    const poolCalls = pools.flatMap<ContractFunctionConfig<typeof lensV2Abi>>(
-      (pool) => [
-        {
-          address: lensAddress,
-          abi: lensV2Abi,
-          functionName: 'collateralBalanceOfUnderlying',
-          args: [getAddress(pool.market1.id), ownerAddress],
-        } as const,
-        {
-          address: lensAddress,
-          abi: lensV2Abi,
-          functionName: 'collateralBalanceOfUnderlying',
-          args: [getAddress(pool.market2.id), ownerAddress],
-        } as const,
-        {
-          address: lensAddress,
-          abi: lensV2Abi,
-          functionName: 'debtBalanceOfUnderlying',
-          args: [getAddress(pool.market1.id), ownerAddress],
-        } as const,
-        {
-          address: lensAddress,
-          abi: lensV2Abi,
-          functionName: 'debtBalanceOfUnderlying',
-          args: [getAddress(pool.market2.id), ownerAddress],
-        } as const,
-      ]
-    );
+    const poolCalls = pools.flatMap((pool) => [
+      {
+        address: lensAddress,
+        abi: lensV2Abi,
+        functionName: 'collateralBalanceOfUnderlying',
+        args: [getAddress(pool.market1.id), ownerAddress],
+      } as const,
+      {
+        address: lensAddress,
+        abi: lensV2Abi,
+        functionName: 'collateralBalanceOfUnderlying',
+        args: [getAddress(pool.market2.id), ownerAddress],
+      } as const,
+      {
+        address: lensAddress,
+        abi: lensV2Abi,
+        functionName: 'debtBalanceOfUnderlying',
+        args: [getAddress(pool.market1.id), ownerAddress],
+      } as const,
+      {
+        address: lensAddress,
+        abi: lensV2Abi,
+        functionName: 'debtBalanceOfUnderlying',
+        args: [getAddress(pool.market2.id), ownerAddress],
+      } as const,
+    ]);
 
     const multicallResponse = await client.multicall({
       contracts: poolCalls,

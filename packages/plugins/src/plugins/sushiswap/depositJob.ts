@@ -11,6 +11,7 @@ import { getEvmClient } from '../../utils/clients';
 import { TokenConversion } from './types';
 import { getSushiswapTokens } from './helpers';
 import { ethFactorBigInt } from '../../utils/evm/constants';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 /**
  * Job to cache the conversion rates for the Sushi tokens that are fetched from the sushiswap github repo
@@ -26,22 +27,26 @@ export const getDepositJob = (networkId: EvmNetworkIdType): Job => {
 
     // Get conversion rates for each token
     const conversionResults = await client.multicall({
-      contracts: tokenAddresses.map((token) => ({
-        address: BENTOBOX_V1_ADDRESS,
-        abi: depositAbi,
-        functionName: 'toAmount',
-        args: [token, ethFactorBigInt, false],
-      })),
+      contracts: tokenAddresses.map(
+        (token) =>
+          ({
+            address: BENTOBOX_V1_ADDRESS,
+            abi: depositAbi,
+            functionName: 'toAmount',
+            args: [token, ethFactorBigInt, false],
+          } as const)
+      ),
     });
 
     const tokenConversions: TokenConversion[] = [];
     conversionResults.forEach((result, index) => {
-      if (result.status === 'success' && result.result) {
-        tokenConversions.push({
-          address: tokenAddresses[index],
-          conversionRate: result.result.toString(),
-        });
-      }
+      if (!isSuccessful(result)) return;
+
+      const resultTyped = result.result as bigint;
+      tokenConversions.push({
+        address: tokenAddresses[index],
+        conversionRate: resultTyped.toString(),
+      });
     });
 
     await cache.setItem(DEPOSIT_TOKENS_CACHE_KEY, tokenConversions, {

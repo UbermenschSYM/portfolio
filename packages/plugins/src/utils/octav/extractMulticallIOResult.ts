@@ -1,4 +1,9 @@
-import { Abi, ContractFunctionResult } from 'viem';
+import {
+  Abi,
+  AbiStateMutability,
+  ContractFunctionName,
+  ContractFunctionReturnType,
+} from 'viem';
 import { LoggingContext, LogManager } from '@sonarwatch/portfolio-core';
 import { processExtractedContractResult } from './processExtractedContractResult';
 import { MulticallIO } from './types/multicallIO';
@@ -9,19 +14,18 @@ import { MulticallIO } from './types/multicallIO';
  */
 export const extractMulticallIOResult = <
   TAbi extends Abi | readonly unknown[],
-  TFunctionName extends string
+  TFunctionName extends ContractFunctionName<TAbi, AbiStateMutability>
 >(
   result: MulticallIO<TAbi, TFunctionName>,
   params: { logCtx: LoggingContext }
-): ContractFunctionResult<TAbi, TFunctionName> | undefined => {
+):
+  | ContractFunctionReturnType<TAbi, AbiStateMutability, TFunctionName>
+  | undefined => {
   const { logCtx } = params;
   const { functionName } = result.input;
 
   const logger = LogManager.getLogger();
-  logger.debug(
-    { ...logCtx, result },
-    `Call to ${functionName} completed`
-  );
+  logger.debug({ ...logCtx, result }, `Call to ${functionName} completed`);
 
   if (result.output.error || result.output.status === 'failure') {
     logger.debug(

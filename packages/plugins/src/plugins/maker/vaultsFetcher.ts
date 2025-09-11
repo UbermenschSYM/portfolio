@@ -24,6 +24,8 @@ import { cdpManagerAbi, proxyRegAbi, vatAbi } from './abis';
 import { IlkData } from './type';
 import tokenPriceToAssetToken from '../../utils/misc/tokenPriceToAssetToken';
 import { zeroBigInt } from '../../utils/misc/constants';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
+import { MulticallResponse, ReadContractReturnType } from 'viem';
 
 const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   // Get the user's proxy address
@@ -46,18 +48,19 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   if (proxyAddresses.length === 0) return [];
 
   const cdps: bigint[] = [];
-  const firstResults = await client.multicall({
+  const firstResults = (await client.multicall({
     contracts: proxyAddresses.map((address) => ({
       abi: cdpManagerAbi,
       address: cdpManagerAddress,
       functionName: 'first',
       args: [address as `0x${string}`],
     })),
-  });
+  })) as MulticallResponse<bigint>[];
   let nexts: bigint[] = [];
   let step = 0;
   firstResults.forEach((firstResult) => {
-    if (!firstResult.result || firstResult.result === zeroBigInt) return;
+    if (!isSuccessful(firstResult) || firstResult.result === zeroBigInt) return;
+
     nexts.push(firstResult.result);
     cdps.push(firstResult.result);
   });
@@ -73,8 +76,11 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     });
     nexts = [];
     for (let i = 0; i < listResults.length; i++) {
-      const listResult = listResults[i];
-      if (!listResult.result || listResult.result[1] === zeroBigInt) continue;
+      const listResult = listResults[i] as MulticallResponse<
+        ReadContractReturnType<typeof cdpManagerAbi, 'list'>
+      >;
+      if (!isSuccessful(listResult) || listResult.result[1] === zeroBigInt)
+        continue;
       nexts.push(listResult.result[1]);
       cdps.push(listResult.result[1]);
     }
@@ -93,7 +99,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   const urnsAddresses = urnsResults.reduce(
     (acc: `0x${string}`[], urnsResult) => {
       if (!urnsResult.result) return acc;
-      acc.push(urnsResult.result);
+      acc.push(urnsResult.result as `0x${string}`);
       return acc;
     },
     []

@@ -1,9 +1,10 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
 import BigNumber from 'bignumber.js';
-import { Address, MulticallResult, getAddress, zeroAddress } from 'viem';
+import { Address, getAddress, zeroAddress } from 'viem';
 import { getEvmClient } from '../../../utils/clients';
 import { liquidityGaugeAbi } from '../abis';
 import { NETWORK_ID_TO_CRV_TOKEN_ADDRESS } from '../constants';
+import { isSuccessful } from '../../../utils/octav/isSuccessful';
 
 export async function getOwnerCRVRewards(
   networkId: EvmNetworkIdType,
@@ -56,20 +57,25 @@ export async function getOwnerGaugeRewards(
   }
 
   const totalToFetch = numRewardsTokens ?? MAX_REWARDS;
-  const rewardTokenCalls = Array.from({ length: totalToFetch }, (_, index) => ({
-    address: getAddress(gaugeAddress),
-    abi: liquidityGaugeAbi,
-    functionName: 'reward_tokens',
-    args: [index],
-  }));
+  const rewardTokenCalls = Array.from(
+    { length: totalToFetch },
+    (_, index) =>
+      ({
+        address: getAddress(gaugeAddress),
+        abi: liquidityGaugeAbi,
+        functionName: 'reward_tokens',
+        args: [index],
+      } as const)
+  );
 
-  const results = (await client.multicall({
+  const results = await client.multicall({
     contracts: rewardTokenCalls,
-  })) as unknown as MulticallResult<Address>[];
+  });
 
   const rewardTokenAddresses = results
-    .map((res) => (!res.error ? res.result : zeroAddress))
-    .filter((addr) => addr !== zeroAddress && addr !== undefined);
+    .filter(isSuccessful)
+    .filter((result) => result.result.toString() !== zeroAddress)
+    .map((result) => result.result as Address);
 
   const rewardTokenBalanceCalls = rewardTokenAddresses.map(
     (rewardTokenAddress) => ({

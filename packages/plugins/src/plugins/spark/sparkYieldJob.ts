@@ -1,5 +1,4 @@
 import { EvmNetworkIdType, LogManager } from '@sonarwatch/portfolio-core';
-import { Address, ContractFunctionConfig } from 'viem';
 import BigNumber from 'bignumber.js';
 import { Cache } from '../../Cache';
 import { Job, JobExecutor } from '../../Job';
@@ -11,65 +10,63 @@ import {
   CONVERSION_RATE_DIVISOR,
   SPARK_YIELD_POOLS_KEY,
 } from './constants';
-import { SparkYieldPool } from './types';
-import { executeGroupedMulticall } from '../../utils/octav/splitMulticallResult';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export default function getSparkYieldJob(networkId: EvmNetworkIdType): Job {
   const client = getEvmClient(networkId);
 
   const executor: JobExecutor = async (cache: Cache) => {
-    const yieldInfoCalls = YIELD_ADDRESSES.map<
-      Readonly<
-        [
-          ContractFunctionConfig<typeof yieldAbi, 'asset'>,
-          ContractFunctionConfig<typeof yieldAbi, 'convertToAssets'>
-        ]
-      >
-    >((address) => [
+    const yieldInfoCalls = YIELD_ADDRESSES.flatMap((address) => [
       {
-        address,
         abi: yieldAbi,
+        address,
         functionName: 'asset',
       } as const,
       {
-        address,
         abi: yieldAbi,
+        address,
         functionName: 'convertToAssets',
         args: [BigInt(CONVERSION_RATE_DIVISOR)],
       } as const,
+      {
+        abi: yieldAbi,
+        address,
+        functionName: 'totalSupply',
+      } as const,
     ]);
 
-    const [underlyingAssetsRes, conversionRatesRes] =
-      await executeGroupedMulticall<[Address, bigint]>(client, yieldInfoCalls);
+    const multicallResponse = await client.multicall({
+      contracts: yieldInfoCalls,
+    });
 
-    const yieldPools: SparkYieldPool[] = [];
-    YIELD_ADDRESSES.forEach((yieldAddress, index) => {
+    if (multicallResponse.length !== yieldInfoCalls.length) {
+      throw new Error(
+        `Multicall response length (${multicallResponse.length}) does not match request (${yieldInfoCalls.length}).`
+      );
+    }
+
+    const yieldPools = YIELD_ADDRESSES.map((yieldAddress, index) => {
+      const baseIndex = index * 3;
+      const [underlyingAsset, conversionRateRaw, totalSupplyRaw] = [
+        multicallResponse[baseIndex],
+        multicallResponse[baseIndex + 1],
+        multicallResponse[baseIndex + 2],
+      ];
+
       if (
-        index < underlyingAssetsRes.length &&
-        index < conversionRatesRes.length
-      ) {
-        const underlyingAsset = underlyingAssetsRes[index];
-        const conversionRateRaw = conversionRatesRes[index];
+        !isSuccessful(underlyingAsset) ||
+        !isSuccessful(conversionRateRaw) ||
+        !isSuccessful(totalSupplyRaw)
+      )
+        return null;
 
-        if (!underlyingAsset || conversionRateRaw === undefined) {
-          LogManager.getLogger().warn(
-            {
-              fn: 'getSparkYieldJob',
-              platform: PLATFORM_ID,
-              networkId,
-              yieldAddress,
-            },
-            `Incomplete data received for yield address ${yieldAddress} on ${networkId}`
-          );
-          return;
-        }
+      if (totalSupplyRaw.result.toString() === '0') return null;
 
-        yieldPools.push({
-          yieldAddress,
-          underlyingAsset,
-          conversionRate: new BigNumber(conversionRateRaw.toString()),
-        });
-      }
+      return {
+        yieldAddress,
+        underlyingAsset: underlyingAsset.result.toString(),
+        conversionRate: new BigNumber(conversionRateRaw.result.toString()),
+      };
     });
 
     await cache.setItem(SPARK_YIELD_POOLS_KEY, yieldPools, {

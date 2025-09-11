@@ -1,9 +1,4 @@
-import {
-  Address,
-  ContractFunctionConfig,
-  MulticallResult,
-  getAddress,
-} from 'viem';
+import { Address, getAddress, MulticallResponse } from 'viem';
 import { Cache } from '../../Cache';
 import { Fetcher, FetcherExecutor } from '../../Fetcher';
 import { getEvmClient } from '../../utils/clients';
@@ -52,16 +47,12 @@ export function getUniV3PositionsFetcher(
 
     // Get each pool data (tokens, ticks), with the tokenIndex
     const positionsRes = await client.multicall({
-      contracts: tokensOfOwnerRes
-        .filter(isSuccessful)
-        .map<ContractFunctionConfig<typeof positionsAbi, 'positions'>>(
-          (tokenRes) => ({
-            address: config.positionManager,
-            abi: positionsAbi,
-            functionName: 'positions',
-            args: [tokenRes.result],
-          })
-        ),
+      contracts: tokensOfOwnerRes.filter(isSuccessful).map((tokenRes) => ({
+        address: config.positionManager,
+        abi: positionsAbi,
+        functionName: 'positions',
+        args: [tokenRes.result],
+      })),
     });
 
     // Map successful responses to Position objects and filter those with no liquidity
@@ -93,16 +84,16 @@ export function getUniV3PositionsFetcher(
         functionName: 'getPool',
         args: [position.token0, position.token1, position.fee],
       })),
-    })) as MulticallResult<Address>[];
+    })) as MulticallResponse<Address>[];
 
     const poolsAndPositions: PoolAndPosition[] = [];
     poolsAddressesRes.forEach((poolRes, index) => {
-      if (isSuccessful(poolRes)) {
-        poolsAndPositions.push({
-          userPosition: positions[index],
-          poolAddress: poolRes.result,
-        });
-      }
+      if (!isSuccessful(poolRes)) return;
+
+      poolsAndPositions.push({
+        userPosition: positions[index],
+        poolAddress: poolRes.result,
+      });
     });
 
     const positionsData: PositionData[] = await config.getPositionsData(

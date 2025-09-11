@@ -8,6 +8,7 @@ import { getEvmClient } from '../../utils/clients';
 import { Cache } from '../../Cache';
 import { lendingAbi } from './abis';
 import { ElementRegistry } from '../../utils/elementbuilder/ElementRegistry';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export type LendBorrowBalance = {
   userAsset: string;
@@ -66,17 +67,16 @@ export async function getLendBorrowBalances(
     const asset = totalAssetResponses[i];
 
     if (
-      snapshot.status !== 'success' ||
-      borrow.status !== 'success' ||
-      asset.status !== 'success'
+      !isSuccessful(snapshot) ||
+      !isSuccessful(borrow) ||
+      !isSuccessful(asset)
     ) {
       continue;
     }
-
     try {
-      const snapshotResult = snapshot.result as bigint[];
-      const borrowResult = borrow.result as [bigint, bigint];
-      const assetResult = asset.result as [bigint, bigint];
+      const snapshotResult = snapshot.result;
+      const borrowResult = borrow.result;
+      const assetResult = asset.result;
 
       const [userAssetShares, userBorrowShares, userCollateralBalance] =
         snapshotResult.map((value) => BigNumber(value.toString()));

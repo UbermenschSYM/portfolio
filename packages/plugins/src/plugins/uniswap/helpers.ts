@@ -1,4 +1,4 @@
-import { ContractFunctionResult, MulticallResult, getAddress } from 'viem';
+import { getAddress, MulticallResponse, ReadContractReturnType } from 'viem';
 import request from 'graphql-request';
 import BigNumber from 'bignumber.js';
 import { EvmNetworkIdType, TokenPriceSource } from '@sonarwatch/portfolio-core';
@@ -34,29 +34,29 @@ export async function getPositionsData(
         address: pos.poolAddress,
         abi: slot0Abi,
         functionName: 'slot0',
-      },
+      } as const,
       {
         address: pos.poolAddress,
         abi: feeGrowthGlobal0X128Abi,
         functionName: 'feeGrowthGlobal0X128',
-      },
+      } as const,
       {
         address: pos.poolAddress,
         abi: feeGrowthGlobal1X128Abi,
         functionName: 'feeGrowthGlobal1X128',
-      },
+      } as const,
       {
         address: pos.poolAddress,
         abi: ticksAbi,
         functionName: 'ticks',
         args: [pos.userPosition.tickLower],
-      },
+      } as const,
       {
         address: pos.poolAddress,
         abi: ticksAbi,
         functionName: 'ticks',
         args: [pos.userPosition.tickUpper],
-      },
+      } as const,
     ]),
   });
 
@@ -67,23 +67,28 @@ export async function getPositionsData(
     const poolAndPosition = poolAndPositions[i];
     const { poolAddress, userPosition } = poolAndPosition;
 
-    const slot0Result = results[baseIndex] as MulticallResult<
-      ContractFunctionResult<typeof slot0Abi>
+    const slot0Result = results[baseIndex] as MulticallResponse<
+      ReadContractReturnType<typeof slot0Abi, 'slot0'>
     >;
-    const feeGrowth0Result = results[baseIndex + 1] as MulticallResult<
-      ContractFunctionResult<typeof feeGrowthGlobal0X128Abi>
+    const feeGrowth0Result = results[baseIndex + 1] as MulticallResponse<
+      ReadContractReturnType<
+        typeof feeGrowthGlobal0X128Abi,
+        'feeGrowthGlobal0X128'
+      >
     >;
-    const feeGrowth1Result = results[baseIndex + 2] as MulticallResult<
-      ContractFunctionResult<typeof feeGrowthGlobal1X128Abi>
+    const feeGrowth1Result = results[baseIndex + 2] as MulticallResponse<
+      ReadContractReturnType<
+        typeof feeGrowthGlobal1X128Abi,
+        'feeGrowthGlobal1X128'
+      >
     >;
-    const tickLowerResult = results[baseIndex + 3] as MulticallResult<
-      ContractFunctionResult<typeof ticksAbi>
+    const tickLowerResult = results[baseIndex + 3] as MulticallResponse<
+      ReadContractReturnType<typeof ticksAbi, 'ticks'>
     >;
-    const tickUpperResult = results[baseIndex + 4] as MulticallResult<
-      ContractFunctionResult<typeof ticksAbi>
+    const tickUpperResult = results[baseIndex + 4] as MulticallResponse<
+      ReadContractReturnType<typeof ticksAbi, 'ticks'>
     >;
 
-    // Skip if any of the calls failed
     if (
       !isSuccessful(slot0Result) ||
       !isSuccessful(feeGrowth0Result) ||

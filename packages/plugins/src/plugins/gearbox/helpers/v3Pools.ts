@@ -1,17 +1,16 @@
-import { Address, ContractFunctionConfig, MulticallResult } from 'viem';
+import { Address, MulticallResponse } from 'viem';
 import { EnrichedYieldPool } from '../types';
 import { EvmClient } from '../../../utils/clients/types';
 import { yieldPoolV3ABI } from '../abis';
 import { ethFactorBigInt } from '../../../utils/evm/constants';
+import { isSuccessful } from '../../../utils/octav/isSuccessful';
 
 export async function getV3PoolsInfo(
   client: EvmClient,
   yieldPools: Address[]
 ): Promise<EnrichedYieldPool[]> {
   const responses = await client.multicall({
-    contracts: yieldPools.flatMap<
-      ContractFunctionConfig<typeof yieldPoolV3ABI>
-    >((pool) => [
+    contracts: yieldPools.flatMap((pool) => [
       {
         abi: yieldPoolV3ABI,
         address: pool,
@@ -35,11 +34,16 @@ export async function getV3PoolsInfo(
 
   for (let i = 0; i < responses.length; i += 3) {
     const poolIndex = i / 3;
-    const assetRes = responses[i] as MulticallResult<Address>;
-    const nameRes = responses[i + 1] as MulticallResult<string>;
-    const convertRes = responses[i + 2] as MulticallResult<bigint>;
+    const assetRes = responses[i] as MulticallResponse<Address>;
+    const nameRes = responses[i + 1] as MulticallResponse<string>;
+    const convertRes = responses[i + 2] as MulticallResponse<bigint>;
 
-    if (assetRes.error || nameRes.error || convertRes.error) continue;
+    if (
+      !isSuccessful(assetRes) ||
+      !isSuccessful(nameRes) ||
+      !isSuccessful(convertRes)
+    )
+      continue;
 
     enrichedYieldPools.push({
       poolAddress: yieldPools[poolIndex],

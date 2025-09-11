@@ -1,5 +1,5 @@
 import { EvmNetworkIdType } from '@sonarwatch/portfolio-core';
-import { ContractFunctionConfig, getAddress, Address } from 'viem';
+import { getAddress, Address } from 'viem';
 import { Cache } from '../../Cache';
 import {
   PLATFORM_ID,
@@ -22,9 +22,7 @@ export default function getMetronomeStakedFetcher(
     const elementRegistry = new ElementRegistry(networkId, PLATFORM_ID);
     const ownerAddress = getAddress(owner);
 
-    const calls: ContractFunctionConfig<
-      typeof stakedAbi | typeof rewardsAbi
-    >[] = [
+    const calls = [
       {
         address: METRONOME_STAKED_CONTRACT,
         abi: stakedAbi,

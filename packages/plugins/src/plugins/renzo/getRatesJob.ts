@@ -1,13 +1,11 @@
 import { Job, JobExecutor } from '../../Job';
 import { getEvmClient } from '../../utils/clients';
 import { zeroBigInt } from '../../utils/misc/constants';
-import { MulticallIO } from '../../utils/octav/types/multicallIO';
 import { getRateAbi } from './abis';
 import { RenzoNetworkConfig } from './types';
 import { Cache } from '../../Cache';
 import { platformId } from './constants';
-
-type GetRateIO = MulticallIO<typeof getRateAbi, 'getRate'>;
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 export function getRatesJob(config: RenzoNetworkConfig): Job {
   const { networkId, stakedContracts } = config;
@@ -18,13 +16,11 @@ export function getRatesJob(config: RenzoNetworkConfig): Job {
       .filter((contract) => contract.hasExchangeRate)
       .map((contract) => contract.address);
 
-    const rateInputs: GetRateIO['input'][] = contractsWithRates.map(
-      (address) => ({
-        address,
-        abi: getRateAbi,
-        functionName: 'getRate',
-      })
-    );
+    const rateInputs = contractsWithRates.map((address) => ({
+      address,
+      abi: getRateAbi,
+      functionName: 'getRate',
+    }));
 
     const rateResults = await client.multicall({ contracts: rateInputs });
 
@@ -32,7 +28,7 @@ export function getRatesJob(config: RenzoNetworkConfig): Job {
       const result = rateResults[i];
 
       if (
-        result.status === 'failure' ||
+        !isSuccessful(result) ||
         !result.result ||
         result.result === zeroBigInt
       )

@@ -1,4 +1,10 @@
-import { Abi, ContractFunctionResult, ReadContractParameters } from 'viem';
+import {
+  Abi,
+  AbiStateMutability,
+  ContractFunctionName,
+  ContractFunctionReturnType,
+  ReadContractParameters,
+} from 'viem';
 
 /**
  * A multicallIO is a type that represents the input and output of a multicall.
@@ -7,13 +13,17 @@ import { Abi, ContractFunctionResult, ReadContractParameters } from 'viem';
  */
 export type MulticallIO<
   TAbi extends Abi | readonly unknown[],
-  TFunctionName extends string
+  TFunctionName extends ContractFunctionName<TAbi, AbiStateMutability>
 > = {
   input: ReadContractParameters<TAbi, TFunctionName>;
   output:
     | {
         error?: Error;
-        result: ContractFunctionResult<TAbi, TFunctionName>;
+        result: ContractFunctionReturnType<
+          TAbi,
+          AbiStateMutability,
+          TFunctionName
+        >;
         status: 'success';
       }
     | {

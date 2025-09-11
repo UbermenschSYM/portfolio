@@ -1,4 +1,4 @@
-import { ContractFunctionConfig, MulticallResult } from 'viem';
+import { MulticallResponse } from 'viem';
 import { Job, JobExecutor } from '../../Job';
 
 import { Cache } from '../../Cache';
@@ -21,15 +21,13 @@ export function getVaultsJob(networkId: StakewiseSupportedNetworkIds): Job {
     const vaults = await getStakewiseVaults();
 
     const conversionRatesResponse = (await client.multicall({
-      contracts: vaults.map<ContractFunctionConfig<typeof stakewiseVaultABI>>(
-        (vault) => ({
-          abi: stakewiseVaultABI,
-          address: vault.address,
-          functionName: 'convertToAssets',
-          args: [ethFactorBigInt],
-        })
-      ),
-    })) as MulticallResult<bigint>[];
+      contracts: vaults.map((vault) => ({
+        abi: stakewiseVaultABI,
+        address: vault.address,
+        functionName: 'convertToAssets',
+        args: [ethFactorBigInt],
+      })),
+    })) as MulticallResponse<bigint>[];
 
     const enrichedVaults: StakewiseVault[] = conversionRatesResponse
       .map((res, i) => ({

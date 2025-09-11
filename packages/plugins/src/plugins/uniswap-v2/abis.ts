@@ -1,5 +1,5 @@
-export const abi = {
-  allPairsLength: {
+export const abi = [
+  {
     constant: true,
     inputs: [],
     name: 'allPairsLength',
@@ -8,7 +8,7 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-  allPairs: {
+  {
     constant: true,
     inputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
     name: 'allPairs',
@@ -17,7 +17,7 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-  token0: {
+  {
     constant: true,
     inputs: [],
     name: 'token0',
@@ -26,7 +26,7 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-  token1: {
+  {
     constant: true,
     inputs: [],
     name: 'token1',
@@ -35,7 +35,7 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-  reserves: {
+  {
     constant: true,
     inputs: [],
     name: 'getReserves',
@@ -52,7 +52,7 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-  totalSupply: {
+  {
     constant: true,
     inputs: [],
     name: 'totalSupply',
@@ -63,7 +63,7 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-  decimals: {
+  {
     constant: true,
     inputs: [],
     name: 'decimals',
@@ -72,4 +72,4 @@ export const abi = {
     stateMutability: 'view',
     type: 'function',
   },
-} as const;
+] as const;

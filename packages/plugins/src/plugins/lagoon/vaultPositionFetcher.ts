@@ -9,7 +9,7 @@ import { LagoonVaultAppToken } from './types';
 import { getEvmClient } from '../../utils/clients';
 import { vaultAbi } from './abis';
 import { isSuccessful } from '../../utils/octav/isSuccessful';
-import { ContractFunctionConfig, getAddress } from 'viem';
+import { getAddress } from 'viem';
 import { zeroBigInt } from '../../utils/misc/constants';
 
 export default function getVaultPositionFetcher(
@@ -36,50 +36,48 @@ export default function getVaultPositionFetcher(
 
     const registry = new ElementRegistry(networkId, platformId);
 
-    const vaultCalls = vaultPositions.flatMap<
-      ContractFunctionConfig<typeof vaultAbi>
-    >((vault) => [
+    const vaultCalls = vaultPositions.flatMap((vault) => [
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'pendingDepositRequest',
         args: [0n, getAddress(owner)],
-      } as const,
+      },
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'maxMint',
         args: [getAddress(owner)],
-      } as const,
+      },
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'balanceOf',
         args: [getAddress(owner)],
-      } as const,
+      },
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'pendingRedeemRequest',
         args: [0n, getAddress(owner)],
-      } as const,
+      },
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'maxRedeem',
         args: [getAddress(owner)],
-      } as const,
+      },
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'decimals',
-      } as const,
+      },
       {
         abi: vaultAbi,
         address: vault.appTokenAddress,
         functionName: 'claimableDepositRequest',
         args: [0n, getAddress(owner)],
-      } as const,
+      },
     ]);
 
     const multicallResponse = await client.multicall({
@@ -164,7 +162,7 @@ export default function getVaultPositionFetcher(
         new BigNumber(maxRedeemRaw.result.toString())
           .multipliedBy(conversionRateRaw)
           .dividedBy(vaultDecimalsFactor),
-        new BigNumber(claimableDepositRequestRaw.result.toString())
+        new BigNumber(claimableDepositRequestRaw.result.toString()),
       ];
 
       const depositRequestElement = registry
@@ -178,18 +176,21 @@ export default function getVaultPositionFetcher(
         amount: pendingDepositAmount.toString(),
       });
 
-      if (maxMintAmount.isGreaterThan(0) && claimableDepositRequest.isGreaterThan(0)) {     
+      if (
+        maxMintAmount.isGreaterThan(0) &&
+        claimableDepositRequest.isGreaterThan(0)
+      ) {
         const maxMintElement = registry
-               .addElementLiquidity({
-                 label: 'Deposit',
-                 name: 'Claimable Shares',
-               })
-               .addLiquidity();
-             maxMintElement.addAsset({
-               address: underlyingAddress,
-               amount: maxMintAmount.toString(),
-             }); 
-       }
+          .addElementLiquidity({
+            label: 'Deposit',
+            name: 'Claimable Shares',
+          })
+          .addLiquidity();
+        maxMintElement.addAsset({
+          address: underlyingAddress,
+          amount: maxMintAmount.toString(),
+        });
+      }
 
       const balanceElement = registry
         .addElementLiquidity({

@@ -5,6 +5,7 @@ import { Job, JobExecutor } from '../../Job';
 import { getEvmClient } from '../../utils/clients';
 import { ilkRegAbi, vatAbi } from './abis';
 import { IlkData } from './type';
+import { isSuccessful } from '../../utils/octav/isSuccessful';
 
 const executor: JobExecutor = async (cache: Cache) => {
   const client = getEvmClient(NetworkId.ethereum);
@@ -15,30 +16,32 @@ const executor: JobExecutor = async (cache: Cache) => {
   });
 
   const ilkDataResults = await client.multicall({
-    contracts: ilkList.map((ilk) => ({
-      abi: ilkRegAbi,
-      address: ilkRegAddress,
-      functionName: 'ilkData',
-      args: [ilk],
-    })),
+    contracts: ilkList.map(
+      (ilk) =>
+        ({
+          abi: ilkRegAbi,
+          address: ilkRegAddress,
+          functionName: 'ilkData',
+          args: [ilk],
+        } as const)
+    ),
   });
 
   const vatIlkDataResults = await client.multicall({
-    contracts: ilkList.map((ilk) => ({
-      abi: vatAbi,
-      address: vatAddress,
-      functionName: 'ilks',
-      args: [ilk],
-    })),
+    contracts: ilkList.map(
+      (ilk) =>
+        ({
+          abi: vatAbi,
+          address: vatAddress,
+          functionName: 'ilks',
+          args: [ilk],
+        } as const)
+    ),
   });
 
   const ilks = ilkDataResults.reduce((acc: IlkData[], ilkDataResult, index) => {
     const vatIlkDataResult = vatIlkDataResults[index];
-    if (
-      ilkDataResult.status === 'failure' ||
-      !vatIlkDataResult ||
-      vatIlkDataResult.status === 'failure'
-    )
+    if (!isSuccessful(ilkDataResult) || !isSuccessful(vatIlkDataResult))
       return acc;
 
     acc.push({

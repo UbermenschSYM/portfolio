@@ -59,10 +59,12 @@ export const getYieldPositions = async (owner: string, cache: Cache) => {
     })),
   });
 
-  const finalPositions = activePositionsShares.map((position, i) => ({
-    ...position,
-    amount: amounts[i].result as string,
-  }));
+  const finalPositions = activePositionsShares
+    .map((position, i) => ({
+      ...position,
+      amount: amounts[i].result?.toString(),
+    }))
+    .filter((position) => position.amount);
 
   const elementRegistry = new ElementRegistry(chain, platformId);
 
@@ -74,7 +76,7 @@ export const getYieldPositions = async (owner: string, cache: Cache) => {
   finalPositions.forEach((position) => {
     element.addAsset({
       address: unwrapBackingLayerToken(position.underlyingToken as Address),
-      amount: position.amount,
+      amount: position.amount as string,
     });
   });
 
