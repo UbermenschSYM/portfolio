@@ -172,6 +172,7 @@ export const llamaIdByNetworkId: Record<NetworkIdType, string> = {
   [NetworkId.polygon]: 'polygon',
   [NetworkId.sei]: 'sei',
   [NetworkId.solana]: 'solana',
+  [NetworkId.sonic]: 'sonic',
   [NetworkId.starknet]: 'starknet',
   [NetworkId.sui]: 'sui',
 } as const;

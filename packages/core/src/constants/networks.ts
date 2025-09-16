@@ -30,6 +30,8 @@ import {
   suiNativeDecimals,
   plumeNativeAddress,
   plumeNativeWrappedAddress,
+  sonicNativeAddress,
+  sonicNativeWrappedAddress,
 } from './addresses';
 
 export const bitcoinNetwork: Network = {
@@ -398,6 +400,29 @@ export const starknetNetwork: Network = {
     'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.starknet.tokenlist.json',
 };
 
+export const sonicNetwork: Network = {
+  id: NetworkId.sonic,
+  name: 'Sonic',
+  image: 'https://images.octav.fi/chains/sonic_icon.png',
+  addressSystem: AddressSystem.evm,
+  chainId: 146,
+  native: {
+    address: sonicNativeAddress,
+    decimals: 18,
+    coingeckoId: 'sonic-3',
+  },
+  nativeWrapped: {
+    address: sonicNativeWrappedAddress,
+    decimals: 18,
+    coingeckoId: 'wrapped-sonic',
+  },
+  isLive: true,
+  geckoId: 'sonic-ecosystem',
+  llamaId: 'sonic',
+  tokenListUrl:
+    'https://github.com/Octav-Labs/sw-token-lists/releases/latest/download/sonarwatch.sonic.tokenlist.json',
+};
+
 export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.aptos]: aptosNetwork,
   [NetworkId.arbitrum]: arbitrumNetwork,
@@ -414,6 +439,7 @@ export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.polygon]: polygonNetwork,
   [NetworkId.sei]: seiNetwork,
   [NetworkId.solana]: solanaNetwork,
+  [NetworkId.sonic]: sonicNetwork,
   [NetworkId.starknet]: starknetNetwork,
   [NetworkId.sui]: suiNetwork,
 };

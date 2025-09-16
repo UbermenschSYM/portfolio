@@ -15,5 +15,6 @@ export default function getEvmClients(): Record<EvmNetworkIdType, EvmClient> {
     hyperevm: getEvmClient(NetworkId.hyperevm),
     everclear: getEvmClient(NetworkId.everclear),
     plume: getEvmClient(NetworkId.plume),
+    sonic: getEvmClient(NetworkId.sonic),
   };
 }

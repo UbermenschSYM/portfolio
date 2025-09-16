@@ -12,6 +12,7 @@ import {
   arbitrum,
   optimism,
   base,
+  sonic,
 } from 'viem/chains';
 import process from 'node:process';
 import urlToRpcEndpoint from './urlToRpcEndpoint';
@@ -29,6 +30,7 @@ export const viemChainsByNetworkId: Record<EvmNetworkIdType, Chain> = {
   hyperevm,
   everclear,
   plume,
+  sonic,
 };
 
 export function getUrlEndpoints(): Record<NetworkIdType, string> {
@@ -66,6 +68,7 @@ export function getUrlEndpoints(): Record<NetworkIdType, string> {
       process.env['PORTFOLIO_STARKNET_RPC'] ||
       'https://starknet-mainnet.public.blastapi.io',
     plume: process.env['PORTFOLIO_PLUME_RPC'] || 'https://rpc.plume.org',
+    sonic: process.env['PORTFOLIO_SONIC_RPC'] || 'https://rpc.soniclabs.com',
   };
 }
 

@@ -24,6 +24,7 @@ export const everclearNativeAddress = ethereumNativeAddress;
 export const starknetNativeAddress =
   '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
 export const plumeNativeAddress = '0x0000000000000000000000000000000000000000';
+export const sonicNativeAddress = '0x0000000000000000000000000000000000000000';
 
 export const solanaNativeWrappedAddress =
   'So11111111111111111111111111111111111111112';
@@ -47,3 +48,5 @@ export const hyperevmNativeWrappedAddress =
   '0x5555555555555555555555555555555555555555';
 export const plumeNativeWrappedAddress =
   '0xEa237441c92CAe6FC17Caaf9a7acB3f953be4bd1';
+export const sonicNativeWrappedAddress =
+  '0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38';

@@ -1,10 +1,10 @@
 {
   "name": "@sonarwatch/portfolio-plugins",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "type": "commonjs",
   "types": "./src/index.d.ts",
   "peerDependencies": {
-    "@sonarwatch/portfolio-core": "^0.16.0"
+    "@sonarwatch/portfolio-core": "^0.16.1"
   },
   "dependencies": {
     "@aave/contract-helpers-v2": "npm:@aave/contract-helpers@1.28.2",
