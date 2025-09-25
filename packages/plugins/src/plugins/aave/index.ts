@@ -40,6 +40,9 @@ export const fetchers: Fetcher[] = [
   getLendingFetcher(NetworkId.ethereum, aave3PlatformId, 3, v3lendingConfigs),
   getYieldFetcher(NetworkId.ethereum),
 
+  getLendingFetcher(NetworkId.plasma, aave3PlatformId, 3, v3lendingConfigs),
+  getYieldFetcher(NetworkId.plasma),
+
   getLendingFetcher(NetworkId.polygon, aave3PlatformId, 3, v3lendingConfigs),
   getYieldFetcher(NetworkId.polygon),
 

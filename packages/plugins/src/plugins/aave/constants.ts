@@ -33,6 +33,9 @@ export const aaveAddress: Address = AaveV2Ethereum.ASSETS.AAVE.UNDERLYING;
 const AVALANCE_NETWORK_ID = NetworkId.avalanche;
 const AVALANCHE_NETWORK = networks[AVALANCE_NETWORK_ID];
 
+const PLASMA_NETWORK_ID = NetworkId.plasma;
+const PLASMA_NETWORK = networks[PLASMA_NETWORK_ID];
+
 const POLYGON_NETWORK_ID = NetworkId.polygon;
 const POLYGON_NETWORK = networks[POLYGON_NETWORK_ID];
 
@@ -157,6 +160,23 @@ export const v3lendingConfigs: Map<EvmNetworkIdType, LendingConfig[]> = new Map(
           uiIncentiveDataProviderAddress:
             AaveV3Avalanche.UI_INCENTIVE_DATA_PROVIDER,
           uiPoolDataProviderAddress: AaveV3Avalanche.UI_POOL_DATA_PROVIDER,
+          version: 3,
+        },
+      ],
+    ],
+    [
+      PLASMA_NETWORK_ID,
+      [
+        {
+          chainId: PLASMA_NETWORK.chainId,
+          networkId: PLASMA_NETWORK_ID,
+          elementName: 'Aave V3',
+          lendingPoolAddressProvider:
+            '0x061D8e131F26512348ee5FA42e2DF1bA9d6505E9',
+          uiIncentiveDataProviderAddress:
+            '0xcb85C501B3A5e9851850d66648d69B26A4c90942',
+          uiPoolDataProviderAddress:
+            '0x7B9c12915c594a68dE96201Cbdc79147F09da278',
           version: 3,
         },
       ],
