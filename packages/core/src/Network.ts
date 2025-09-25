@@ -21,6 +21,7 @@ export const NetworkId = {
   everclear: 'everclear',
   starknet: 'starknet',
   plume: 'plume',
+  plasma: 'plasma',
   sonic: 'sonic',
 } as const;
 
@@ -49,7 +50,8 @@ export type EvmNetworkIdType =
   | typeof NetworkId.optimism
   | typeof NetworkId.plume
   | typeof NetworkId.polygon
-  | typeof NetworkId.sonic;
+  | typeof NetworkId.sonic
+  | typeof NetworkId.plasma;
 
 /**
  * Represents the type of a Cosmos network ID.

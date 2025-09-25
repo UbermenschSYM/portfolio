@@ -32,6 +32,8 @@ import {
   plumeNativeWrappedAddress,
   sonicNativeAddress,
   sonicNativeWrappedAddress,
+  plasmaNativeAddress,
+  plasmaNativeWrappedAddress,
 } from './addresses';
 
 export const bitcoinNetwork: Network = {
@@ -316,6 +318,28 @@ export const optimismNetwork: Network = {
   tokenListUrl: '',
 };
 
+export const plasmaNetwork: Network = {
+  id: NetworkId.plasma,
+  name: 'Plasma',
+  image: 'https://images.octav.fi/chains/plasma_icon.png',
+  addressSystem: AddressSystem.evm,
+  chainId: 9745,
+  native: {
+    address: plasmaNativeAddress,
+    decimals: 18,
+    coingeckoId: 'plasma',
+  },
+  nativeWrapped: {
+    address: plasmaNativeWrappedAddress,
+    decimals: 18,
+    coingeckoId: 'wrapped-xpl',
+  },
+  isLive: true,
+  geckoId: 'plasma',
+  llamaId: 'Plasma',
+  tokenListUrl: '', // todo
+};
+
 export const plumeNetwork: Network = {
   id: NetworkId.plume,
   name: 'Plume',
@@ -435,6 +459,7 @@ export const networks: Record<NetworkIdType, Network> = {
   [NetworkId.fraxtal]: fraxtalNetwork,
   [NetworkId.hyperevm]: hyperevmNetwork,
   [NetworkId.optimism]: optimismNetwork,
+  [NetworkId.plasma]: plasmaNetwork,
   [NetworkId.plume]: plumeNetwork,
   [NetworkId.polygon]: polygonNetwork,
   [NetworkId.sei]: seiNetwork,
